@@ -21,7 +21,7 @@ Everything here is stdlib-only and fail-closed-but-graceful: any ambiguity that
 cannot be resolved is reported as a clean refusal, never an exception into the
 caller.
 
-Deferred to the final comprehensive security audit (#176) — NOT built here:
+Deferred to the final comprehensive security audit — NOT built here:
 the pre-store secret-detector, the enact audit-log row, terminal output
 sanitisation, and supply-chain pinning/signing. Those are explicitly out of
 scope for v0.1; this guard is the structural floor they will later build on.

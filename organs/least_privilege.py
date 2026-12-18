@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Least-privilege posture of autonomous model calls, and the R8 failure detail every caller shares.
 
-Voidloom #176 (C2, generalized in iter2 from gap_mapping's round-1 seal).
+Voidloom security audit (C2, generalized in iter2 from gap_mapping's round-1 seal).
 
 WHY THIS MODULE EXISTS
 ----------------------

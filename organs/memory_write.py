@@ -803,7 +803,7 @@ def _model_ref_for(tier: str, model_id: str) -> Tuple[str, str]:
 
     1. 'pinned'        the revision the code pins for that tier
                        (embedding_upgrade.<TIER>_REVISION). jina and nomic pin
-                       one (Voidloom #176, the RCE seal). Qwen does not, today.
+                       one (the security audit's RCE seal). Qwen does not, today.
     2. 'hf-refs-main'  the commit `main` resolved to when the weights were
                        fetched: <HF hub>/models--<id>/refs/main. Deterministic
                        (the file, not an mtime guess over snapshots/).

@@ -217,7 +217,7 @@ QWEN_DIM = 1024
 NOMIC_MODEL_NAME = "nomic-ai/nomic-embed-text-v1.5"
 NOMIC_DIM = 768
 
-# Voidloom #176 (RCE/iter2): pin each embedder to a verified HuggingFace commit
+# Voidloom security audit (RCE/iter2): pin each embedder to a verified HuggingFace commit
 # SHA. Both models carry the HF `custom_code` tag and load via the remote-code
 # path, so trust_remote_code=True is REQUIRED (trust_remote_code=False makes
 # sentence-transformers raise). Pinning `revision` to a fixed commit makes the
@@ -300,7 +300,7 @@ def _get_jina_model():
         with contextlib.redirect_stdout(sys.stderr):  # remote code print()s; keep stdout clean
             model = SentenceTransformer(
                 JINA_MODEL_NAME,
-                revision=JINA_REVISION,  # Voidloom #176 RCE: pin code tree (moved tag can't swap it)
+                revision=JINA_REVISION,  # Voidloom security audit RCE: pin code tree (moved tag can't swap it)
                 trust_remote_code=True,
                 device=device,
                 local_files_only=offline,

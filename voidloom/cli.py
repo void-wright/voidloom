@@ -1217,7 +1217,7 @@ def verb_recall(args) -> Dict[str, Any]:
     _no_rerank_this_process(args)
 
     from . import _facade  # lazy: this is the heavy path
-    # Voidloom #176 iter-2 (Vesper: B2 race + read-only DIRECTORY). The up-front
+    # Voidloom security audit iter-2 (Vesper: B2 race + read-only DIRECTORY). The up-front
     # probe above closes the common case, but it has a TOCTOU gap: a brain that
     # is writable when we probe can be `chmod 0444`'d (or its parent dir made
     # read-only) DURING the recall, and the read-only-DIRECTORY case (file 0644
@@ -1320,7 +1320,7 @@ def _readonly_refusal(db: Optional[str], *, action: str) -> Optional[Dict[str, A
     return None
 
 
-# Voidloom #176 iter-2 (Vesper). Signatures SQLite raises when a write is
+# Voidloom security audit iter-2 (Vesper). Signatures SQLite raises when a write is
 # attempted against a read-only file OR a read-only directory (it cannot create
 # the rollback journal / WAL there). We match these — and ONLY these — to know a
 # mid-recall OperationalError is a read-only condition and not some unrelated
@@ -1453,7 +1453,7 @@ def _mark_args(args) -> Dict[str, Any]:
 def verb_store(args) -> Dict[str, Any]:
     """Facade -> brain store. Validates the category enum BEFORE any heavy import,
     and gates writes through the local-FS + read-only guard."""
-    # SECURITY-HOOK(#176): pre-store secret-detector. The final comprehensive
+    # SECURITY-HOOK(security-audit): pre-store secret-detector. The final comprehensive
     # security audit will scan `args.content` here for API keys / tokens / PII
     # and refuse (code=`secret_detected`) before the memory is embedded+stored.
     # Intentionally NOT implemented in v0.1 (deferred, per the owner's call).

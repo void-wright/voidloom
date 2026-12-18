@@ -40,7 +40,7 @@ DOCTRINE (council rulings):
     a screen that cannot run means the text is not written.
 
 DEFERRED (federation / final security audit):
-  # SECURITY-HOOK(#176): the Stage-3 nvidia/Nemotron-Content-Safety classifier
+  # SECURITY-HOOK(security-audit): the Stage-3 nvidia/Nemotron-Content-Safety classifier
   (federation-only, ~3GB INT4) and W-fed (foreign-INSERT federation). No
   foreign-INSERT path exists yet, so W-fed has nothing to gate.
 

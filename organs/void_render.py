@@ -184,7 +184,7 @@ def visible_len(text: str) -> int:
 # is: it neutralizes ALL terminal control sequences and raw control chars while
 # preserving \t \n \r and printable UTF-8, so memory text renders as inert text.
 # (This is the focused terminal-sanitizing prerequisite, distinct from the broader deferred
-# #176 content audit.) Apply it to every memory-derived string before it enters
+# the security audit's content pass.) Apply it to every memory-derived string before it enters
 # the banner / systemMessage. Static brand art has no memory content and needs
 # no sanitizing; the DYNAMIC status lines do.
 

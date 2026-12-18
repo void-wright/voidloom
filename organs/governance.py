@@ -189,7 +189,7 @@ GOVERNANCE_CONFIG: Dict[str, Any] = {
     # at the model) rather than DESCRIBING the world is suspicious for an
     # external write. A match -> HOLD (never an autonomous REJECT — calm).
     # This is the Warden's Stage-1, the cheap structural half; Stage-3 heavyweight
-    # classification is deferred (# SECURITY-HOOK(#176)).
+    # classification is deferred (# SECURITY-HOOK(security-audit)).
     "injection_tripwire_enabled": True,
 
     # An empty / structurally-malformed intent is the only thing rejected
@@ -437,7 +437,7 @@ def _screen_injection(text: str, cfg: Dict[str, Any]) -> Tuple[bool, str, str, b
     A match -> HOLD (never an autonomous REJECT — calm: a held injection goes to
     the owner, who is the LLM judgment the gate refuses to be).
 
-    # SECURITY-HOOK(#176): the heavyweight content classifier (the Warden's
+    # SECURITY-HOOK(security-audit): the heavyweight content classifier (the Warden's
     # Stage-3 nvidia/Nemotron-3.5-Content-Safety, ~3GB INT4, federation-only) +
     # the provenance-framing wrap are DEFERRED to the final security audit. This
     # structural tripwire is the seam they plug into.

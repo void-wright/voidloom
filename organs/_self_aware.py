@@ -22,7 +22,7 @@ DESIGN INVARIANTS (council-ruled, do NOT re-litigate):
     the genericized public seed stays minimal + honest.
   * CAPPED: the compact block shows at most ``cap`` organs (~10) so the context
     cost paid every session forever stays bounded; lower ``order`` wins.
-  * GENERICIZED/PERSONA-FREE BY SCHEMA (defect #114): the renderer only ever
+  * GENERICIZED/PERSONA-FREE BY SCHEMA (a recorded defect): the renderer only ever
     emits the manifest's own ``verb``/``when``/``desc`` strings + static
     scaffolding. No persona names, no filesystem paths, no client identifiers.
   * FAIL-GRACEFUL: manifest absent / unreadable / malformed / no ``organs``

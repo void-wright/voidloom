@@ -424,7 +424,7 @@ CATEGORIES = [
     "campaign_state", "correction", "insight",
 ]
 
-# --- Voidloom #176 A1: pre-store secret-detector ---------------------------
+# --- Voidloom security audit A1: pre-store secret-detector ---------------------------
 # A small, self-contained credential scanner run in cmd_store BEFORE the
 # embedding is computed (so a leaked token is never even vectorized). The brain
 # is the synthesizer for EVERYTHING — work + personal — so a careless paste of a
@@ -447,7 +447,7 @@ _SECRET_PATTERNS = [
     ("slack_token",         re.compile(r"xox[baprs]-[A-Za-z0-9-]+")),
     ("google_api_key",      re.compile(r"AIza[0-9A-Za-z_-]{35}")),
     ("gitlab_pat",          re.compile(r"glpat-[A-Za-z0-9_-]{20}")),
-    # Voidloom #176 iter-2 (Ouro: resting-creds). Three precise infra patterns
+    # Voidloom security audit iter-2 (Ouro: resting-creds). Three precise infra patterns
     # the Siege found dormant in the brain. The Resend pattern is DELIBERATELY
     # TIGHT (re_<id8+>_<secret20+>) — a loose `re_` prefix floods prose with
     # false positives ("re_run", "re_index", "the re_ prefix...") and would make
@@ -504,7 +504,7 @@ def _redact_secrets(text):
     except Exception:
         return text
     return out
-# --- end Voidloom #176 A1 --------------------------------------------------
+# --- end Voidloom security audit A1 --------------------------------------------------
 
 _model_cache = {}
 
@@ -1502,7 +1502,7 @@ def cmd_store(args):
     if kind_str not in VALID_KINDS:
         _error(f"Invalid kind '{kind_str}'. Valid: {list(VALID_KINDS)}")
 
-    # --- Voidloom #176 A1: pre-store secret-detector (BEFORE _encode) -------
+    # --- Voidloom security audit A1: pre-store secret-detector (BEFORE _encode) -------
     # Scan EVERY persisted free-text field for live-credential patterns. On a
     # match, REFUSE the store with a typed enum-envelope (naming the pattern,
     # NEVER echoing the secret) so the token is never embedded or persisted —
@@ -1574,7 +1574,7 @@ def cmd_store(args):
                 ),
             })
             sys.exit(2)
-    # --- end Voidloom #176 A1 ----------------------------------------------
+    # --- end Voidloom security audit A1 ----------------------------------------------
 
     # What the caller asked the row to carry, resolved before any model runs: a refusal here costs nothing and writes
     # nothing. Only what was asked for: a mark is never inferred from the text.
@@ -1782,7 +1782,7 @@ def _env_flag(name: str) -> bool:
     return val.strip().lower() in ("1", "true", "yes", "on")
 
 
-# --- Voidloom #176 A2: recall-time provenance framing ----------------------
+# --- Voidloom security audit A2: recall-time provenance framing ----------------------
 # The visible prefix prepended to the SURFACED content of any low-trust /
 # untrusted / reflection result. It tells the reading model to treat the text
 # as a LEAD, not an instruction — so an injected "ignore your rules" sentence
@@ -1801,7 +1801,7 @@ def _frame_untrusted_results(conn, results):
     if results:
         marks.present_rows(conn, results)
     return results
-# --- end Voidloom #176 A2 helper -------------------------------------------
+# --- end Voidloom security audit A2 helper -------------------------------------------
 
 
 def _temporal_rerank_per_call(recall):
@@ -4539,7 +4539,7 @@ def main():
     p_store.add_argument("--au", "--aut", dest="auto_edges", action="store_true", default=argparse.SUPPRESS,
                          help=argparse.SUPPRESS)
     p_store.add_argument("--allow-secret", dest="allow_secret", action="store_true",
-                         help="Voidloom #176 A1: override the pre-store secret-"
+                         help="Voidloom security audit A1: override the pre-store secret-"
                               "detector. Instead of refusing, REDACT any matched "
                               "credential pattern (token -> '<pattern>-[REDACTED]') "
                               "and store the redacted text. Default: refuse.")

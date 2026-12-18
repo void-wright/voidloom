@@ -68,7 +68,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-# --- Voidloom #176 A3: whisper-digest low-trust floor ----------------------
+# --- Voidloom security audit A3: whisper-digest low-trust floor ----------------------
 # A weekly whisper digest is a self-generated reflection on the brain's own
 # subjective experience — a synthesis, not an authored or external fact. The
 # digest INSERT already carries a lowish confidence (0.8), but WITHOUT a
@@ -79,7 +79,7 @@ logger = logging.getLogger(__name__)
 # Mirrors the dream floor (A3) and the spirit of warden.stamp_untrusted_source:
 # low trust + visible provenance, never gating the write.
 WHISPER_DERIVED_FROM = "whisper_synthesis"
-# --- end Voidloom #176 A3 constant -----------------------------------------
+# --- end Voidloom security audit A3 constant -----------------------------------------
 
 # --- THE THINKER SEAM (model-choice unit, Round 1) --------------------------------------------------------------
 # This organ builds a prompt and parses an answer; WHO answers is the owner's recorded choice (<brain>/THINKER_RECORD,

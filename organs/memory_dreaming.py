@@ -165,7 +165,7 @@ except (ImportError, ValueError):
     import thinker as _thinker  # type: ignore
 # --- end the thinker seam -----------------------------------------------------------------------------------------
 
-# --- Voidloom #176 A3: dream low-trust floor -------------------------------
+# --- Voidloom security audit A3: dream low-trust floor -------------------------------
 # A dream is a self-generated SYNTHESIS, not an authored fact and not an
 # external fact — it must rank BELOW a memory the owner or the assistant authored.
 # Previously the dream INSERT omitted both `confidence` (defaulting to the table
@@ -184,7 +184,7 @@ except (ImportError, ValueError):
 # (calm: rank LOW, never bury), but never read as authoritative.
 DREAM_DERIVED_FROM = "dream_synthesis"
 DREAM_CONFIDENCE = 0.40
-# --- end Voidloom #176 A3 constants ----------------------------------------
+# --- end Voidloom security audit A3 constants ----------------------------------------
 
 # ============================================================
 # Configuration

@@ -908,7 +908,7 @@ def check_models(checks: Checks, db_path: Path):
 
     # THE BRAIN DECLARES ITS EMBEDDER; THIS GATE USED TO TYPE ONE.
     #
-    # Found 2026-09-17 while discharging plan item #564 ("verify both tiers resolve
+    # Found 2026-09-17 while discharging a plan item ("verify both tiers resolve
     # at install"): on a JINA brain this check reported
     #     "both models cached: nomic-ai/nomic-embed-text-v1.5 (embedder) …"
     # and PASSED. It verified the presence of a model that brain does not use, and

@@ -6,6 +6,18 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-12-18
+
+A comment-only follow-up to 1.3.0: the laid files stop citing private ticket numbers.
+
+### Fixed
+
+- **No private ticket numbers in laid files.** Comments, a help string and the README cited an internal security-audit
+  ticket by number (as `SECURITY-HOOK(#…)`, `Voidloom #…` and `(#…)`), plus one defect and one plan item. They now
+  name what was meant in words (`SECURITY-HOOK(security-audit)`, "the security audit"). No behaviour changes.
+- **The release test counts a parenthesised citation** (`(#NNN)`) as well as `memory #N` and `#NNNN`, the three
+  forms a downstream identity scan counts.
+
 ## [1.3.0] — 2026-12-18
 
 A cleanup release: nothing a new install lays or builds names the system's first owner or persona, cites a private

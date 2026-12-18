@@ -240,10 +240,10 @@ filesystem (NFS/CIFS/sshfs/…). It also adds a **read-only degrade**: reads wor
 writes refuse gracefully (`readonly_db`) if the DB is read-only. A synced or
 networked brain is not a sound local-auth boundary.
 
-## What is deferred (final security audit #176)
+## What is deferred (final security audit)
 
 These are **explicitly not built** in v0.1 and carry marked hooks:
-- pre-store **secret-detector** (`# SECURITY-HOOK(#176)` in `cli.verb_store`),
+- pre-store **secret-detector** (`# SECURITY-HOOK(security-audit)` in `cli.verb_store`),
 - the enact **audit-log row**,
 - terminal output **sanitizer**,
 - supply-chain **pinning / signing**.

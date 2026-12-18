@@ -264,7 +264,8 @@ class PlaybookKeepsTheOutsideMark(Case):
 
 class TheLaidTreeNamesNobody(unittest.TestCase):
     """A1/A3 ratchet over every file the lay manifest lays: no owner or persona name, no memory citation, no home path."""
-    CITATION = re.compile(r"memor(?:y|ies)\s*#\s*\d|(?<![\w&#])#[0-9]{4,5}(?![0-9A-Fa-f])", re.I)
+    # the three citation forms a downstream scan counts: `memory #N`, `#NNNN`, and a parenthesised `(#NNN)`
+    CITATION = re.compile(r"memor(?:y|ies)\s*#\s*\d|(?<![\w&#])#[0-9]{4,5}(?![0-9A-Fa-f])|\(#[0-9]{3,}\)", re.I)
     HOME = re.compile(r"(?<![\w/])/(?:home|Users)/[A-Za-z0-9_.-]+|[A-Za-z]:\\Users\b|/mnt/[a-z]/Users/")
 
     def test_counts_are_zero(self):

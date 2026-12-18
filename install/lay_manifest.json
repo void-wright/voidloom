@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "d7751eb",
+  "derived_at_head": "4078afb",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 583,
   "not_laid": {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 70900,
+   "bytes": 71531,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "d83442233b74f077cc97843e2fd0db15e267e2d88062936baf0f0ebaf840162c",
+   "sha256": "4efcd42be19fc0485beb29f189a8b3c2be791e9c84c019be51786129a59258bc",
    "src": "CHANGELOG.md"
   },
   {
@@ -193,7 +193,7 @@
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "513aceb52378ecbb083630f5c6e28d5803e4e7fa33b1e2629ed8b5f521ae1445",
+   "sha256": "62396ad61742e88ee6a1d3bff8e948e46a91cc1030134f8ce0f725ac629607e1",
    "src": "COMPAT.json"
   },
   {
@@ -1107,13 +1107,13 @@
    "src": "install/requirements.txt"
   },
   {
-   "bytes": 69987,
+   "bytes": 69984,
    "component": "core",
    "dst": "install/self_check.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9efe509ec57df9fb8c5644555026cf53bb4cbeff87f5664d4a4a8b67c9296f71",
+   "sha256": "3011bd5b78f3422bc9fe8aa0ef51f5712d8486d4b7b20ad6f1a72d81f0f917a2",
    "src": "install/self_check.py"
   },
   {
@@ -1587,13 +1587,13 @@
    "src": "migrations/schema.sql"
   },
   {
-   "bytes": 13828,
+   "bytes": 13834,
    "component": "core",
    "dst": "organs/_self_aware.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "980296d0e2b4a392b2547fe03a7ab9e1e9c82779117536bfb17513255cd8fa0d",
+   "sha256": "5e7314b5f98d6d4c4d75b07c46ea1126ee8f8dd73f612062e2eef588ffb10515",
    "src": "organs/_self_aware.py"
   },
   {
@@ -1707,13 +1707,13 @@
    "src": "organs/calibration_memory.py"
   },
   {
-   "bytes": 234629,
+   "bytes": 234709,
    "component": "core",
    "dst": "organs/claude_memory.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "e47c5e5508425dd0ac3a6ae7e88fbc572dd3a8b1d94e6beff0310ade06edf5db",
+   "sha256": "d1bf13fb99104bd4552030a220d2313b739322d9629d69423fb220d895624936",
    "src": "organs/claude_memory.py"
   },
   {
@@ -1847,13 +1847,13 @@
    "src": "organs/embedders.lock.json"
   },
   {
-   "bytes": 74144,
+   "bytes": 74164,
    "component": "core",
    "dst": "organs/embedding_upgrade.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "d1c3ccf776fe3a660ef258d559c6f5f812f72d449919f436b233d9b1de011558",
+   "sha256": "6176279d42577b917ba9914e4e594b6ca186052c3a09a34b74849f5ae0c483de",
    "src": "organs/embedding_upgrade.py"
   },
   {
@@ -1877,13 +1877,13 @@
    "src": "organs/gap_mapping.py"
   },
   {
-   "bytes": 46982,
+   "bytes": 47002,
    "component": "core",
    "dst": "organs/governance.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "15da6b1cfa376f7fa99765f762993048212e61f62de0bbb70a282b6e10257ff7",
+   "sha256": "a73429b0ce676b889890e3d2e5848417b50f8251f6dbdb8885670703cd5d1f46",
    "src": "organs/governance.py"
   },
   {
@@ -1917,13 +1917,13 @@
    "src": "organs/kind_taxonomy.py"
   },
   {
-   "bytes": 6167,
+   "bytes": 6177,
    "component": "core",
    "dst": "organs/least_privilege.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "804f61802669cd74876cbf9999725796b9d96299e52d5a2f979557c8942af243",
+   "sha256": "02dc66f971e18aad71ba71288e5eb4d788b7c61ec067f1e56d5ec904159cb6d0",
    "src": "organs/least_privilege.py"
   },
   {
@@ -1957,23 +1957,23 @@
    "src": "organs/marks.py"
   },
   {
-   "bytes": 108413,
+   "bytes": 108433,
    "component": "core",
    "dst": "organs/memory_dreaming.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "58c09a7bfaa1450ed95127bf54b2c7bd400dd9f8df93aa0da4c4342001cb92b6",
+   "sha256": "05b1946adb5e0687907840dd04b3fec82b3fae866e21d67f23670bae15faec2d",
    "src": "organs/memory_dreaming.py"
   },
   {
-   "bytes": 145920,
+   "bytes": 145922,
    "component": "core",
    "dst": "organs/memory_write.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f47c57da11a0e8462807f56c77d2b17ff92db7a8672f30e0de17131266b37ca2",
+   "sha256": "f8e23495d70414d083e72085b36b7dd262a23afcc029e397ca78e0fa190edb63",
    "src": "organs/memory_write.py"
   },
   {
@@ -2267,23 +2267,23 @@
    "src": "organs/trust_tier_cli.py"
   },
   {
-   "bytes": 37351,
+   "bytes": 37366,
    "component": "core",
    "dst": "organs/void_render.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "3beb8edada608925a748452e90fb5061bef8daac1759de18497dbdb6c3b12970",
+   "sha256": "678f2b7611c68b0d68a276f8f5c719160bf99eb565d6c12cf489beb6490b316d",
    "src": "organs/void_render.py"
   },
   {
-   "bytes": 121022,
+   "bytes": 121032,
    "component": "core",
    "dst": "organs/voidloom_approvals.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c78b4198c7d4a85cc81699df6b68d234c3510727b928a71ac9901d002b569d9d",
+   "sha256": "b7872474d4ddc5be65270ae3b3c56c76365d95636f2d6f2711881de7778475f0",
    "src": "organs/voidloom_approvals.py"
   },
   {
@@ -2387,13 +2387,13 @@
    "src": "organs/voidloom_preamble.py"
   },
   {
-   "bytes": 16653,
+   "bytes": 16663,
    "component": "core",
    "dst": "organs/warden.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b36fbe3db5f35007eb339615b665e3df9b2ebec50cdd72aaef50b9f1b2af8ecc",
+   "sha256": "01a5abc098ce4454e411d10e2f33480795263c8b481e1926b288c276e179b63a",
    "src": "organs/warden.py"
   },
   {
@@ -2407,13 +2407,13 @@
    "src": "organs/website_memory.py"
   },
   {
-   "bytes": 45661,
+   "bytes": 45681,
    "component": "core",
    "dst": "organs/whisper_network.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9ef8edb3ccb51101d067004b56b162fca271ab3df0b2095720012f8968192a57",
+   "sha256": "9db2fedecc80468bfedca8a315bf5cd275dd20dcffe11df648557bd0389d5679",
    "src": "organs/whisper_network.py"
   },
   {
@@ -2927,13 +2927,13 @@
    "src": "uninstall.sh"
   },
   {
-   "bytes": 16394,
+   "bytes": 16399,
    "component": "core",
    "dst": "voidloom/README.md",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7d8ba893a65a1bd885f139be782e9a3c6400bf14f2ba04c93f0c0753271001db",
+   "sha256": "ddd5c00402796148298d7672adbe7b77ed61b27f31e8ea44162b71b86df1840d",
    "src": "voidloom/README.md"
   },
   {
@@ -2943,7 +2943,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0b403c11a5d91ce2241acb168095ece09b39113123dc14cf6f851d341d69c655",
+   "sha256": "0e453e8fcc940c59715e63ae7652e2f26ac31066f0d5b72c1c4c00fd1919268c",
    "src": "voidloom/__init__.py"
   },
   {
@@ -2963,7 +2963,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a9eba909332b40159bf44fd58998157e908ebeeb6c640f1604ecf7eb95d2988a",
+   "sha256": "b4b569e3c1199c24fe11241cc5f6f54371eaf2f681e603a6febdcaa75c0a20e4",
    "src": "voidloom/_agent_context.py"
   },
   {
@@ -3007,13 +3007,13 @@
    "src": "voidloom/_facade.py"
   },
   {
-   "bytes": 11732,
+   "bytes": 11725,
    "component": "core",
    "dst": "voidloom/_guard.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b5c6d67572f6ec896dd94dbc2d971cefdf3a4da1357b0f3cc0ffdc806125f754",
+   "sha256": "0d6a7d8bd2f64bfdfdd1b1fb94db373f1dfc5def73af6976de2e76075e6e11d7",
    "src": "voidloom/_guard.py"
   },
   {
@@ -3027,13 +3027,13 @@
    "src": "voidloom/_paths.py"
   },
   {
-   "bytes": 211299,
+   "bytes": 211329,
    "component": "core",
    "dst": "voidloom/cli.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9f2c4c8f73da0ca9e86df476415d6f4b2c16163127f89432945fef45bb786226",
+   "sha256": "949e1dcc3764e08ba0952cb87b8153047c7fc6fa269a6a23948817f6e91fdbff",
    "src": "voidloom/cli.py"
   },
   {
@@ -4987,13 +4987,13 @@
    "src": "voidloom/tests/test_release_121.py"
   },
   {
-   "bytes": 14221,
+   "bytes": 14344,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "841ab66da58c0db6d50b6d99fb71abbfb6f5ebf2dfd89f8d2939bdf6d6841051",
+   "sha256": "b7386f5055598e8acb7e8d7e0ed0a146d0187ce7744735fc017d8bed76fca7cd",
    "src": "voidloom/tests/test_release_130.py"
   },
   {

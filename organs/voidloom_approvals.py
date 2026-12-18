@@ -2178,7 +2178,7 @@ def render(items: List[Dict[str, Any]], *,
 # ---------------------------------------------------------------------------
 # Thin CLI.
 #
-# DEFENCE-IN-DEPTH (#176, Surface 2): this backend `_cli` is reachable directly
+# DEFENCE-IN-DEPTH (security audit, Surface 2): this backend `_cli` is reachable directly
 # via ``python3 voidloom_approvals.py --approve …``. The blessed front door is
 # the package CLI (``voidloom approvals``), which gates an enact behind a
 # confirm-gate + a local-FS locality guard + a ref-regex. To CLOSE the gap so
