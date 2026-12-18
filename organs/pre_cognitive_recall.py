@@ -50,8 +50,8 @@ Public API
     The package defaults overlaid with the owner's optional file; reports the
     file used, any error and every rejected value.  Never raises.
 
-Phase 0 memories: #4070 (persona self-evolution), #3827 (persona naming),
-#3955 (compounding principle), #1508 (mandatory startup protocol).
+Phase 0 design: persona self-evolution, persona naming, the compounding
+principle and the mandatory startup protocol.
 """
 
 from __future__ import annotations

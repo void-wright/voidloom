@@ -1456,7 +1456,7 @@ def verb_store(args) -> Dict[str, Any]:
     # SECURITY-HOOK(#176): pre-store secret-detector. The final comprehensive
     # security audit will scan `args.content` here for API keys / tokens / PII
     # and refuse (code=`secret_detected`) before the memory is embedded+stored.
-    # Intentionally NOT implemented in v0.1 (deferred, per Drew's call).
+    # Intentionally NOT implemented in v0.1 (deferred, per the owner's call).
 
     db = getattr(args, "db", None)
 
@@ -1589,7 +1589,7 @@ def verb_context(args) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Batch verbs (memory #1715: every semantic CLI exposes BOTH targeted + batch).
+# Batch verbs (every semantic CLI exposes BOTH targeted + batch).
 # The whole point is ONE model load for the whole batch: the facade imports the
 # engine once per process and the embedder/reranker are process-cached, so the
 # loop in _batch runs N items behind a single load. A shell `for`-loop over the
@@ -1600,7 +1600,7 @@ def verb_context(args) -> Dict[str, Any]:
 def _load_json_array(raw: str) -> Any:
     """Resolve the batch input source -> a parsed JSON value.
 
-    Three input forms (the memory #1715 batch-input contract):
+    Three input forms (the batch-input contract):
       * ``@/path/to/file.json`` — read the array from a file;
       * ``-``                   — read the array from STDIN;
       * anything else           — the inline JSON array string itself.
@@ -1872,7 +1872,7 @@ def verb_approvals(args) -> Dict[str, Any]:
       * ref-regex validated BEFORE any backend call (cheap structural safety);
       * confirm-gated: an explicit --confirm flag OR an interactive y/N. A bare
         --approve with neither (e.g. --json or piped) REFUSES — there is no
-        silent enact (#6055).
+        silent enact.
     A --comment is threaded through to the backend, where it is recorded as a
     HIGH-TRUST training signal and an audit row is written.
 
@@ -1939,7 +1939,7 @@ def verb_approvals(args) -> Dict[str, Any]:
         out = backend.set_snooze(hours, db=db)
         return _wrap_backend_result(out, verb="approvals", ok_code="snooze_set")
 
-    # --- UNIT B: decide (both directions, ONE drew_review call) ---
+    # --- UNIT B: decide (both directions, ONE owner_review call) ---
     # Placed BEFORE approve deliberately: --approve dispatches and RETURNS, which
     # is exactly why a mixed decision was unreachable before this verb existed.
     if getattr(args, "decide", None):
@@ -2016,7 +2016,7 @@ def verb_approvals(args) -> Dict[str, Any]:
     records = backend.structured_record(db=db)
     total, breakdown = backend.unified_count(db=db)
     ping = backend.should_ping(db=db, persist=False)
-    # R3 -- THE THIRD FALSE-ZERO SURFACE, and the one Drew is told to type.
+    # R3 -- THE THIRD FALSE-ZERO SURFACE, and the one the owner is told to type.
     # `backend.unified_count` is built from `list_pending`, whose three item
     # readers each `except -> []`, so an unreadable brain arrives here as a
     # confident 0 with no marker of any kind. The trust verdict is read from the
@@ -2125,7 +2125,7 @@ def _verb_tui(backend, db, face: Optional[str] = None) -> Dict[str, Any]:
     # later inherits it". The FIRST face never got it: an unreadable brain
     # reached `_approvals_faces.run_tui`'s empty case and returned
     # code="tui_empty", status ok, exit 0 -- "the void is quiet -- nothing awaits
-    # review." on the surface Drew is most likely to be looking at when he acts.
+    # review." on the surface the owner is most likely to be looking at when they act.
     # A promise about future call sites that the existing ones do not keep is the
     # class this round exists to end, so it is routed through the shared builder
     # like every other face.
@@ -2143,7 +2143,7 @@ def _doctor_label(db: Optional[str]) -> Dict[str, Any]:
         conn = sqlite3.connect(f"{Path(db).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
         try:
             out = {**marks.label_of(conn), "rows_by_label": marks.label_counts(conn), "migration_047": marks.status_047(conn),
-                   "migration_048": marks.status_048(conn)}
+                   "migration_048": marks.status_048(conn), "migration_049": marks.status_049(conn)}
         finally:
             conn.close()
     except Exception as e:  # noqa: BLE001 -- doctor reports, it does not raise
@@ -2232,7 +2232,7 @@ def verb_doctor(args) -> Dict[str, Any]:
     # Model availability — best-effort, path-only (never loads torch).
     models = brain.get("models_detail", {})
 
-    # C5 -- DESSA'S SPLIT, and Drew's ruling on the one genuine fork in this
+    # C5 -- DESSA'S SPLIT, and the owner's ruling on the one genuine fork in this
     # cycle. There must never be ONE boolean named `healthy` meaning "the
     # database opened", because this envelope also prints hook_states,
     # hook_ladders and warnings -- and the flag read NONE of them. Measured on a
@@ -2285,7 +2285,7 @@ def verb_doctor(args) -> Dict[str, Any]:
             f"{d['platform']}: the registered hook command names a script that does not "
             f"exist ({d['missing_script']}) — the platform will try to run it at every "
             f"session start and fail silently" for d in _dead_commands]
-    # WIZARD_CUDA_DEVICE '-1' / 'none' -- Drew's ruling (memory anchor vl_gpu_minus1_ruling): it means NO GPU to every
+    # WIZARD_CUDA_DEVICE '-1' / 'none' -- the owner's ruling (memory anchor vl_gpu_minus1_ruling): it means NO GPU to every
     # consumer, so doctor reports it as an informational "CPU only", never a warning (iteration 5; iteration 3 warned).
     _gpu_decl = _doctor_gpu_declaration()
     # A host fact does not decide brain health: a 0-byte settings file is the host's to answer for, beside the hook
@@ -3064,7 +3064,7 @@ def doctor_codex_budget(db: Optional[str]) -> Dict[str, Any]:
 def _confirm_gate(action: str, ref: str, as_json: bool,
                   confirm_flag: bool = False) -> Optional[Dict[str, Any]]:
     """Confirmation gate for an enact. Returns None to PROCEED, or a refusal
-    envelope to BLOCK. The enact path is the dangerous surface (#6055) — there is
+    envelope to BLOCK. The enact path is the dangerous surface — there is
     NO silent --approve.
 
     Two valid ways to confirm a state change:
@@ -3152,7 +3152,7 @@ def _import_banner():
     self-eval / belief contract plus the ``(count, trusted)`` distinction live
     exactly once, in ``voidloom_banner``. Re-opening the brain here to decide
     whether the brain is readable would be a fourth spelling of the question and
-    could disagree with the banner Drew read thirty seconds earlier -- which is
+    could disagree with the banner the owner read thirty seconds earlier -- which is
     the class of drift this whole tier exists to end. Same resolver as
     ``_import_approvals_backend`` so the two can never point at different trees.
     """
@@ -3174,7 +3174,7 @@ def _count_trust(db: Optional[str]) -> Dict[str, Any]:
     EMPTY one emitted the SAME envelope --
     ``{"status":"ok","unified_count":0,"breakdown":{...},"ping":...,"records":[]}``
     -- exit 0 in both cases. Three distinct world-states rendered as one output,
-    on the verb the banner itself tells Drew to run. A false zero is not a
+    on the verb the banner itself tells the owner to run. A false zero is not a
     display bug here: it is the surface asserting a decided state it never
     earned.
 

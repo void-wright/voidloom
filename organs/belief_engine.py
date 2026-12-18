@@ -1421,7 +1421,7 @@ def migration_applied(conn: sqlite3.Connection) -> bool:
 #                                                     gaps those edges authored
 #
 # An object that EVER had a quarantine row is never quarantined again: a pair
-# Drew released stays released, however many nights the scan runs.
+# the owner released stays released, however many nights the scan runs.
 
 QUARANTINE_TABLE: str = "belief_quarantine"
 
@@ -1465,7 +1465,7 @@ def _candidate_edges(conn: sqlite3.Connection):
     authored = authored_ids(conn)
     in_class, other_labels = [], set()
     for eid, s, t, ca, cb, sa, sb, meta in rows:
-        # The authorship rule retires only links THIS engine drew (review F13): a
+        # The authorship rule retires only links THIS engine made (review F13): a
         # contradiction a person or another writer asserted is never retired for
         # touching a memory whose writer is unknown. The template rule stays
         # unconditional.

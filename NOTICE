@@ -71,20 +71,15 @@ the tree on every run. The brain's *contents* — the memories — are never
 packaged: this repository carries the machinery only, and `claude_memory.db`
 is git-ignored by design.
 
-Names from the system's first installation remain only as legacy identifiers:
-the columns `drew_approved`, `drew_flagged_interesting`, `drew_input` and
-`drew_addendum`, the status value `drew_reviewed`, the evidence value
-`drew_approved`, the two brain labels and two bridge-tier labels that the first
-installs wrote, and the comments inside the frozen migration files.
-7 schema objects of a new brain carry them, all made by frozen migrations; the
-legacy labels are also read through three alias maps in the code. They are
-accepted on read and never written by default: a new brain's rows are labelled
-`local` until its owner names it (`voidloom brain-label set NAME`), and no
-default, fallback, example or printed text of an install carries them. They
-stay identifiers until a major-version rename with read aliases. A new brain's
-schema text names neither the persona nor the owner (migration_048) except the
-CHECK of `cross_tier_bridges` and the identifiers above. A brain that held
-memories when migration_047 ran keeps, in metadata, the table text that step
-replaced: its deliberate undo copy, which names the two legacy labels. An empty
-brain keeps no such copy.
+Since 1.3.0 no default, example, printed text or schema identifier of a new
+brain names the system's first owner or persona: the owner's columns and values
+read `owner_*`, and a new brain's rows are labelled `local` until its owner names
+it (`voidloom brain-label set NAME`). Older brains are upgraded in place by
+migration_049, which renames those identifiers and keeps every row. The one
+older label a new brain's schema still carries is the twin's Windows bridge tier
+in the CHECK of `cross_tier_bridges` (1 schema object). A brain that stored older
+labels names them in its own `legacy_aliases.json`, beside its database, so they
+still read; the code spells none of them. A brain that held memories when
+migration_047 ran keeps, in metadata, the table text that step replaced: its
+deliberate undo copy. An empty brain keeps no such copy.
 `voidloom/tests/test_names_confined.py` re-derives this paragraph.

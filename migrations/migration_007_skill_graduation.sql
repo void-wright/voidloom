@@ -12,7 +12,7 @@
 -- rates. Weekly cron evaluates all procedural memories and applies
 -- tier changes logged to skill_graduation_log.
 --
--- Phase 0 memories: #3823 (L3 skill graduation design).
+-- Phase 0 design: the L3 skill graduation design.
 
 PRAGMA foreign_keys=ON;
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Setup script for the Wizard Library Counterfactual Revisit quarterly cron.
-# WSL2 HYBRID pattern (memory #3674): systemd user timer + Windows Task Scheduler wake.
+# WSL2 HYBRID pattern: systemd user timer + Windows Task Scheduler wake.
 #
 # Cadence: Quarterly — 1st of January, April, July, October at 8:00 AM local time.
 # Run this script ONCE to install. Idempotent — safe to re-run.

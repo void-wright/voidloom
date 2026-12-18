@@ -93,7 +93,7 @@ DEFAULT_MIN_CONF: float = 0.5
 # fraction of its score) regardless of how the model read the tag, while staying
 # a SOFT signal -- at conf 0.8 the penalty is 12%, never a hard drop, and the
 # kill-switch + fail-graceful bound it. The tag steers; the penalty secures.
-# (Verified: on the adversarial near-tie #5540-vs-#5535 the tag ALONE let the
+# (Verified: on an adversarial near-tie pair the tag ALONE let the
 # superseded doc wrongly win; the penalty restored current-first. See the report.)
 PENALTY_BASE: float = 0.15
 

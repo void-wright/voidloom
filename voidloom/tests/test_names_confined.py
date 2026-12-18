@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT / "organs"))
 import marks
 import schema_migrator
 
-LEGACY = marks.LEGACY_BRAINS
+#: the two labels the first installs wrote, as older schemas spelled them (the product no longer does)
+LEGACY = ("milamber", "eddie")
 OLD_COLUMN = {          # the two spellings the two creation routes left in memories' schema text
     "027 file": "ALTER TABLE memories ADD COLUMN source_brain TEXT NOT NULL DEFAULT '%s'\n    CHECK (source_brain IN ('%s', '%s'))" % (LEGACY[0], *LEGACY),
     "dream pipeline": "ALTER TABLE memories ADD COLUMN source_brain TEXT NOT NULL DEFAULT '%s' CHECK (source_brain IN ('%s', '%s'))" % (LEGACY[0], *LEGACY),
@@ -424,7 +425,16 @@ class Council(Case):
         src = (ROOT / "organs" / "counterfactual_memory.py").read_text(encoding="utf-8")
         self.assertNotIn(LEGACY[0], src)
         import council
-        self.assertEqual(council.canonical_speaker(LEGACY[0]), council.SYNTHESIZER)     # the legacy slug still reads
+        import legacy_aliases
+        self.assertEqual(council.canonical_speaker(LEGACY[0]), LEGACY[0])     # a fresh install knows no legacy slug
+        self.tmp.mkdir(parents=True, exist_ok=True)
+        (self.tmp / legacy_aliases.FILE_NAME).write_text(json.dumps({"speakers": {LEGACY[0]: "synthesizer"}}))
+        with mock.patch.dict(os.environ, {"WIZARD_LIBRARY_DB": str(self.tmp / "claude_memory.db")}):
+            legacy_aliases.clear_cache()
+            try:
+                self.assertEqual(council.canonical_speaker(LEGACY[0]), council.SYNTHESIZER)   # the brain's own file
+            finally:
+                legacy_aliases.clear_cache()
         self.assertNotIn(LEGACY[0], json.dumps(council.DEFAULT_PARTICIPANTS))
 
     def test_every_decision_event_names_its_actor(self):
@@ -454,10 +464,7 @@ NAMES = re.compile("|".join(LEGACY), re.I)
 #: every place a shipped, non-frozen file may name a legacy label, and how often
 ALLOWED = {
     "NOTICE": 0,
-    "organs/marks.py": 2,                  # LEGACY_BRAINS: the labels read forever
-    "organs/council.py": 1,                # the legacy speaker alias
-    "organs/persona_lenses.py": 1,         # the legacy lens alias
-    "tools/pii_gate.py": 4,                # the leak gate's allow list
+    "tools/pii_gate.py": 2,                # the leak gate's allow list names the twin (a product noun, not a person)
 }
 FROZEN = ("migrations/", "voidloom/tests/", "seed/claude_memory_blank.db")
 
@@ -496,8 +503,7 @@ class WhatShips(Case):
     def test_no_printed_or_default_string_names_the_first_owner(self):
         """String values in the code (not comments, not docstrings, not identifiers of the frozen schema)."""
         handle = re.compile(r"(?<![A-Za-z])drew(?![A-Za-z_])", re.I)
-        allowed = {("organs/council.py", 1),          # the legacy speaker alias
-                   ("organs/monthly_self_eval.py", 1)}  # the legacy tag of the pending surface, read to refresh it
+        allowed = set()     # since 1.3.0 none: legacy slugs live in the brain's own legacy_aliases.json
         hits = {}
         for rel, text in shipped_texts().items():
             if not rel.endswith(".py"):
@@ -517,10 +523,9 @@ class WhatShips(Case):
         b = Brain(self.tmp)
         pattern = re.compile(r"\b(?:drew\w*|%s)" % "|".join(re.escape(n) + r"[\w-]*" for n in LEGACY), re.I)
         objects = sorted(n for _t, n, s in b.all("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL") if pattern.search(s))
-        self.assertEqual(objects, sorted(["dream_log", "idx_dream_flagged", "council_sessions", "arcane_manifests",
-                                          "self_eval_reports", "cross_tier_bridges", "decision_events"]))
+        self.assertEqual(objects, ["cross_tier_bridges"])                # the twin's Windows tier, nothing else
         notice = " ".join((ROOT / "NOTICE").read_text(encoding="utf-8").split())
-        self.assertIn("%d schema objects of a new brain carry them" % len(objects), notice)
+        self.assertIn("(%d schema object)" % len(objects), notice)
         self.assertIn("test_names_confined.py", notice)
 
 

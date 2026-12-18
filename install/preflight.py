@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """preflight.py -- `voidloom preflight`: prove THIS machine can run the brain BEFORE the package is cut for it.
 
-Handoff round 1, lane L4, decision D1 (Drew, 2026-10-14: "that seems smart"). The friend runs this once, from the
+Handoff round 1, lane L4, decision D1 (the owner, 2026-10-14: "that seems smart"). The friend runs this once, from the
 unpacked package, before any install (about ten minutes: a download and a few model runs), and sends back the one file
 it writes, preflight.json. Nothing is installed into their home: the virtual environment, pip's cache and the model
 downloads all live in ONE scratch folder that is deleted at the end (--keep keeps it).

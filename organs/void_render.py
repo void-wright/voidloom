@@ -107,7 +107,7 @@ STARLIGHT_GOLD = _from_hex("starlight_gold", "#C8A24A")  # accent / wordmark / t
 # dark terminal ground -- below WCAG's 3:1 floor for LARGE text before anything
 # else happens -- and every caller then ALSO applied the SGR-2 dim attribute on
 # top, which terminals render at their own discretion and some render hard. Two
-# dimmings compounding is why the detail lines were unreadable on Drew's setup.
+# dimmings compounding is why the detail lines were unreadable on the owner's setup.
 # Now a light lavender drawn from the wordmark's own gradient (lockup g4 family),
 # so the hierarchy is carried by HUE AND LIGHTNESS rather than by a terminal
 # attribute whose rendering we cannot predict. 6.53:1.
@@ -120,7 +120,7 @@ SLATE = _from_hex("slate", "#A99BD8")               # secondary text (readable)
 #:
 #: `--tui` is the point. Bare `voidloom approvals` prints the machine record and
 #: cannot approve anything, so pointing a human at it hands them a wall of JSON
-#: and no way to act -- which is precisely what Drew reported. The flag is the
+#: and no way to act -- which is precisely what the owner reported. The flag is the
 #: difference between "here is the queue" and "here is where you decide".
 APPROVALS_CMD = "voidloom approvals --tui"
 # Decorative field stars only. These are MEANT to recede, they carry no words,
@@ -183,7 +183,7 @@ def visible_len(text: str) -> int:
 # SGR *color* escapes; it is NOT a security boundary. `sanitize_for_terminal`
 # is: it neutralizes ALL terminal control sequences and raw control chars while
 # preserving \t \n \r and printable UTF-8, so memory text renders as inert text.
-# (This is the focused #6099 prerequisite, distinct from the broader deferred
+# (This is the focused terminal-sanitizing prerequisite, distinct from the broader deferred
 # #176 content audit.) Apply it to every memory-derived string before it enters
 # the banner / systemMessage. Static brand art has no memory content and needs
 # no sanitizing; the DYNAMIC status lines do.
@@ -437,7 +437,7 @@ class Renderer:
         banner's actual SENTENCES -- counts, reasons, breakdowns -- and they
         have to be legible.
 
-        Drew's ruling, 2026-09-08, looking at a live TUI: the DOMINANT colour
+        The owner's ruling, 2026-09-08, looking at a live TUI: the DOMINANT colour
         should be the terminal's own foreground (what an unwrapped `1.` renders
         as), and the saturated hues -- gold, violet -- should be the RARE ones
         that mean something. A palette where the bulk of the prose is tinted
@@ -453,7 +453,7 @@ class Renderer:
         out of `dim` rather than added beside it: they were one method doing two
         jobs, and the sentence job is the one that had to stay legible.
 
-        Drew's follow-up ruling, 2026-09-08: the rules take ARCANE_VIOLET -- the
+        The owner's follow-up ruling, 2026-09-08: the rules take ARCANE_VIOLET -- the
         same hue already carrying `Approve / Reject / Snooze` and the detail
         view's `ref` -- rather than SLATE. That leaves the TUI on THREE colours
         doing three jobs (violet = structure and the verbs, gold = identity and

@@ -4,7 +4,7 @@
 --
 -- Adds three structures that let the brain notice genuine disagreements
 -- without fabricating fake ones, and route every contradiction/supersede
--- decision through a Drew-gated PROPOSALS surface (never writing edges from
+-- decision through an owner-gated PROPOSALS surface (never writing edges from
 -- a scan, never deleting):
 --
 --   1. edge_proposals      -- the proposal queue the belief engine writes to.
@@ -42,7 +42,7 @@
 
 
 -- ----------------------------------------------------------------------------
--- 1. edge_proposals -- the Drew-gated proposal queue.
+-- 1. edge_proposals -- the owner-gated proposal queue.
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS edge_proposals (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,

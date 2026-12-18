@@ -25,7 +25,7 @@ Public API
 ``assess_threshold(conn, month) -> dict``
     Evaluate ACE threshold track record and recommend hold/increase.
 
-``drew_review(db_path, report_id, approved, rejected) -> dict``
+``owner_review(db_path, report_id, approved, rejected) -> dict``
     Record the owner's approval/rejection decisions on a report (the name is
     kept for its callers; it is API, not a label).
 
@@ -44,7 +44,7 @@ Public API
 ``unit_test_monthly_self_eval()``
     Self-contained unit tests (25+ tests).
 
-Phase 0 design: memory #4083 (threshold evolution path).
+Phase 0 design: the threshold evolution path.
 """
 
 from __future__ import annotations
@@ -83,10 +83,11 @@ from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger(__name__)
 
 # --- Names a stranger's brain stores (generic since 2026-10-15) ----------------------------------------------------
-# The pending-surface reflection's tag.  It used to carry the author's name (LEGACY_PENDING_SURFACE_TAGS); that tag is still
-# READ (a brain that surfaced under it is refreshed, not doubled) and never written again.
+# The pending-surface reflection's tag.  It used to start with the first author's handle; any "<word>-approval-pending"
+# tag is still READ (a brain that surfaced under the older tag is refreshed, not doubled) and never written again. The
+# older word is matched by its shape, never spelled here.
 PENDING_SURFACE_TAG = "owner-approval-pending"
-LEGACY_PENDING_SURFACE_TAGS = ("drew-approval-pending",)
+LEGACY_PENDING_SURFACE_GLOB = "[a-z]*-approval-pending"
 
 # A sleep-loop run that did not succeed.  'timeout' is contract C5's closing status for a run that hit its budget
 # (migration 040): a month of timed-out nights graded with zero errors before it joined this set.
@@ -236,7 +237,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     'min_deprecations': 0,
     'max_deprecations': 2,
 
-    # ACE threshold evolution (memory #4083)
+    # ACE threshold evolution
     'current_threshold': 9.80,
     'threshold_evolution_path': [9.80, 9.85, 9.90, 9.95, 10.0],
     'min_months_at_threshold': 2,
@@ -746,7 +747,7 @@ def _score_cron_piece(conn: sqlite3.Connection, table: str, month: str,
 
     elif table == 'dream_log':
         cur = conn.execute(
-            "SELECT COUNT(*), SUM(is_meaningful), SUM(drew_flagged_interesting) "
+            "SELECT COUNT(*), SUM(is_meaningful), SUM(owner_flagged_interesting) "
             "FROM dream_log WHERE created_at >= ? AND created_at < ?",
             (month_start, month_end)
         )
@@ -919,7 +920,7 @@ def _merge_config(config: Dict[str, Any] | None) -> Dict[str, Any]:
       * `compute_health_scorecard` scored 1 organ instead of 19;
       * the PROPOSAL-layer protected-organ guard stopped seeing every unnamed
         organ as registered;
-      * the ENACT-layer guard (#6248, defence-in-depth) went from blocked=1 to
+      * the ENACT-layer guard (defence-in-depth) went from blocked=1 to
         blocked=0 and ENACTED a deprecation of a protected organ.
 
     PROTECTION HERE IS THE DEFAULT OF AN ABSENT FIELD -- `deprecatable` appears
@@ -1464,7 +1465,7 @@ def _compute_dream_quality(conn: sqlite3.Connection, month: str) -> Dict[str, An
         month_end = month_start
 
     cur = conn.execute(
-        "SELECT COUNT(*), SUM(is_meaningful), SUM(drew_flagged_interesting) "
+        "SELECT COUNT(*), SUM(is_meaningful), SUM(owner_flagged_interesting) "
         "FROM dream_log WHERE created_at >= ? AND created_at < ?",
         (month_start, month_end)
     )
@@ -1474,17 +1475,15 @@ def _compute_dream_quality(conn: sqlite3.Connection, month: str) -> Dict[str, An
     flagged = row[2] or 0
 
     signal_ratio = meaningful / total if total > 0 else 0.0
-    drew_ratio = flagged / total if total > 0 else 0.0
+    owner_ratio = flagged / total if total > 0 else 0.0
 
     return {
         'status': 'ok',
         'total_dreams': total,
         'meaningful': meaningful,
-        'drew_flagged': flagged,                    # legacy keys, kept for readers that use them
         'owner_flagged': flagged,
         'signal_to_noise_ratio': round(signal_ratio, 3),
-        'drew_interest_ratio': round(drew_ratio, 3),
-        'owner_interest_ratio': round(drew_ratio, 3),
+        'owner_interest_ratio': round(owner_ratio, 3),
     }
 
 
@@ -1631,7 +1630,7 @@ def assess_threshold(conn: sqlite3.Connection, month: str,
                      config: Dict[str, Any] | None = None) -> Dict[str, Any]:
     """Evaluate ACE threshold track record and recommend hold/increase.
 
-    References memory #4083: threshold evolution path
+    Threshold evolution path:
     9.80 -> 9.85 -> 9.90 -> 9.95 -> 10.0 over 25+ weeks.
     """
     cfg = _merge_config(config)          # R30: MERGE, never replace
@@ -1929,7 +1928,7 @@ def _generate_llm_proposals(scorecard: Dict[str, Any], month: str,
         # deprecation of a registered organ — the same guard as the heuristic path.
         # A registered organ is never auto-proposed for deprecation unless the
         # registry flags it `deprecatable: true` (zero RECALL usage is EXPECTED for
-        # infrastructure organs; doctrine = never auto-delete a built organ). (#6225)
+        # infrastructure organs; doctrine = never auto-delete a built organ).
         _reg = cfg.get('piece_registry', {})
         deprecations = [
             d for d in deprecations
@@ -2064,7 +2063,7 @@ def _generate_heuristic_proposals(scorecard: Dict[str, Any], month: str,
         # Doctrine: never auto-propose deleting a deliberately-built organ. Only a
         # piece the registry explicitly flags `deprecatable: true` may be proposed.
         # (A stale April self-eval proposed deprecating the sleep loop + temporal
-        # edges; caught at the owner-gated approval gate, never enacted — #6225.)
+        # edges; caught at the owner-gated approval gate, never enacted.)
         if not registry.get(piece_name, {}).get('deprecatable', False):
             continue
         if 'not deployed' in data.get('notes', '').lower():
@@ -2227,7 +2226,7 @@ def run_self_eval(db_path: str, month: str | None = None,
         # can never be cleared. Auto-dismiss it at birth -- the same disposition
         # report #2 was given by hand on 2026-06-11. (2026-09-01)
         _has_proposals = bool(proposals['enhancements'] or proposals['deprecations'])
-        _status = 'pending' if _has_proposals else 'drew_reviewed'
+        _status = 'pending' if _has_proposals else 'owner_reviewed'
         _review = None if _has_proposals else json.dumps({
             'empty_report_dismissed': (
                 f"{datetime.now().date().isoformat()} - 0 proposals, nothing to "
@@ -2239,7 +2238,7 @@ def run_self_eval(db_path: str, month: str | None = None,
         conn.execute(
             """INSERT INTO self_eval_reports
                (month, health_scorecard, proposed_enhancements, proposed_deprecations,
-                threshold_assessment, persona_evolution, status, drew_approved)
+                threshold_assessment, persona_evolution, status, owner_approved)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 month,
@@ -2339,14 +2338,14 @@ def surface_pending_for_owner(db_path: str) -> Dict[str, Any]:
       from the self-eval cron via ExecStartPost.
     * Idempotent within a run window: a prior pending-surface reflection is
       archived and replaced, never duplicated.  It is found by the current tag
-      (PENDING_SURFACE_TAG) OR the legacy one (LEGACY_PENDING_SURFACE_TAGS):
+      (PENDING_SURFACE_TAG) OR the legacy one (LEGACY_PENDING_SURFACE_GLOB):
       a brain that surfaced under the old tag is refreshed, not doubled.
     * The surfaced text names nobody: it addresses whoever reads the brain.
       It used to open with the author's first name in every stranger's brain.
     * R23 -- THE TWO READERS THAT USED TO LIVE HERE ARE RETIRED. This function
       previously answered "which reports await the owner" with
           SELECT COUNT(*) FROM self_eval_reports WHERE status='pending'
-          SELECT id, month, status ... WHERE status IN ('pending','drew_reviewed')
+          SELECT id, month, status ... WHERE status IN ('pending','owner_reviewed')
       -- a COUNT and a LIST with DIFFERENT predicates, so they could never name
       the same set. Both now delegate to decision_units.open_self_eval_report_ids
       and the count is that set's LENGTH. `self_eval_reports.status` keeps its
@@ -2465,12 +2464,11 @@ def surface_pending_for_owner(db_path: str) -> Dict[str, Any]:
                    f"approval -- run `claude_memory.py approvals`")
 
         # Refresh-not-duplicate: archive any prior pending-surface reflection.
-        _tags = (PENDING_SURFACE_TAG,) + LEGACY_PENDING_SURFACE_TAGS
         conn.execute(
             "UPDATE memories SET is_archived = 1 "
             "WHERE id IN (SELECT memory_id FROM memory_tags "
-            "WHERE tag IN (%s)) AND is_archived = 0" % ",".join("?" * len(_tags)),
-            _tags
+            "WHERE tag = ? OR tag GLOB ?) AND is_archived = 0",
+            (PENDING_SURFACE_TAG, LEGACY_PENDING_SURFACE_GLOB)
         )
 
         cur = conn.execute(
@@ -2511,9 +2509,6 @@ def surface_pending_for_owner(db_path: str) -> Dict[str, Any]:
         conn.close()
 
 
-
-# The old name, kept for any caller that imported it (API, not a label).
-surface_pending_for_drew = surface_pending_for_owner
 
 # ============================================================
 # The Owner's Review Gate
@@ -2557,7 +2552,7 @@ def owner_review(db_path: str, report_id: int,
         # D7 — THE DEFECT THIS PATCH EXISTS TO END. The old gate was
         #     if row[3] not in ('pending',): return "already reviewed"
         # -- a verb whose ARGUMENT is per-item but whose STATE TRANSITION is
-        # per-report (#12350, diagnosed 2026-08-02). On 2026-08-02 the owner approved
+        # per-report (diagnosed 2026-08-02). On 2026-08-02 the owner approved
         # four proposals on report #5 in four commands; the first flipped the
         # report to a terminal status and the next three were refused into
         # approval_audit_log rows 6-8, which nobody reads. Three of four
@@ -2605,7 +2600,7 @@ def owner_review(db_path: str, report_id: int,
                          "the history"),
             }
 
-        # MERGE, never overwrite. The old body REPLACED drew_approved wholesale,
+        # MERGE, never overwrite. The old body REPLACED owner_approved wholesale,
         # so even had the gate allowed a second command it would have erased the
         # first decision. Both halves of D7 are fixed here or neither is.
         prior = {}
@@ -2613,20 +2608,20 @@ def owner_review(db_path: str, report_id: int,
         # "a prior review exists" while always being true. Read the actual prior
         # review and guard on THAT, once.
         _prior_raw = conn.execute(
-            "SELECT drew_approved FROM self_eval_reports WHERE id = ?",
+            "SELECT owner_approved FROM self_eval_reports WHERE id = ?",
             (report_id,)).fetchone()[0]
         if _prior_raw is not None:
             try:
                 _parsed = json.loads(_prior_raw) if _prior_raw else {}
                 prior = _parsed if isinstance(_parsed, dict) else {}
             except (ValueError, TypeError) as _e:
-                # LOUD. Report #2's drew_approved is
+                # LOUD. Report #2's owner_approved is
                 # {"empty_report_dismissed": ...} with no 'approved' key, and
                 # `json.loads(...)["approved"]` raises on it -- in this codebase,
                 # inside a swallow. A malformed prior review must never silently
                 # become an empty one that the merge then overwrites.
                 return {"status": "error",
-                        "error": f"report {report_id} has a malformed drew_approved "
+                        "error": f"report {report_id} has a malformed owner_approved "
                                  f"and cannot be merged into safely: "
                                  f"{type(_e).__name__}: {_e}",
                         "action": "refused_malformed_prior_review"}
@@ -2634,7 +2629,7 @@ def owner_review(db_path: str, report_id: int,
         prior_rejected = prior.get('rejected') or []
         if not isinstance(prior_approved, list) or not isinstance(prior_rejected, list):
             return {"status": "error",
-                    "error": f"report {report_id} drew_approved has unexpected shape "
+                    "error": f"report {report_id} owner_approved has unexpected shape "
                              f"{sorted(prior)}; refusing to merge",
                     "action": "refused_malformed_prior_review"}
 
@@ -2666,13 +2661,13 @@ def owner_review(db_path: str, report_id: int,
         # on counting the report, and a second, different title is still accepted.
         # UNIT A / prerequisite 1 -- REPRODUCED BEFORE FIXED, 2026-09-04.
         # `_titles_already_decided` reads the decision LEDGER when migration 030
-        # is present and falls back to `drew_approved` when it is not. On the
-        # un-migrated tree -- the tree this unit lands on -- `drew_approved` is
+        # is present and falls back to `owner_approved` when it is not. On the
+        # un-migrated tree -- the tree this unit lands on -- `owner_approved` is
         # not written until the UPDATE ~17 lines below, so THIS CALL'S OWN
         # decisions were invisible to the subtraction.
         #
         # Measured on a byte-copy of the live brain: rejecting all 5 titles of
-        # report #7 in one call recorded 5 of 5 in `drew_approved` and left the
+        # report #7 in one call recorded 5 of 5 in `owner_approved` and left the
         # report 'pending' -- a fully-decided report that never closes, so the
         # banner counts it forever. That is the queue staying undrainable AFTER
         # every item in it has been decided.
@@ -2685,10 +2680,10 @@ def owner_review(db_path: str, report_id: int,
         _still_open = all_titles - (_titles_already_decided(conn, report_id)
                                     | _decided_now)
         # B3, reproduced by execution on true data 2026-09-02: `'pending' if
-        # _still_open else 'drew_reviewed'` are the ONLY two literals this path
+        # _still_open else 'owner_reviewed'` are the ONLY two literals this path
         # could ever write. So the owner finally recording the three decisions the tool
         # ate on 2026-08-02 -- the exact repair this round exists to enable --
-        # regressed report #5 from 'enacted' to 'drew_reviewed', ERASING the record
+        # regressed report #5 from 'enacted' to 'owner_reviewed', ERASING the record
         # that #5 ever had an enacted proposal, while
         # self_eval_enacted_proposals row 9 still said it did. THIS IS TRIGGERED BY
         # CORRECT USE, NOT MISUSE.
@@ -2700,7 +2695,7 @@ def owner_review(db_path: str, report_id: int,
         # -- NOT by this path, which is what the governing test requires.
         _new_status = _project_report_status(conn, report_id, bool(_still_open))
         conn.execute(
-            "UPDATE self_eval_reports SET drew_approved = ?, status = ? WHERE id = ?",
+            "UPDATE self_eval_reports SET owner_approved = ?, status = ? WHERE id = ?",
             (json.dumps(review_data), _new_status, report_id)
         )
 
@@ -2725,7 +2720,6 @@ def owner_review(db_path: str, report_id: int,
 
 
 
-drew_review = owner_review       # the name it had; kept for callers that use it
 
 def _approved_unenacted_here(conn, report_id: int) -> int:
     """How many of this report's units the owner APPROVED and nothing enacted.
@@ -2736,7 +2730,7 @@ def _approved_unenacted_here(conn, report_id: int) -> int:
     reintroduce it inside the function that fixes it.
 
     `_DU is None` IS A STATED ABSENCE, NOT A SILENT SKIP, and it returns a
-    NONZERO count so the caller projects 'drew_reviewed' rather than 'enacted'.
+    NONZERO count so the caller projects 'owner_reviewed' rather than 'enacted'.
     The safe direction is "this report may still owe an enactment": a report
     left visible is recoverable, a report that reached a terminal state it had
     not earned is not, because every offer surface stops naming it.
@@ -2760,7 +2754,7 @@ def _project_report_status(conn, report_id: int, still_open: bool) -> str:
     """Project a report's state onto the STORED column's UNTOUCHED vocabulary.
 
     R9 keeps `self_eval_reports.status` and its CHECK
-    ('pending' | 'drew_reviewed' | 'enacted') exactly as they were, so a
+    ('pending' | 'owner_reviewed' | 'enacted') exactly as they were, so a
     projection must land inside those three. It must ALSO agree with
     decision_units._derive_status, or the agreement assertion has been made to
     lie by a path that writes the column.
@@ -2773,13 +2767,13 @@ def _project_report_status(conn, report_id: int, still_open: bool) -> str:
         * on an un-migrated brain, self_eval_enacted_proposals.status='enacted'
           -- written by enact_approved.
       Name the code path that writes that row: enact_approved / the migration.
-      Confirm it is not the path that decides the state: it is not. drew_review
+      Confirm it is not the path that decides the state: it is not. owner_review
       records DECISIONS; it does not enact, and it cannot manufacture either
       witness.
 
     THE LEDGER IS AUTHORITATIVE WHERE IT EXISTS. Consulting the proposals table
     as a second opinion on a migrated brain would let stored say 'enacted' where
-    the derivation says 'drew_reviewed' (a title enacted but recorded as a
+    the derivation says 'owner_reviewed' (a title enacted but recorded as a
     backfill exception, say) -- i.e. it would MANUFACTURE the divergence this
     function exists to avoid. So the two witnesses are ordered, never merged.
     """
@@ -2824,7 +2818,7 @@ def _project_report_status(conn, report_id: int, still_open: bool) -> str:
             # a PROPOSAL title was required, on the live brain, today.
             print(f"[monthly_self_eval] CONTRADICTION on report {report_id}: "
                   f"self_eval_enacted_proposals holds an 'enacted' row that the "
-                  f"decision ledger has no event for; projecting 'drew_reviewed' "
+                  f"decision ledger has no event for; projecting 'owner_reviewed' "
                   f"and RECORDING the contradiction rather than absorbing it",
                   file=sys.stderr)
             try:
@@ -2854,7 +2848,7 @@ def _project_report_status(conn, report_id: int, still_open: bool) -> str:
         # `decision_units` the same question.
         return ('enacted'
                 if enacted and _approved_unenacted_here(conn, report_id) == 0
-                else 'drew_reviewed')
+                else 'owner_reviewed')
     print(f"[monthly_self_eval] migration 030 absent; projecting report "
           f"{report_id}'s terminal status from self_eval_enacted_proposals",
           file=sys.stderr)
@@ -2870,14 +2864,14 @@ def _project_report_status(conn, report_id: int, still_open: bool) -> str:
     # question is asked here rather than spelled a second time.
     return ('enacted'
             if enacted and _undecided_proposal_count(conn, report_id) == 0
-            else 'drew_reviewed')
+            else 'owner_reviewed')
 
 
 def _titles_already_decided(conn, report_id: int) -> set:
     """Titles on this report that ALREADY carry a decision.
 
     Read from the decision ledger when migration 030 is present, because that is
-    the append-only record. Falls back to (drew_approved UNION
+    the append-only record. Falls back to (owner_approved UNION
     self_eval_enacted_proposals) on an un-migrated brain -- and the fallback is
     reported, never silent, so "no decisions" cannot be confused with "could not
     look". A `discarded` event is deliberately NOT a decision: it is the record
@@ -2900,7 +2894,7 @@ def _titles_already_decided(conn, report_id: int) -> set:
 
     decided = set()
     try:
-        raw = conn.execute("SELECT drew_approved FROM self_eval_reports WHERE id=?",
+        raw = conn.execute("SELECT owner_approved FROM self_eval_reports WHERE id=?",
                            (report_id,)).fetchone()
         data = json.loads(raw[0]) if raw and raw[0] else {}
         if isinstance(data, dict):
@@ -2910,7 +2904,7 @@ def _titles_already_decided(conn, report_id: int) -> set:
                     if t:
                         decided.add(str(t))
     except (ValueError, TypeError, sqlite3.Error) as e:
-        print(f"[monthly_self_eval] drew_approved unreadable for report "
+        print(f"[monthly_self_eval] owner_approved unreadable for report "
               f"{report_id}: {type(e).__name__}: {e}", file=sys.stderr)
     try:
         decided |= {r[0] for r in conn.execute(
@@ -2993,7 +2987,7 @@ def _undecided_proposal_count(conn, report_id: int) -> int:
 
 
 def _decision_actor(actor: str | None) -> str:
-    """Who made a decision. 2026-10-26: the ledger wrote the literal 'drew' for every
+    """Who made a decision. 2026-10-26: the ledger wrote one fixed author name for every
     decision, so a stranger's install signed its owner's choices with someone else's
     name and an automatic decision could not be told from a human one. An explicit
     actor wins (the auto policy passes 'policy:auto'); otherwise the derived one."""
@@ -3024,7 +3018,7 @@ def _record_decisions(conn, report_id: int, *, approved, declined,
     ).fetchone() is not None
     if not has_ledger:
         print(f"[monthly_self_eval] migration 030 absent; decisions on report "
-              f"{report_id} are recorded in drew_approved only", file=sys.stderr)
+              f"{report_id} are recorded in owner_approved only", file=sys.stderr)
         return
     now = brain_clock.utc_stamp()      # decision_events.decided_at: the brain's clock (UTC, stored format)
     # decision_events carries UNIQUE (unit_id, evidence_source, evidence_rowid,
@@ -3080,7 +3074,7 @@ def _record_decisions(conn, report_id: int, *, approved, declined,
     if _unattributed:
         # R27 -- THE ROUND'S VERBATIM INVARIANT: success from any verb implies
         # the ledger grew by exactly one event, or the call raised. Measured
-        # 2026-09-02: `drew_review` returned `status='ok'`, `decision_events`
+        # 2026-09-02: `owner_review` returned `status='ok'`, `decision_events`
         # grew by ZERO, nothing raised -- while this function printed its own
         # warning to stderr on the way past. The sibling
         # `decision_units.record_decision` RAISES for the identical class, with
@@ -3092,7 +3086,7 @@ def _record_decisions(conn, report_id: int, *, approved, declined,
         # already claimed ("A decision and its record commit together or not at
         # all"). MEASURED, not assumed (_round5/probe_r27_rollback.py): after
         # the raise, decision_events, decision_backfill_exceptions,
-        # self_eval_enacted_proposals and the report's own drew_approved and
+        # self_eval_enacted_proposals and the report's own owner_approved and
         # status are ALL byte-identical to before the call. So the message must
         # not tell the reader the exceptions were "recorded" -- they were not.
         raise RuntimeError(
@@ -3121,7 +3115,7 @@ def _record_enactments(conn, report_id: int, titles, actor: str | None = None) -
     record, and the ledger never heard about it. Measured on the first full
     forward walk: `enact_approved` returned `status=ok, enacted=4` while
     `decision_events` grew by ZERO, and `assert_status_agreement` then raised on
-    report #8 with `stored='enacted' derived='drew_reviewed' enacted_units=0`.
+    report #8 with `stored='enacted' derived='owner_reviewed' enacted_units=0`.
 
     It is the SAME SHAPE as `_derive_status`'s defect and it is the seventh
     instance of "correct logic, on no path": a docstring naming a row, beside a
@@ -3245,7 +3239,7 @@ def _proposal_is_deprecation(proposal: Dict[str, Any],
 
 def _protected_organ_block(proposal: Dict[str, Any], registry: Dict[str, Any],
                            deprecation_titles: "set[str]") -> Optional[Dict[str, Any]]:
-    """The enactment-layer protected-organ guard (#6248, defence-in-depth).
+    """The enactment-layer protected-organ guard (defence-in-depth).
 
     Mirrors the SAME rule already enforced at proposal GENERATION (the heuristic
     + LLM paths only ever propose deprecating a piece the registry flags
@@ -3303,7 +3297,7 @@ def _protected_organ_block(proposal: Dict[str, Any], registry: Dict[str, Any],
                 f"{piece!r}: it is a REGISTERED organ and its registry entry "
                 f"does not flag 'deprecatable: true'. A deliberately-built organ "
                 f"is never removed by an approved self-eval proposal "
-                f"(defence-in-depth #6248)."
+                f"(defence-in-depth)."
             ),
             "piece_affected": piece,
         }
@@ -3330,7 +3324,7 @@ def enact_approved(db_path: str, report_id: int,
     single enacted change. If this enact would apply more than
     ``VARIANCE_GATE_MAX_PROPOSALS`` proposals at once, it requires an explicit
     ``confirm=True`` re-confirmation — it returns a ``needs_confirm`` result that
-    PRINTS each proposal first and enacts NOTHING (mirroring the #6100 scar:
+    PRINTS each proposal first and enacts NOTHING (mirroring the earlier lesson:
     confirm before enacting, show each proposal, never a silent bulk mutation).
     A normal small enact (the common case) passes untouched. ``config`` may carry
     ``variance_gate_max`` to override the bound; ``variance_gate_disabled`` (or
@@ -3398,7 +3392,7 @@ def enact_approved(db_path: str, report_id: int,
         failed = []
         blocked = []
 
-        # --- Enactment-layer protected-organ guard (#6248, defence-in-depth) ----
+        # --- Enactment-layer protected-organ guard (defence-in-depth) ----
         # Load the canonical piece registry + the report's recorded deprecation
         # titles ONCE, so the per-proposal guard below is a cheap dict lookup. A
         # deprecation of a REGISTERED organ that is not flagged `deprecatable`
@@ -3510,7 +3504,7 @@ def enact_approved(db_path: str, report_id: int,
 
         cur = conn.execute("SELECT status FROM self_eval_reports WHERE id = ?", (report_id,))
         report_row = cur.fetchone()
-        if report_row and report_row[0] == 'drew_reviewed':
+        if report_row and report_row[0] == 'owner_reviewed':
             # R26. `status = 'pending'` counted one of the three undecided
             # statuses this very function can write. `_undecided_proposal_count`
             # names the DECIDED set instead, so 'deferred' (written at the
@@ -3532,7 +3526,7 @@ def enact_approved(db_path: str, report_id: int,
             'enacted': enacted,
             'ledger_events_written': _events_written,
             'failed': failed,
-            # Protected-organ guard (#6248): proposals refused at enact because
+            # Protected-organ guard: proposals refused at enact because
             # they would deprecate a registered non-deprecatable organ. Always
             # present (empty when none) so callers have a stable contract.
             'blocked': blocked,
@@ -3641,7 +3635,7 @@ def get_report(db_path: str, month: str | None = None,
 
         report = dict(zip(cols, row))
         for key in ('health_scorecard', 'proposed_enhancements', 'proposed_deprecations',
-                     'threshold_assessment', 'persona_evolution', 'drew_approved'):
+                     'threshold_assessment', 'persona_evolution', 'owner_approved'):
             if report.get(key) and isinstance(report[key], str):
                 try:
                     report[key] = json.loads(report[key])
@@ -3795,7 +3789,7 @@ def unit_test_monthly_self_eval():
             dream_content TEXT DEFAULT NULL,
             dream_memory_id INTEGER DEFAULT NULL,
             is_meaningful INTEGER DEFAULT 0,
-            drew_flagged_interesting INTEGER DEFAULT 0,
+            owner_flagged_interesting INTEGER DEFAULT 0,
             batch_id INTEGER DEFAULT NULL,
             created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )""")
@@ -3953,7 +3947,7 @@ def unit_test_monthly_self_eval():
             rounds_completed INTEGER NOT NULL DEFAULT 0,
             transcript TEXT DEFAULT NULL,
             synthesis TEXT DEFAULT NULL,
-            drew_input TEXT DEFAULT NULL,
+            owner_input TEXT DEFAULT NULL,
             decision_memory_id INTEGER DEFAULT NULL,
             decision_weight_score REAL DEFAULT NULL,
             participants TEXT DEFAULT '[]',
@@ -4079,11 +4073,11 @@ def unit_test_monthly_self_eval():
     conn.commit()
     conn.execute(
         "INSERT INTO dream_log (dream_type, memory_a_id, memory_b_id, is_meaningful, "
-        "drew_flagged_interesting, created_at) VALUES ('divergent', 1, 2, 1, 1, '2026-05-10')"
+        "owner_flagged_interesting, created_at) VALUES ('divergent', 1, 2, 1, 1, '2026-05-10')"
     )
     conn.execute(
         "INSERT INTO dream_log (dream_type, memory_a_id, memory_b_id, is_meaningful, "
-        "drew_flagged_interesting, created_at) VALUES ('divergent', 1, 2, 0, 0, '2026-05-12')"
+        "owner_flagged_interesting, created_at) VALUES ('divergent', 1, 2, 0, 0, '2026-05-12')"
     )
     conn.commit()
     dq = _compute_dream_quality(conn, "2026-05")
@@ -4191,7 +4185,7 @@ def unit_test_monthly_self_eval():
         _assert(review_result['approved_count'] == 1, "1 approved")
 
         reviewed = get_report(db_path, report_id=report_id)
-        _assert(reviewed['report']['status'] == 'drew_reviewed', "Status updated")
+        _assert(reviewed['report']['status'] == 'owner_reviewed', "Status updated")
     else:
         _assert(False, "No enhancements to review")
 

@@ -63,7 +63,7 @@ and older than max_age_days is retired again by the next decay on a LATER UTC da
 ``get_edges(conn, memory_id, direction='both', ...) -> List[dict]``
     Query edges for a specific memory.
 
-Phase 0 design: memories #3914, #3816 (bitemporal pattern), #3924 (dependency map).
+Phase 0 design: the bitemporal pattern and the dependency map.
 """
 
 from __future__ import annotations

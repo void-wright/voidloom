@@ -9,7 +9,7 @@
 -- Idempotent: safe to re-run. All DDL uses IF NOT EXISTS.
 -- Schema version: 3.9-L4-memory-dreaming
 --
--- Design reference: spec memory #4071 (persona dreams), Phase 0 memory #4065.
+-- Design reference: the persona-dreams spec and the Phase 0 design.
 
 -- Log every dream attempt, including nulls (most dreams produce nothing).
 CREATE TABLE IF NOT EXISTS dream_log (
@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS dream_log (
     -- 1 if the dream produced a non-null, non-trivial insight.
     is_meaningful INTEGER DEFAULT 0,
 
-    -- Drew can flag dreams as interesting via cmd_dream or API.
-    drew_flagged_interesting INTEGER DEFAULT 0,
+    -- The owner can flag dreams as interesting via cmd_dream or API.
+    owner_flagged_interesting INTEGER DEFAULT 0,
 
     -- Links to the batch that produced this dream.
     batch_id INTEGER DEFAULT NULL,
@@ -58,8 +58,8 @@ CREATE INDEX IF NOT EXISTS idx_dream_meaningful
     ON dream_log(is_meaningful)
     WHERE is_meaningful = 1;
 CREATE INDEX IF NOT EXISTS idx_dream_flagged
-    ON dream_log(drew_flagged_interesting)
-    WHERE drew_flagged_interesting = 1;
+    ON dream_log(owner_flagged_interesting)
+    WHERE owner_flagged_interesting = 1;
 CREATE INDEX IF NOT EXISTS idx_dream_batch
     ON dream_log(batch_id);
 CREATE INDEX IF NOT EXISTS idx_dream_created

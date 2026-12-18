@@ -58,7 +58,7 @@ WHY IT IMPORTS NO GPU CODE
     an encoder is needed it delegates to `claude_memory._encode`, whose module
     already carries the FORCED pin (`os.environ["CUDA_VISIBLE_DEVICES"] = "1"`,
     claude_memory.py:102 — the forced form, not the forbidden setdefault). Adding
-    a second pinning surface would add a second thing to get wrong; #15708 is
+    a second pinning surface would add a second thing to get wrong; the pin rule is
     about exactly that.
 """
 from __future__ import annotations
@@ -2274,11 +2274,11 @@ _TEXT_COPY_COLUMNS: Dict[str, Tuple[str, ...]] = {
     "affect_quarantine_log": ("note", "detail_json"),
     "approval_audit_log": ("decision_detail", "outcome_json"),
     "approval_comments": ("item_title", "comment"),
-    "arcane_manifests": ("manifest_content", "sections", "drew_addendum", "data_snapshot"),
+    "arcane_manifests": ("manifest_content", "sections", "owner_addendum", "data_snapshot"),
     "belief_quarantine": ("reason", "prior_state", "applied_state", "release_note"),
     "calibration_log": ("context", "notes"),
     "community_summaries": ("summary",),
-    "council_sessions": ("topic", "transcript", "synthesis", "drew_input"),
+    "council_sessions": ("topic", "transcript", "synthesis", "owner_input"),
     "counterfactual_decisions": ("topic", "chosen_path", "alternative_paths", "criteria_for_revisit", "revisit_notes"),
     "decision_backfill_exceptions": ("reason", "detail_json"),
     "decision_events": ("detail_json",),
@@ -2304,7 +2304,7 @@ _TEXT_COPY_COLUMNS: Dict[str, Tuple[str, ...]] = {
     "resurfacing_log": ("reason",),
     "self_eval_enacted_proposals": ("proposal_title", "proposal_json", "error_log"),
     "self_eval_reports": ("health_scorecard", "proposed_enhancements", "proposed_deprecations", "threshold_assessment",
-                          "persona_evolution", "drew_approved"),
+                          "persona_evolution", "owner_approved"),
     "skill_graduation_log": ("reason",),
     "skill_usage_log": ("context", "outcome", "outcome_notes"),
     "sleep_loop_runs": ("error_log", "stage_log"),

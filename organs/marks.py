@@ -860,20 +860,79 @@ def register(db: Union[str, Path], spec: Any, run_id: Optional[str] = None) -> D
 # Which brain wrote a row: its label
 # --------------------------------------------------------------------------------------------------------------------
 
-#: the labels the first installs wrote. Read forever; written only by a brain whose own label is one of them.
-LEGACY_BRAINS = ("milamber", "eddie")
 #: what a brain is called until its owner names it
 GENERIC_BRAIN = "local"
 #: the `metadata` key that holds a brain's own label. Set only by `voidloom brain-label set`, never from the environment.
 LABEL_KEY = "brain_label"
 LABEL_ENV = "VOIDLOOM_BRAIN"
 _LABEL = re.compile(r"[a-z0-9_-]{1,64}")
-_LEGACY_ALT = "\\s*,\\s*".join("'%s'" % n for n in LEGACY_BRAINS)
-#: the CHECK an older schema put on memories.source_brain, in either of the two spellings its two creation routes left
-BRAIN_CHECK = re.compile(r"\s*CHECK\s*\(\s*source_brain\s+IN\s*\(\s*" + _LEGACY_ALT + r"\s*\)\s*\)", re.I)
+_QUOTED_LABEL = r"'[a-z0-9_-]{1,64}'"
+#: the CHECK an older schema put on memories.source_brain, in either of the two spellings its two creation routes left:
+#: a list of quoted labels. The labels themselves are read from the brain (legacy_brains), never written here.
+BRAIN_CHECK = re.compile(r"\s*CHECK\s*\(\s*source_brain\s+IN\s*\(\s*" + _QUOTED_LABEL + r"(?:\s*,\s*" + _QUOTED_LABEL +
+                         r")*\s*\)\s*\)", re.I)
 #: any CHECK that names source_brain, however it is spelled: quoted, bracketed, commented, values in any order
 ANY_BRAIN_CHECK = re.compile(r"CHECK\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*?\bsource_brain\b", re.I)
-BRAIN_DEFAULT = re.compile(r"(\bsource_brain\s+TEXT\s+NOT\s+NULL\s+DEFAULT\s+)'" + LEGACY_BRAINS[0] + "'", re.I)
+#: the column's DEFAULT; an older schema's names the first label of its CHECK
+_ANY_DEFAULT = re.compile(r"(\bsource_brain\s+TEXT\s+NOT\s+NULL\s+DEFAULT\s+)'([a-z0-9_-]{1,64})'", re.I)
+
+
+def legacy_brains(sql: str) -> Tuple[str, ...]:
+    """The labels an older schema's CHECK on source_brain allows, in its order, read from that schema text (the
+    brain's own, or the undo copy migration_047 kept). Empty when the text holds no such CHECK. The first is the one the
+    older DEFAULT named, and the one such a brain still writes."""
+    m = ANY_BRAIN_CHECK.search(sql or "")
+    if not m:
+        return ()
+    tail = (sql or "")[m.end():]
+    depth, end = 1, 0
+    for i, ch in enumerate(tail):               # the CHECK's own parentheses close where its list ends
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0:
+            end = i
+            break
+    inside = tail[:end]
+    k = re.search(r"\bIN\s*\(", inside, re.I)
+    labels = list(dict.fromkeys(re.findall(r"['\"]([a-z0-9_-]{1,64})['\"]", inside[k.end():] if k else "")))
+    d = _ANY_DEFAULT.search(sql or "")
+    if d and d.group(2) in labels:                 # the label the DEFAULT names is the one such a brain writes: first
+        labels.remove(d.group(2))
+        labels.insert(0, d.group(2))
+    return tuple(labels)
+
+
+class _LegacyDefault:
+    """BRAIN_DEFAULT as the code before 1.3.0 used it: matches the column's DEFAULT only when it names the first label of
+    the older CHECK in the same text, so a brain's generic or own DEFAULT is never touched."""
+
+    def _first(self, text: str, first: Optional[str]) -> Optional[str]:
+        if first:
+            return first
+        labels = legacy_brains(text)
+        return labels[0] if labels else None
+
+    def findall(self, text: str, first: Optional[str] = None) -> List[str]:
+        first = self._first(text, first)
+        return [m.group(0) for m in _ANY_DEFAULT.finditer(text) if first and m.group(2) == first]
+
+    def search(self, text: str, first: Optional[str] = None) -> bool:
+        """Whether `text` holds the legacy DEFAULT (`first` as for sub)."""
+        return bool(self.findall(text, first))
+
+    def sub(self, repl: Any, text: str, count: int = 0, first: Optional[str] = None) -> str:
+        """`first`: the label to match when `text` no longer holds the CHECK it was read from."""
+        first = self._first(text, first)
+        done = [0]
+
+        def one(m):
+            if first and m.group(2) == first and (not count or done[0] < count):
+                done[0] += 1
+                return repl(m)
+            return m.group(0)
+        return _ANY_DEFAULT.sub(one, text)
+
+
+BRAIN_DEFAULT = _LegacyDefault()
 
 
 def valid_label(text: Any) -> bool:
@@ -903,8 +962,9 @@ def label_of(conn: sqlite3.Connection) -> Dict[str, Any]:
     except sqlite3.Error:
         checked = False
     raw_env = (os.environ.get(LABEL_ENV) or "").strip()
-    if checked and label not in LEGACY_BRAINS:
-        label, source = LEGACY_BRAINS[0], "legacy-check"
+    legacy = legacy_brains(_memories_sql(conn)) if checked else ()
+    if checked and legacy and label not in legacy:
+        label, source = legacy[0], "legacy-check"
     out = {"label": label, "source": source, "key": key, "env": env,
            "mismatch": bool(key and env and key != env), "legacy_check": checked}
     if raw_env and env is None:
@@ -947,7 +1007,7 @@ def set_label(db: Union[str, Path], label: Any, *, force: bool = False) -> Dict[
             conn.execute("ROLLBACK")
             raise MarksError("LABEL_ALREADY_SET", f"this brain is labelled {held[0]!r}; pass --force to change it",
                              label=held[0])
-        if ANY_BRAIN_CHECK.search(_memories_sql(conn)) and label not in LEGACY_BRAINS:
+        if ANY_BRAIN_CHECK.search(_memories_sql(conn)) and label not in legacy_brains(_memories_sql(conn)):
             conn.execute("ROLLBACK")
             raise MarksError("BRAIN_NEEDS_MIGRATION", "this brain's schema accepts only the legacy labels until "
                              "migration_047 has run (python3 organs/schema_migrator.py apply --db <brain>)")
@@ -1094,9 +1154,10 @@ def migrate_047(db: Union[str, Path], *, edit: Optional[Any] = None) -> Dict[str
             conn.execute("ROLLBACK")
             return {**out, "status": "aborted", "rows": rows,
                     "reason": f"the brain was already damaged before the edit ({_damaged(pre)}); nothing was changed"}
+        first = (legacy_brains(old) or (None,))[0]
         new = BRAIN_CHECK.sub("", old, count=1)
         if rows == 0:
-            new = BRAIN_DEFAULT.sub(lambda m: m.group(1) + "'" + GENERIC_BRAIN + "'", new, count=1)
+            new = BRAIN_DEFAULT.sub(lambda m: m.group(1) + "'" + GENERIC_BRAIN + "'", new, count=1, first=first)
         if edit is not None:
             new = edit(new, rows, conn)
         if new == old:
@@ -1137,8 +1198,9 @@ def migrate_047(db: Union[str, Path], *, edit: Optional[Any] = None) -> Dict[str
             (None if _label_hash(again, top) == before else "a row's label changed")
         if wrong:
             again.execute("BEGIN IMMEDIATE")
+            legacy = legacy_brains(old)
             outside = again.execute(f"SELECT COUNT(*) FROM memories WHERE source_brain NOT IN "
-                                    f"({','.join('?' * len(LEGACY_BRAINS))})", LEGACY_BRAINS).fetchone()[0]
+                                    f"({','.join('?' * len(legacy))})", legacy).fetchone()[0]
             if outside:
                 again.execute("ROLLBACK")
                 return {**out, "status": "applied-unverified", "rows": rows, "rows_outside_legacy": outside,
@@ -1154,7 +1216,8 @@ def migrate_047(db: Union[str, Path], *, edit: Optional[Any] = None) -> Dict[str
         again.close()
     return {**out, "status": "applied", "rows": rows, "recorded": recorded, "undo_copy_kept": bool(rows),
             "check_removed": not BRAIN_CHECK.search(new),
-            "default_changed": not BRAIN_DEFAULT.search(new) and bool(BRAIN_DEFAULT.search(old)), "label_hash": before,
+            "default_changed": (not BRAIN_DEFAULT.search(new, first=(legacy_brains(old) or [None])[0])
+                                and BRAIN_DEFAULT.search(old)), "label_hash": before,
             "foreign_key_rows_kept": len(pre["foreign_key_check"])}
 
 
@@ -1208,14 +1271,16 @@ def rollback_047(db: Union[str, Path]) -> Dict[str, Any]:
                               "before the upgrade instead"}
         now = _memories_sql(conn)
         wrote = BRAIN_CHECK.sub("", saved, count=1)
-        could = {wrote, BRAIN_DEFAULT.sub(lambda m: m.group(1) + "'" + GENERIC_BRAIN + "'", wrote, count=1)}
+        legacy = legacy_brains(saved)
+        could = {wrote, BRAIN_DEFAULT.sub(lambda m: m.group(1) + "'" + GENERIC_BRAIN + "'", wrote, count=1,
+                                          first=legacy[0] if legacy else None)}
         if now not in could:
             conn.execute("ROLLBACK")
             return {"status": "refused", "code": "SCHEMA_CHANGED_SINCE",
                     "reason": "the table's text is no longer what migration_047 wrote (something changed it since); "
                               "restore the copy taken before the upgrade instead"}
         others = conn.execute(f"SELECT COUNT(*) FROM memories WHERE source_brain NOT IN "
-                              f"({','.join('?' * len(LEGACY_BRAINS))})", LEGACY_BRAINS).fetchone()[0]
+                              f"({','.join('?' * len(legacy))})", legacy).fetchone()[0]
         if others:
             conn.execute("ROLLBACK")
             return {"status": "refused", "code": "LABELS_OUTSIDE_LEGACY", "rows_outside": others,
@@ -1262,22 +1327,57 @@ def rollback_047(db: Union[str, Path]) -> Dict[str, Any]:
 M048_FILE = "migration_048_persona_schema_text.sql"
 SYNTHESIZER_SLUG = "synthesizer"
 OWNER_WORD = "owner"
-#: a legacy column identifier (declared; it stays): the owner's handle is its first word, so the handle itself is never
-#: written in this file as a word
-LEGACY_OWNER_COLUMN = "drew_input"
+_NEVER = "\x00"          # a name no schema text holds: a piece built from it is never found in its old form
+_SEATS = '"orin","vael","dessa","kael-em",'
 #: pieces that change a DEFAULT a row might still be reading (a column added to a table that already held rows):
 #: left alone on such a brain, decided by the hash of every row of the table before and after
 CONDITIONAL_TABLES = ("decision_events",)
 
 
-def _persona_edits() -> Dict[str, List[Tuple[str, str]]]:
+def _legacy_048(conn: sqlite3.Connection) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """(persona, handle, why-not) as THIS brain's schema text spells them in the pieces migration_048 changes: the
+    persona in the council's participants DEFAULT and the synthesis comments, the handle in the owner comments, the
+    actor DEFAULT and (on a brain migration_049 has not reached) the council column's prefix. Read, never assumed: a
+    brain whose text no longer names them yields (None, None)."""
+    sql = {t: _table_sql(conn, t) or "" for t in ("council_sessions", "arcane_manifests", "self_eval_reports",
+                                                    "gap_inventory", "dream_log", "counterfactual_decisions",
+                                                    "v_decision_unit_state", "decision_events")}
+    persona = set(re.findall(r"participants TEXT DEFAULT '\[" + re.escape(_SEATS) + r'"([a-z0-9_-]{1,64})"\]\'',
+                             sql["council_sessions"]))
+    persona.discard(SYNTHESIZER_SLUG)
+    for pat, t in ((r"-- ([A-Z0-9_-]{1,64})'s synthesis \(extracted", "council_sessions"),
+                   (r"-- Default is all four \+ ([A-Z0-9_-]{1,64}); allows", "council_sessions"),
+                   (r"\(([A-Z0-9_-]{1,64})'s final synthesis\)", "arcane_manifests"),
+                   (r"how ([A-Z0-9_-]{1,64}) grew this month", "self_eval_reports")):
+        persona |= {m.lower() for m in re.findall(pat, sql[t])}
+    handle = set()
+    for pat, t in ((r"-- ([A-Z][a-z]{0,31})'s optional closing voice", "council_sessions"),
+                   (r"-- ([A-Z][a-z]{0,31})'s optional closing voice", "arcane_manifests"),
+                   (r"-- ([A-Z][a-z]{0,31})'s approval decisions", "self_eval_reports"),
+                   (r"-- Acknowledgement: ([A-Z][a-z]{0,31}) can mark", "gap_inventory"),
+                   (r"-- ([A-Z][a-z]{0,31}) can flag dreams", "dream_log"),
+                   (r"-- ([A-Z][a-z]{0,31}) explicitly captured via cmd", "counterfactual_decisions"),
+                   (r"A DISCARDED event is ([A-Z][a-z]{0,31}) deciding", "v_decision_unit_state")):
+        handle |= {m.lower() for m in re.findall(pat, sql[t])}
+    handle |= set(re.findall(r"actor\s+TEXT\s+NOT\s+NULL\s+DEFAULT\s+'([a-z]{1,32})'", sql["decision_events"]))
+    handle |= {c.split("_")[0] for c in _cols(conn, "council_sessions") if re.fullmatch(r"[a-z]{1,32}_input", c)}
+    handle.discard(OWNER_WORD)
+    if len(persona) > 1 or len(handle) > 1:
+        return None, None, ("the schema text names more than one persona (%d) or handle (%d) in the pieces this step "
+                            "changes; it changes only a text it matches exactly" % (len(persona), len(handle)))
+    return (next(iter(persona)) if persona else None), (next(iter(handle)) if handle else None), None
+
+
+def _persona_edits(persona: Optional[str] = None, handle: Optional[str] = None) -> Dict[str, List[Tuple[str, str]]]:
     """(old, new) pieces of schema text, per table or view. Two are values (the council's participants DEFAULT and
-    decision_events.actor's DEFAULT); every other piece is a comment. The names are built from the legacy label and the
-    legacy column identifier, never written here."""
-    p, P = LEGACY_BRAINS[0], LEGACY_BRAINS[0].upper()
-    h = LEGACY_OWNER_COLUMN.split("_")[0]
+    decision_events.actor's DEFAULT); every other piece is a comment. The old forms are built from the persona and the
+    handle the brain's own text spells (_legacy_048), never written here; with neither known, only the new forms are
+    looked for."""
+    p = persona or _NEVER
+    P = p.upper()
+    h = handle or _NEVER
     H = h.capitalize()
-    seats = '"orin","vael","dessa","kael-em",'
+    seats = _SEATS
     return {
         "council_sessions": [
             (f"participants TEXT DEFAULT '[{seats}\"{p}\"]'", f"participants TEXT DEFAULT '[{seats}\"{SYNTHESIZER_SLUG}\"]'"),
@@ -1329,12 +1429,20 @@ def _write_object(conn: sqlite3.Connection, text: str, name: str) -> None:
         conn.execute("PRAGMA writable_schema = OFF")
 
 
-def _plan_048(conn: sqlite3.Connection, forward: bool = True, skip: Iterable[str] = ()) \
+def _plan_048(conn: sqlite3.Connection, forward: bool = True, skip: Iterable[str] = (),
+              names: Optional[Tuple[Optional[str], Optional[str]]] = None) \
         -> Tuple[Optional[Dict[str, Tuple[str, str]]], Optional[str]]:
     """{name: (text now, text after)} for the objects that need the edit, or (None, why) when a text cannot be matched:
-    each piece must be found exactly once, in its old form or its new form (already done), never both, never neither."""
+    each piece must be found exactly once, in its old form or its new form (already done), never both, never neither.
+    `names` (persona, handle): read from the brain when not given (an undo must be given them)."""
+    if names is None:
+        persona, handle, why = _legacy_048(conn)
+        if why:
+            return None, why
+    else:
+        persona, handle = names
     plan: Dict[str, Tuple[str, str]] = {}
-    for name, pieces in _persona_edits().items():
+    for name, pieces in _persona_edits(persona, handle).items():
         now = _table_sql(conn, name)
         if now is None or name in skip:
             continue
@@ -1373,8 +1481,12 @@ def _rows_hash(conn: sqlite3.Connection, names: Iterable[str], tops: Optional[Di
     return out
 
 
-def _edit_048(db: Union[str, Path], forward: bool, *, edit: Optional[Any] = None) -> Dict[str, Any]:
+def _edit_048(db: Union[str, Path], forward: bool, *, edit: Optional[Any] = None,
+              names: Optional[Tuple[Optional[str], Optional[str]]] = None) -> Dict[str, Any]:
     action = "migrate_048" if forward else "rollback_048"
+    if not forward and not (names and (names[0] or names[1])):
+        return {"action": action, "status": "refused", "code": "NAMES_REQUIRED",
+                "reason": "an undo needs the persona and the handle to put back; this release keeps no copy of them"}
     if not os.access(str(db), os.W_OK) or not os.access(os.path.dirname(os.path.abspath(str(db))), os.W_OK):
         return {"action": action, "status": "aborted", "code": "READ_ONLY",
                 "reason": "the brain or its folder cannot be written; nothing was changed"}
@@ -1385,7 +1497,7 @@ def _edit_048(db: Union[str, Path], forward: bool, *, edit: Optional[Any] = None
     left: Dict[str, str] = {}
     try:
         conn.execute("BEGIN IMMEDIATE")
-        plan, why = _plan_048(conn, forward)
+        plan, why = _plan_048(conn, forward, names=None if forward else names)
         if plan is None:
             conn.execute("ROLLBACK")
             return {"action": action, "status": "aborted", "code": "TEXT_NOT_MATCHED", "reason": why}
@@ -1496,9 +1608,10 @@ def migrate_048(db: Union[str, Path], *, edit: Optional[Any] = None) -> Dict[str
     return _edit_048(db, True, edit=edit)
 
 
-def rollback_048(db: Union[str, Path]) -> Dict[str, Any]:
-    """Put the texts back as migration_048 found them (the edit is its own undo: no copy of the old text is kept)."""
-    return _edit_048(db, False)
+def rollback_048(db: Union[str, Path], persona: Optional[str] = None, handle: Optional[str] = None) -> Dict[str, Any]:
+    """Put the texts back as migration_048 found them. No copy of the old text is kept and the release spells no name,
+    so the caller passes the persona and the handle the texts held (lowercase)."""
+    return _edit_048(db, False, names=(persona, handle))
 
 
 def status_048(conn: sqlite3.Connection) -> Dict[str, Any]:
@@ -1510,6 +1623,258 @@ def status_048(conn: sqlite3.Connection) -> Dict[str, Any]:
         return {"status": "pending", "reason": why + ": an apply aborts and changes nothing"}
     if plan and set(plan) <= set(CONDITIONAL_TABLES) and _recorded(conn, M048_FILE):
         return {"status": "applied", "left": sorted(plan)}      # a DEFAULT its rows still read stays as it is
+    return {"status": "applied"} if not plan else {"status": "pending", "reason": "not run yet: "
+                                                   "python3 organs/schema_migrator.py apply --db <brain>"}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# migration_049: the schema's identifiers stop carrying the first installation's names
+# ---------------------------------------------------------------------------------------------------------------------
+M049_FILE = "migration_049_owner_identifiers.sql"
+#: the role word every renamed identifier starts with
+ROLE_PREFIX = "owner"
+#: the generic word the cross-brain tier value takes in place of a persona's name
+TWIN_TIER = "twin-wsl"
+#: (table, the part of the column name after the legacy prefix): renamed to owner_<suffix>
+RENAME_COLUMNS = (("dream_log", "flagged_interesting"), ("council_sessions", "input"),
+                  ("arcane_manifests", "addendum"), ("self_eval_reports", "approved"))
+#: (table, column, the part of the stored value after the legacy prefix): CHECK value and rows become owner_<suffix>
+RENAME_VALUES = (("arcane_manifests", "status", "reviewed"), ("self_eval_reports", "status", "reviewed"),
+                 ("decision_events", "evidence_source", "approved"))
+TIER_TABLE, TIER_COLUMN = "cross_tier_bridges", "remote_tier"
+_WORD = re.compile(r"[a-z]{1,32}")
+
+
+def _cols(conn: sqlite3.Connection, table: str) -> List[str]:
+    try:
+        return [r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')]
+    except sqlite3.Error:
+        return []
+
+
+def _legacy_049(conn: sqlite3.Connection) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """(handle prefix, persona tier word, why-not) read from THIS brain: the prefix its renamed columns and CHECK values
+    carry, and the word in front of `-wsl` in the cross-brain tier CHECK. Nothing is assumed: the prefix is whatever
+    single lowercase word the brain's own schema puts there, so a brain with no such identifier yields (None, None)."""
+    found = set()
+    for table, suffix in RENAME_COLUMNS:
+        for c in _cols(conn, table):
+            m = re.fullmatch(r"([a-z]{1,32})_" + suffix, c)
+            if m and m.group(1) != ROLE_PREFIX:
+                found.add(m.group(1))
+    for table, _col, suffix in RENAME_VALUES:
+        for m in re.finditer(r"'([a-z]{1,32})_" + suffix + "'", _table_sql(conn, table) or ""):
+            if m.group(1) != ROLE_PREFIX:
+                found.add(m.group(1))
+    tiers = {m.group(1) for m in re.finditer(r"'([a-z0-9]{1,32})-wsl'", _table_sql(conn, TIER_TABLE) or "")}
+    tiers.discard(TWIN_TIER.split("-")[0])
+    if len(found) > 1 or len(tiers) > 1:
+        return None, None, ("the schema carries more than one legacy prefix (%d) or tier word (%d); this step renames "
+                            "only a single one" % (len(found), len(tiers)))
+    return (next(iter(found)) if found else None), (next(iter(tiers)) if tiers else None), None
+
+
+def _plan_049(conn: sqlite3.Connection, handle: Optional[str], persona: Optional[str], forward: bool) \
+        -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """What changes: column renames [(table, old, new)], schema-text pieces {table: [(old, new)]} each to be found
+    exactly once, and row values [(table, column, old, new)]. (None, why) when the brain does not match."""
+    renames, pieces, values = [], {}, []
+    a, b = (handle, ROLE_PREFIX) if forward else (ROLE_PREFIX, handle)
+    if handle:
+        for table, suffix in RENAME_COLUMNS:
+            cols = _cols(conn, table)
+            old, new = f"{a}_{suffix}", f"{b}_{suffix}"
+            if old in cols and new in cols:
+                return None, f"{table} holds both {old} and {new}; nothing was changed"
+            if old in cols:
+                renames.append((table, old, new))
+        for table, col, suffix in RENAME_VALUES:
+            sql = _table_sql(conn, table)
+            if sql is None:
+                continue
+            old, new = f"'{a}_{suffix}'", f"'{b}_{suffix}'"
+            n_old, n_new = sql.count(old), sql.count(new)
+            if (n_old, n_new) == (1, 0):
+                pieces.setdefault(table, []).append((old, new))
+                values.append((table, col, old.strip("'"), new.strip("'")))
+            elif (n_old, n_new) != (0, 1):
+                return None, (f"{table}: a CHECK value is found {n_old} time(s) in the form to change and {n_new} in the "
+                              "changed form; this step changes only a value it matches exactly once")
+            elif col in _cols(conn, table):         # the text is done; rows written by an older program still move
+                values.append((table, col, old.strip("'"), new.strip("'")))
+    if persona:
+        sql = _table_sql(conn, TIER_TABLE)
+        if sql is not None:
+            ta, tb = (f"'{persona}-wsl'", f"'{TWIN_TIER}'") if forward else (f"'{TWIN_TIER}'", f"'{persona}-wsl'")
+            n_old, n_new = sql.count(ta), sql.count(tb)
+            if (n_old, n_new) == (1, 0):
+                pieces.setdefault(TIER_TABLE, []).append((ta, tb))
+            elif (n_old, n_new) != (0, 1):
+                return None, f"{TIER_TABLE}: the tier value is found {n_old} time(s) old and {n_new} new"
+            if TIER_COLUMN in _cols(conn, TIER_TABLE):
+                values.append((TIER_TABLE, TIER_COLUMN, ta.strip("'"), tb.strip("'")))
+    # rows only: skip a value no row holds, so a done brain plans nothing
+    values = [v for v in values
+              if conn.execute(f'SELECT 1 FROM "{v[0]}" WHERE "{v[1]}" = ? LIMIT 1', (v[2],)).fetchone()]
+    if not (renames or pieces or values):
+        return {}, None
+    return {"renames": renames, "pieces": pieces, "values": values}, None
+
+
+def _mapped_rows_hash(conn: sqlite3.Connection, table: str, mapping: Dict[int, Dict[str, str]],
+                      top: Optional[int] = None) -> str:
+    """Every row of `table` in rowid order, every column, with `mapping` {column index: {old: new}} applied: hashed.
+    Before the edit with the mapping, after it without, the two must be equal."""
+    h = hashlib.sha256()
+    sql = f'SELECT * FROM "{table}"' + (" WHERE rowid <= ?" if top is not None else "") + " ORDER BY rowid"
+    for row in conn.execute(sql, (top,) if top is not None else ()):
+        row = tuple(mapping[i].get(v, v) if i in mapping and isinstance(v, str) else v for i, v in enumerate(row))
+        h.update(repr(row).encode("utf-8", "surrogatepass"))
+    return h.hexdigest()
+
+
+def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
+              persona: Optional[str] = None) -> Dict[str, Any]:
+    action = "migrate_049" if forward else "rollback_049"
+    if not Path(str(db)).exists():
+        return {"action": action, "status": "absent"}
+    if not os.access(str(db), os.W_OK) or not os.access(os.path.dirname(os.path.abspath(str(db))), os.W_OK):
+        return {"action": action, "status": "aborted", "code": "READ_ONLY",
+                "reason": "the brain or its folder cannot be written; nothing was changed"}
+    if not forward and not (handle and _WORD.fullmatch(handle)) and not (persona and valid_label(persona)):
+        return {"action": action, "status": "refused", "code": "NAMES_REQUIRED",
+                "reason": "an undo needs the prefix and the tier word to put back; this release keeps no copy of them"}
+    try:
+        conn = sqlite3.connect(str(db), timeout=60.0, isolation_level=None)
+    except sqlite3.Error as e:
+        return {"action": action, "status": "aborted", "code": "BRAIN_UNREADABLE", "reason": f"{type(e).__name__}: {e}"}
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        if forward:
+            handle, persona, why = _legacy_049(conn)
+            if why:
+                conn.execute("ROLLBACK")
+                return {"action": action, "status": "aborted", "code": "TEXT_NOT_MATCHED", "reason": why}
+        plan, why = _plan_049(conn, handle, persona, forward)
+        if plan is None:
+            conn.execute("ROLLBACK")
+            return {"action": action, "status": "aborted", "code": "TEXT_NOT_MATCHED", "reason": why}
+        if not plan:
+            known = any(_table_sql(conn, t) is not None for t, _s in RENAME_COLUMNS)
+            if forward and known and not _recorded(conn, M049_FILE) and _record(conn, M049_FILE):
+                conn.execute("COMMIT")
+                return {"action": action, "status": "already", "recorded": True}
+            conn.execute("ROLLBACK")
+            return {"action": action, "status": "already" if forward else "refused",
+                    **({} if forward else {"code": "NOTHING_TO_UNDO", "reason": "no owner_ identifier to put back"}),
+                    "recorded": _recorded(conn, M049_FILE)}
+        pre = _state(conn)
+        if _damaged(pre):
+            conn.execute("ROLLBACK")
+            return {"action": action, "status": "aborted", "code": "BRAIN_DAMAGED",
+                    "reason": f"the brain was already damaged ({_damaged(pre)}); nothing was changed"}
+        tables = sorted({t for t, _o, _n in plan["renames"]} | set(plan["pieces"]) | {v[0] for v in plan["values"]})
+        tops = _tops(conn, tables)
+        maps: Dict[str, Dict[int, Dict[str, str]]] = {}
+        for table, col, old, new in plan["values"]:
+            i = _cols(conn, table).index(col)
+            maps.setdefault(table, {}).setdefault(i, {})[old] = new
+        before = {t: _mapped_rows_hash(conn, t, maps.get(t, {})) for t in tables}
+        texts: Dict[str, str] = {}
+        try:
+            conn.execute("SAVEPOINT edit_049")
+            for table, old, new in plan["renames"]:
+                conn.execute(f'ALTER TABLE "{table}" RENAME COLUMN "{old}" TO "{new}"')
+            for table, ps in plan["pieces"].items():
+                text = _table_sql(conn, table)
+                for old, new in ps:
+                    text = text.replace(old, new, 1)
+                _write_object(conn, text, table)
+                texts[table] = text
+            for table, col, old, new in plan["values"]:
+                conn.execute(f'UPDATE "{table}" SET "{col}" = ? WHERE "{col}" = ?', (new, old))
+            now = {t: _mapped_rows_hash(conn, t, {}) for t in tables}
+            wrong = next((f"{t}: a stored row changed beyond the renamed values" for t in tables if now[t] != before[t]),
+                         None)
+            left = _legacy_049(conn)[0] if forward else None
+            if not wrong and left:
+                wrong = "an identifier with the legacy prefix is still in the schema after the edit"
+            if not wrong:
+                if forward:
+                    recorded = _record(conn, M049_FILE)
+                else:
+                    _unrecord(conn, M049_FILE)
+                    recorded = False
+                wrong = _checks(conn, pre)
+            conn.execute("RELEASE edit_049")
+        except sqlite3.Error as e:
+            wrong = f"{type(e).__name__}: {e}"
+        if wrong:
+            conn.execute("ROLLBACK")
+            return {"action": action, "status": "aborted", "code": "CHECK_FAILED", "reason": f"{wrong}; nothing was changed"}
+        conn.execute("COMMIT")
+    except sqlite3.Error as e:
+        try:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+        except sqlite3.Error:
+            pass
+        return {"action": action, "status": "aborted", "code": "BRAIN_UNREADABLE", "reason": f"{type(e).__name__}: {e}"}
+    finally:
+        conn.close()
+    out = {"action": action, "status": "applied" if forward else "ok", "tables": tables,
+           "columns_renamed": len(plan["renames"]), "values_moved": len(plan["values"]),
+           "rows_hash": hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), "recorded": recorded}
+    # Read back on a new connection: the text of every edited table, the columns, the checks, and every row that existed
+    # inside the edit. On a difference the reverse edit is made, under the same lock discipline.
+    again = sqlite3.connect(str(db), timeout=60.0, isolation_level=None)
+    try:
+        wrong = next((f"{t}: the schema read back differs" for t, a in texts.items() if _table_sql(again, t) != a), None) \
+            or next((f"{t}.{n}: the renamed column is not there" for t, _o, n in plan["renames"]
+                     if n not in _cols(again, t)), None) or _checks(again, pre)
+        later = not wrong and any(_mapped_rows_hash(again, t, {}, tops[t]) != before[t] for t in tables)
+    finally:
+        again.close()
+    if wrong:
+        undo = _edit_049(db, not forward, handle, persona)
+        return {"action": action, "status": "aborted", "code": "CHECK_FAILED",
+                "reason": f"on reading back: {wrong}; the reverse edit was made ({undo.get('status')})"}
+    if later:
+        out.update(status="applied-unverified" if forward else "ok-unverified",
+                   reason="a row that existed during the edit reads differently now: another writer changed it after "
+                          "the edit (which changed no row beyond the renamed values under its lock); the edit stands")
+    return out
+
+
+def migrate_049(db: Union[str, Path]) -> Dict[str, Any]:
+    """migration_049: the four columns, the three CHECK values and the cross-brain tier value whose names began with the
+    first installation's handle or persona take the role word instead (owner_input, owner_addendum, owner_approved,
+    owner_flagged_interesting, owner_reviewed, owner_approved, twin-wsl), and the rows that hold an old value hold the new
+    one. The old prefix is read from this brain's own schema, never written here. Columns move by ALTER TABLE ... RENAME
+    COLUMN (SQLite rewrites the index that names one); CHECK values by an exact schema-text edit, each matched once. One
+    BEGIN IMMEDIATE transaction; every row of every touched table is hashed before (with the value mapping applied) and
+    after, and must agree; whole-database checks before and after; read back on a new connection, and on a difference
+    the reverse edit is made. Recorded in schema_migrations. schema_migrator runs it BEFORE the migration files, because
+    the files now create these identifiers under their new names and a file whose columns a brain lacks would run again."""
+    return _edit_049(db, True)
+
+
+def rollback_049(db: Union[str, Path], handle: str, persona: Optional[str] = None) -> Dict[str, Any]:
+    """Put the old identifiers back. The release keeps no copy of the old names, so the caller passes them: `handle` is
+    the old prefix, `persona` the old tier word (both lowercase)."""
+    return _edit_049(db, False, handle, persona)
+
+
+def status_049(conn: sqlite3.Connection) -> Dict[str, Any]:
+    """Read only: 'applied', 'not applicable' (none of the tables), or 'pending' with the reason."""
+    if not any(_table_sql(conn, t) is not None for t, _s in RENAME_COLUMNS):
+        return {"status": "not applicable"}
+    handle, persona, why = _legacy_049(conn)
+    if why:
+        return {"status": "pending", "reason": why + ": an apply aborts and changes nothing"}
+    plan, why = _plan_049(conn, handle, persona, True)
+    if plan is None:
+        return {"status": "pending", "reason": why + ": an apply aborts and changes nothing"}
     return {"status": "applied"} if not plan else {"status": "pending", "reason": "not run yet: "
                                                    "python3 organs/schema_migrator.py apply --db <brain>"}
 

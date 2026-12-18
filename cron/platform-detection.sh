@@ -18,8 +18,8 @@
 #   3. Built-in defaults (Tier-1 desktop)
 #
 # Design references:
-#   - Memory #3674 (WSL2 HYBRID cron pattern)
-#   - Memory #4032 (brain power tiers)
+#   - The WSL2 hybrid cron pattern
+#   - The brain power tiers
 
 set -euo pipefail
 

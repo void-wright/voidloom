@@ -347,7 +347,7 @@ def dream_body(content: str) -> str:
 
 # THE TEXT A DREAM IS EMBEDDED FROM (DREAM_FLOOR_DECISION's endpoint-embedding measurement, model-choice Round 2 wave 2A):
 # the BODY with the thinker's FRAMING removed -- a leading 'Both memories <...>:' (or ' -- ') opener clause when >= 40
-# characters remain, and the tokens 'Both memories', 'both notes', 'Memory A/B', 'the two memories', '#1234'. 273 of 312
+# characters remain, and the tokens 'Both memories', 'both notes', 'Memory A/B', 'the two memories', '#<number>'. 273 of 312
 # eligible dreams on the owner's copy opened 'Both memories ...', which pulled every dream toward one boilerplate
 # direction. Measured with the REAL channel at the absolute 0.50 floor: endpoint recall 153 -> 197 of 312 (gate-style 20:
 # 9 -> 15), generic showings 9 -> 13 of 250 queries, 6 of the 7 added showings judged relevant

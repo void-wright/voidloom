@@ -24,8 +24,9 @@ owner (the human who convened it) optionally adds input in Round 3.
 
 Names a brain may already STORE (sessions written before 2026-10-15): the
 synthesizer seat under the author's persona slug and Round 3 under the author's
-first name.  Both still resolve (LEGACY_SPEAKER_ALIASES); nothing stored is
-renamed, and new rows use the canonical slugs.
+handle.  A brain that stored them names them in its own legacy_aliases.json and
+they still resolve (legacy_speaker_aliases); nothing stored is renamed, and new
+rows use the canonical slugs.
 """
 
 from __future__ import annotations
@@ -95,17 +96,31 @@ SYNTHESIZER = "synthesizer"
 # Round 3's speaker: the human who convened the council.
 OWNER_SPEAKER = "owner"
 
-# Slugs a brain stored before the seat was generic (2026-10-15) -> the canonical slug.  Read on every input; never
-# written again.
-LEGACY_SPEAKER_ALIASES = {
-    "milamber": SYNTHESIZER,
-    "drew": OWNER_SPEAKER,
-}
+# Slugs a brain stored before the seat was generic (2026-10-15) -> the canonical slug: read from THAT brain's
+# legacy_aliases.json, never spelled here.  Read on every input; never written again.
+
+def _legacy(kind: str, allowed) -> dict:
+    """The slugs this brain stored before the names were generic (legacy_aliases.json beside its database; {} on every
+    fresh install). The product spells none of them."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import legacy_aliases as _la  # type: ignore
+        return _la.load(kind, allowed)
+    except Exception:
+        return {}
+
+
+def legacy_speaker_aliases() -> dict:
+    """{old slug: canonical slug} this brain stored before 2026-10-15 ({} on a fresh install)."""
+    return _legacy("speakers", (SYNTHESIZER, OWNER_SPEAKER))
 
 
 def canonical_speaker(speaker: str) -> str:
     """The canonical slug for `speaker` (a legacy slug maps to its replacement; anything else is returned as is)."""
-    return LEGACY_SPEAKER_ALIASES.get(speaker, speaker)
+    return legacy_speaker_aliases().get(speaker, speaker)
 
 
 def _persona_forge_status() -> dict:
@@ -525,7 +540,7 @@ def add_owner_input(
 
     This is Round 3 — the owner weighs in after the synthesis.
     Also records the input as a transcript entry (speaker 'owner').  The
-    column it fills keeps its schema name (council_sessions.drew_input,
+    column it fills keeps its schema name (council_sessions.owner_input,
     migration 018): renaming a column is a data migration.
 
     Args:
@@ -536,7 +551,7 @@ def add_owner_input(
     Returns:
         Dict with status.
     """
-    drew_input = owner_input  # the column's name (schema), not a label
+    owner_input = owner_input  # the column's name (schema), not a label
     conn = _get_conn(db_path)
     try:
         row = conn.execute(
@@ -554,16 +569,16 @@ def add_owner_input(
         now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         transcript.append({
             "speaker": OWNER_SPEAKER,
-            "content": drew_input,
+            "content": owner_input,
             "round": 3,
             "timestamp": now,
         })
 
         conn.execute(
             """UPDATE council_sessions
-               SET drew_input = ?, transcript = ?, rounds_completed = ?
+               SET owner_input = ?, transcript = ?, rounds_completed = ?
                WHERE id = ?""",
-            (drew_input, json.dumps(transcript), max(row["rounds_completed"] or 0, 3), session_id),
+            (owner_input, json.dumps(transcript), max(row["rounds_completed"] or 0, 3), session_id),
         )
         conn.commit()
 
@@ -575,11 +590,6 @@ def add_owner_input(
         }
     finally:
         conn.close()
-
-
-def add_drew_input(db_path: str, session_id: int, drew_input: str) -> dict:
-    """The pre-2026-10-15 name of add_owner_input, kept for its callers (API, not a label)."""
-    return add_owner_input(db_path, session_id, drew_input)
 
 
 def complete_session(
@@ -733,7 +743,7 @@ def get_session_history(
         query = """
             SELECT id, trigger_type, topic, topic_category, rounds_completed,
                    synthesis IS NOT NULL as has_synthesis,
-                   drew_input IS NOT NULL as has_owner_input,
+                   owner_input IS NOT NULL as has_owner_input,
                    decision_weight_score, decision_memory_id,
                    participants, created_at, completed_at, status
             FROM council_sessions
@@ -1062,7 +1072,7 @@ def _run_tests():
 
         # T13: add_owner_input
         result = add_owner_input(test_db, session_id, "Ship it, but address Vael's idempotency concern first.")
-        assert_eq(result["status"], "ok", "T13: drew_input status")
+        assert_eq(result["status"], "ok", "T13: owner_input status")
         assert_eq(result["transcript_length"], 6, "T13: transcript length 6")
 
         # T14: Verify full transcript
@@ -1116,9 +1126,9 @@ def _run_tests():
 
         # T24: build_council_prompt
         prompt = build_council_prompt("orin", "Should we restructure?",
-                                      context_memories=[{"id": 123, "summary": "test memory"}])
+                                      context_memories=[{"id": 7, "summary": "test memory"}])
         assert_true("Council topic:" in prompt, "T24: prompt has topic")
-        assert_true("Memory #123" in prompt, "T24: prompt has memory ref")
+        assert_true("#7" in prompt and "test memory" in prompt, "T24: prompt has memory ref")
         assert_true("The Seer" in prompt, "T24: prompt has title")
 
         # T25: build_synthesis_prompt
@@ -1139,7 +1149,7 @@ def _run_tests():
         (_sk / "council-synthesizer" / "SKILL.md").write_text("x")
         path = get_skill_path(SYNTHESIZER, base_path=str(_sk))
         assert_eq(path, _sk / "council-synthesizer" / "SKILL.md", "T26: synthesizer skill path (package laid only)")
-        for _legacy, _canon in LEGACY_SPEAKER_ALIASES.items():
+        for _legacy, _canon in legacy_speaker_aliases().items():
             if _canon == SYNTHESIZER:
                 assert_eq(get_skill_path(_legacy, base_path=str(_sk)), path, "T26: legacy seat slug resolves")
         import shutil as _sh

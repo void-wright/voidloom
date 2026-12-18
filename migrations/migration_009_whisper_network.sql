@@ -10,7 +10,7 @@
 -- friction, surprise, blocked feelings, emerging patterns. Observations
 -- accumulate over the week; a Friday 8 AM local time cron digest synthesizes
 -- them into a single reflection memory (kind='reflection', tagged
--- 'whisper-digest') that surfaces to Drew.
+-- 'whisper-digest') that surfaces to the owner.
 --
 -- Phase 0 design: task_specification L3-C8 whisper-network.
 

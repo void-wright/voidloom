@@ -49,7 +49,7 @@
 --
 -- Additive and idempotent: IF NOT EXISTS on both objects, applied statement-at-a-
 -- time by schema_migrator (never executescript -- see memory_write for why).
--- Drew's live brain is not a subject of this migration (THE SPLIT); applying it
+-- The first installation's live brain is not a subject of this migration (THE SPLIT); applying it
 -- there creates an empty sidecar and touches no vector.
 CREATE TABLE IF NOT EXISTS embedding_provenance (
     memory_id    INTEGER NOT NULL,

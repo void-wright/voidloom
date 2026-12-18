@@ -11,7 +11,7 @@ no entropy, match no vendor pattern, and are structurally invisible to it.
 
 So the release plan "gitleaks clean, then push" WOULD HAVE PASSED THIS TREE with
 a named individual bound to a named client, and a real work email, in it.
-#7976 named the second one already and it is still open.
+The packaging audit named the second one already and it is still open.
 
 A secrets scanner and a PII scanner answer different questions.  This tree had
 two answers to the first question and none to the second.  This is the second.
@@ -138,10 +138,10 @@ HANDLE_DEFAULT_ALLOW = {
     "unknown", "system", "default", "none", "null", "anonymous", "agent",
     "claude", "cron", "manual", "auto", "human", "test", "string", "str",
     "self", "admin", "service", "bot", "ci", "tester", "testuser", "someone",
-    # Persona names.  MILAMBER and EDDIE are the brain's own published personas
-    # -- product nouns, documented in CLAUDE.md, not the identity of a private
-    # individual.  A DECISION, recorded here rather than assumed.
-    "milamber", "eddie", "orin", "vael", "dessa",
+    # Persona names.  EDDIE and the council seats are product nouns, not the
+    # identity of a private individual.  A DECISION, recorded here rather than
+    # assumed.
+    "eddie", "orin", "vael", "dessa",
 }
 HANDLE_ALLOW = {
     "root", "nobody", "postgres", "runner", "default", "system", "service",
@@ -454,7 +454,7 @@ def scan_text(text: str) -> list[tuple[int, str, str]]:
 #
 # The claim is verified per file, in THIS root, at run time: `git check-ignore`
 # must say so. No git (the tarball case) or not ignored -> the file is SCANNED.
-# The delivery list is curated from `git ls-files` (#7976), so a file git ignores
+# The delivery list is curated from `git ls-files`, so a file git ignores
 # is not in it -- and `verify_exclusions_against_installer` above independently
 # holds the other half: nothing excluded here may be laid by install.sh's cp -R.
 def _gitignored_reason(root: Path, rel: str):
@@ -465,7 +465,7 @@ def _gitignored_reason(root: Path, rel: str):
         return None
     if out.returncode != 0:          # 1 = not ignored, 128 = no git here
         return None
-    return "gitignored -- cannot reach the curated packaging list (#7976)"
+    return "gitignored -- cannot reach the curated packaging list"
 
 
 def main() -> int:

@@ -38,7 +38,7 @@ which install.sh CALLS after its acceptance gate -- under the same never-clobber
 contract -- and by install.ps1 through `--component forge`.
 
 Read from `git ls-files --stage -z`, and REFUSED (rc 2) if any entry sits at a
-merge stage other than 0 -- memory #20132: a half-merged index reports 301 paths
+merge stage other than 0: a half-merged index reports 301 paths
 for a tree of 297, and a manifest built from it lays files that do not exist.
 Also refused: symlinks (mode 120000) and submodules (160000), which `lay.py`
 cannot lay portably, and tracked files absent from the working tree. BOTH
@@ -125,7 +125,7 @@ def history_problems(paths):
 # THE LAY RULE -- the one function that decides where a tracked file lands.
 # ---------------------------------------------------------------------------
 def platform_of(src: str) -> str:
-    """all | posix | windows, from the file's own nature (#4936: assume nothing shared)."""
+    """all | posix | windows, from the file's own nature (assume nothing shared)."""
     if src.endswith((".ps1", ".cmd")):
         return "windows"
     if src.endswith(".sh") or src.startswith("cron/"):
@@ -222,7 +222,7 @@ def sha256_of(p: Path) -> str:
 
 
 def index_problems(rows):
-    """The refusals BOTH emitters share (#20132): a merge stage, a mode lay.py cannot lay.
+    """The refusals BOTH emitters share: a merge stage, a mode lay.py cannot lay.
 
     Round-1 reflection, item 4: only the lay emitter carried this guard, and
     `--package` alone on a tree with NOTICE at stages 2 and 3 wrote a package
@@ -232,7 +232,7 @@ def index_problems(rows):
     out = []
     staged = [(s, p) for (_m, _s, s, p) in rows if s != 0]
     if staged:
-        out.append("REFUSED: %d index entries at merge stage != 0 (#20132): %s"
+        out.append("REFUSED: %d index entries at merge stage != 0: %s"
                    % (len(staged), ", ".join("%s@%d" % (p, s) for s, p in staged[:10])))
     bad_mode = [(m, p) for (m, _s, _st, p) in rows if m not in ("100644", "100755")]
     if bad_mode:

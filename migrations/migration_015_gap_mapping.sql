@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS gap_inventory (
     -- Batch identifier: groups gaps from the same inventory run
     batch_id INTEGER DEFAULT NULL,
 
-    -- Acknowledgement: Drew can mark a gap as "seen" or "not-a-gap"
+    -- Acknowledgement: the owner can mark a gap as "seen" or "not-a-gap"
     acknowledged INTEGER DEFAULT 0,
     acknowledged_at TEXT DEFAULT NULL,
     acknowledged_reason TEXT DEFAULT NULL

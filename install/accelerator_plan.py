@@ -16,7 +16,7 @@ It answers four questions, one function each, and `plan()` puts them together:
                page it was read from and was RESOLVED on 2026-10-15 -- see docs/ONBOARDING_GUIDE.md, "Which torch").
   3. label     how proven that backend is (PROOF_LABELS, contract C4's vocabulary). A label is promoted only by
                evidence read by a human: Mac CI, the friend's preflight.json, an INSTALL_RECORD.
-  4. reranker  the RAM gate (Drew's ruling, 2026-10-14): ON only when a non-CPU accelerator is present AND MemTotal
+  4. reranker  the RAM gate (the owner's ruling, 2026-10-14): ON only when a non-CPU accelerator is present AND MemTotal
                >= 15.0 GiB (the RAM a 16 GB machine presents). Never on CPU-only. Contract C3 is the shape it is
                recorded in (wizard-config.json: reranker_enabled + reranker_gate).
 
@@ -49,7 +49,7 @@ sys.dont_write_bytecode = True          # never leave a __pycache__ in the packa
 
 BACKENDS = ("cuda", "rocm", "mps", "xpu", "cpu")
 REQUESTS = ("auto",) + BACKENDS
-THRESHOLD_GIB = 15.0                    # contract C3: threshold_gib (Drew's ruling 2 in SYNTHESIS §0)
+THRESHOLD_GIB = 15.0                    # contract C3: threshold_gib (the owner's ruling 2 in SYNTHESIS §0)
 GIB = 1024.0 ** 3
 
 # contract C4's vocabulary. The words are the product's: doctor, the README table and the installer print them.
@@ -231,7 +231,7 @@ def proof_label(backend, osname, arch=None):
 
 
 def reranker_gate(backend, ram, override=""):
-    """(enabled, reason) -- Drew's gate. An owner's WIZARD_RERANKER outside the managed block can only turn it OFF:
+    """(enabled, reason) -- the owner's gate. An owner's WIZARD_RERANKER outside the managed block can only turn it OFF:
     the gate's "never on CPU-only, never under 15.0 GiB" is the owner's ruling, and the recall-time gate
     (organs.wizard_config.reranker_gate) ignores an "on" line the same way."""
     gib = (ram / GIB) if ram else None

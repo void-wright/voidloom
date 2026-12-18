@@ -4,7 +4,7 @@
 
 Reads the ``organs`` registry from ``voidloom_manifest.json`` (the SSOT, owned
 and written by M0/the installer) and renders the TWO projections the council
-ruled (#5837):
+ruled:
 
   * ``render_compact_block(...)``  — the SessionStart-hook projection: a
     tier-filtered, CAPPED block of ``verb — WHEN to reach for it`` one-liners
@@ -68,7 +68,7 @@ DEFAULT_CAP = 10
 # *generic* floor (0) so an unrecognized host shows only the universal organs
 # (honest + minimal), never accidentally over-surfacing GPU-only capability.
 #
-# Tier ladder (matches the engine's two-tier embedding doctrine, #4258):
+# Tier ladder (matches the engine's two-tier embedding doctrine):
 #   0  generic / cold seed / stdlib floor  -> universal organs only
 #   1  cpu-only (nomic 768-dim) host
 #   2  gpu-capable (jina 1024-dim) host

@@ -32,7 +32,7 @@ partial approval zeroed after decision 1 of 5).
 The belief surface (L5-D) contributes its DISTINCT pending report_batch count —
 NOT its per-proposal count: a 148-proposal nightly batch increments the banner
 by 1, not 148 (anti-alarm-fatigue, the L5-D batching contract). The unified
-surface that lets Drew review/approve both one-by-one is voidloom_approvals.py;
+surface that lets the owner review/approve both one-by-one is voidloom_approvals.py;
 the banner's `→ voidloom approvals --tui` pointer now points at that unified surface.
 
 Rendering is delegated entirely to void_render.py (the aesthetic SSOT).
@@ -67,7 +67,7 @@ except Exception:  # pragma: no cover - defensive
 #
 # R2 -- AND THE SENTENCE ABOVE IS NOW TRUE. Until this round it was a promise the
 # code did not keep: on the live tree `decision_units.py` does not exist, every
-# delegated reader below returned 0, and Drew's banner went from 652 characters
+# delegated reader below returned 0, and the owner's banner went from 652 characters
 # to 0. "Degrades to the historical behaviour" is implemented in THE ABSENT-LEDGER
 # FALLBACK section below, not asserted here.
 try:
@@ -128,7 +128,7 @@ def cache_path() -> str:
 # so `read_pending_count` returned 0, so `read_unified_pending` returned 0, so
 # `build_banner`'s appearance gate returned "". Measured on a copy of the live
 # tree carrying only this file, rendered with NO force_mode (the real non-TTY
-# channel, `detect_mode() == 'none'`): 652 characters -> 0. Drew saw nothing.
+# channel, `detect_mode() == 'none'`): 652 characters -> 0. The owner saw nothing.
 #
 # THE RULE ENFORCED HERE IS THE SIBLING'S, COPIED, NOT INVENTED.
 # `monthly_self_eval._approved_unenacted_here` meets the same absence and
@@ -155,7 +155,7 @@ def cache_path() -> str:
 #: The historical self-eval contract, from this file's own pre-R10 docstring:
 #: "SELECT COUNT(*) FROM self_eval_reports WHERE status='pending'". Kept as the
 #: ID SET rather than a bare COUNT so a caller can name the set and not only its
-#: cardinality -- "a count cannot see a swap" (#13744).
+#: cardinality -- "a count cannot see a swap".
 _LEGACY_SELF_EVAL_IDS_SQL = (
     "SELECT id FROM self_eval_reports WHERE status='pending'"
 )
@@ -364,7 +364,7 @@ def _ledger_trust(obj: Any, where: str,
     OWN source, not on the three-source conjunction. Without this, R6/U1's
     correct refusal about an absent `governance_proposals` would propagate into
     the self-eval reader and blank a count that was read perfectly well -- a
-    trust fix that over-refuses makes Drew's screen darker, and a dark screen is
+    trust fix that over-refuses makes the owner's screen darker, and a dark screen is
     the founding complaint of this build. The key path is used ONLY when the
     object can actually name its holes; a ledger that cannot falls through to
     the aggregate below, whose default is refusal.
@@ -460,10 +460,10 @@ def read_pending_count_ex(db: Optional[str] = None) -> Tuple[int, bool]:
 
 
 def read_pending_count(db: Optional[str] = None) -> int:
-    """Count fresh, never-touched self-eval reports awaiting Drew.
+    """Count fresh, never-touched self-eval reports awaiting the owner.
 
     THE STABLE CONTRACT (shared verbatim with Loop C `approvals`): the number of
-    self-eval reports awaiting Drew. It is obtained from THE ONE COUNT FUNCTION,
+    self-eval reports awaiting the owner. It is obtained from THE ONE COUNT FUNCTION,
     decision_units.unified_open_count(...).breakdown['self_eval'] — this module
     no longer carries the query. Returns 0 on any failure, so the banner simply
     stays silent about approvals; the reason is appended to LAST_DEGRADE.
@@ -757,7 +757,7 @@ def refusal(db: Optional[str] = None) -> Optional[Dict[str, Any]]:
         # appends, comments and the declaration, and no consumer. An accumulator
         # with no reader is not a record; it is a variable. The trail rides on
         # the MACHINE surface (`voidloom approvals` puts this whole dict in its
-        # envelope) and NOT on the banner, because eleven raw lines on Drew's
+        # envelope) and NOT on the banner, because eleven raw lines on the owner's
         # screen would be the anti-alarm-fatigue rule broken in the other
         # direction. Tail-capped: the last entries are the proximate ones.
         "degrade_trail": [str(x) for x in LAST_DEGRADE[-8:]],
@@ -824,7 +824,7 @@ def read_latest_pending_report(db: Optional[str] = None) -> Optional[Dict[str, A
     if _DU is None:
         # T4 -- THE TOAST KEEPS THE REPORT IDENTITY, not only the count. Returning
         # None here dropped "Self-eval for 2026-08 landed." from the notification
-        # body, which is the identity Drew reads to know WHICH thing landed. With
+        # body, which is the identity the owner reads to know WHICH thing landed. With
         # the ledger absent there is no derived state to prefer, so the historical
         # selection is the honest one -- and it is the exact selection the live
         # file makes today.
@@ -1045,11 +1045,11 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
 
     The lockup degrades with the renderer (truecolor / ansi256 / mono). The
     dynamic status lines carry memory-derived ids, which are run through
-    vr.sanitize_for_terminal before painting (the #6099 prerequisite for a safe
+    vr.sanitize_for_terminal before painting (the terminal-sanitizing prerequisite for a safe
     systemMessage banner). Returns a multi-line string with NO trailing newline.
     NEVER raises.
 
-    APPROVALS-ONLY APPEARANCE GATE (Smart Banner v1, supersedes #6023): the
+    APPROVALS-ONLY APPEARANCE GATE (Smart Banner v1, supersedes the old always-on banner): the
     terminal banner is now a SIGNAL, not wallpaper. It appears ONLY when there
     are pending approvals to view — `read_unified_pending(db) > 0` (the same
     unified self-eval + belief-batch count the flag already uses). When that
@@ -1059,7 +1059,7 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
     Fail-graceful: read_unified_pending returns 0 on ANY error, so a count
     failure simply keeps the banner silent (quiet-by-default is correct here);
     composition still NEVER raises. (The fancier dynamic triggers — a cron that
-    did something, a dream record, broader self-eval — are DEFERRED, #6249.)
+    did something, a dream record, broader self-eval — are DEFERRED.)
     """
     # APPEARANCE GATE — read the unified pending count exactly once, up front,
     # and reuse it for the approvals line below (single query). 0 pending
@@ -1072,7 +1072,7 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
     # R12/R13 — THE APPEARANCE GATE IS NOW A SET DIFFERENCE OVER OPEN UNIT IDS,
     # not a count and not a delta over a count. A count cannot see a swap: close
     # one unit and open another between two reads and the cardinality is
-    # invariant while the world changed (#13744, self-caught 2026-08-10). And the
+    # invariant while the world changed (self-caught 2026-08-10). And the
     # quiet is per unit, so a snooze granted over a set never extends to a member
     # that joins later -- the live global snooze runs to 2026-10-01 and report #7
     # arrived eight hours after it was set.
@@ -1174,8 +1174,8 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
     if unknown:
         # THE SURFACE THAT CAN SAY "I COULD NOT TELL". It occupies the count
         # line's slot deliberately: a `?` where the number goes is the shortest
-        # true statement available, and it keeps the verb Drew types in exactly
-        # the place he already reads it from. It does NOT print `0`, because a
+        # true statement available, and it keeps the verb the owner types in exactly
+        # the place they already read it from. It does NOT print `0`, because a
         # rendered 0 here is the original defect wearing the fix's clothes.
         _ref = refusal(db) or {}
         _unread = tuple(_ref.get("unreadable_sources") or ())
@@ -1219,7 +1219,7 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
     #     unit exists for: without it `1` is arithmetically right and
     #     semantically empty, and an enacted proposal reads exactly like one the
     #     tool destroyed. Every string is already sanitized inside
-    #     build_proof_line (memory-derived titles, #6099), and that function
+    #     build_proof_line (memory-derived titles are sanitized), and that function
     #     NEVER raises and NEVER writes -- so the worst case here is a shorter
     #     banner, never a broken session start.
     try:
@@ -1236,7 +1236,7 @@ def build_banner(*, db: Optional[str] = None, cache: Optional[str] = None,
     #    every such string is run through vr.sanitize_for_terminal before it
     #    enters the painted line — neutralizing any OSC/CSI/control injection in
     #    the memory content before it can reach the systemMessage channel
-    #    (#6099). days_since is gated to int, so it needs no sanitizing.
+    #    (terminal sanitizing). days_since is gated to int, so it needs no sanitizing.
     anticipated = read_anticipated(limit=2, cache=cache)
     forgotten = read_forgotten_foundation(db)
     if anticipated or forgotten:
@@ -1414,7 +1414,7 @@ def build_notification_text(db: Optional[str] = None) -> Optional[str]:
 # THE PROOF-LINE + THE RECURRENCE CENSUS  (TIER-R ROUND 1, ruler VL-SURFACE-v1.0)
 # ---------------------------------------------------------------------------
 #
-# WHY THIS EXISTS. Six rounds graduated a correctness layer while Drew's banner
+# WHY THIS EXISTS. Six rounds graduated a correctness layer while the owner's banner
 # still read `⚑ 1 proposal await`. A bare count is arithmetically right and
 # semantically empty: it cannot say that four of the five proposals in front of
 # him have been asked before, and it cannot tell a proposal that was enacted
@@ -1525,7 +1525,7 @@ def _scrub(text: Any, limit: int = 44, ascii_only: bool = False) -> str:
     """Neutralize a MEMORY-DERIVED string before it can reach the terminal.
 
     Proposal titles are content the brain wrote; they travel to the
-    systemMessage channel, so they get the #6099 treatment (OSC/CSI/control
+    systemMessage channel, so they get the terminal-sanitizing treatment (OSC/CSI/control
     stripping) plus a hard newline/width bound so one hostile title cannot
     reshape the banner. NEVER raises.
     """
@@ -1650,7 +1650,7 @@ def disposition_census(db: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
         written by the code whose success it attests, so it is evidence of a
         DISPATCH, not of a working feature.
       * `approval_audit_log.outcome_status='error'` -- the dispatch was EATEN.
-        Drew's decision was made and the tool destroyed it.
+        The owner's decision was made and the tool destroyed it.
 
     A title can carry both (L3-C7: enacted once in July, eaten in August). A
     surface that shows neither -- today's banner -- cannot tell them apart.
@@ -1700,7 +1700,7 @@ def dispatch_record(db: Optional[str] = None) -> Dict[str, Any]:
     """The approval dispatch record: how many decisions the tool actually kept.
 
     Also isolates the BUSIEST day, derived by grouping -- not a date anyone
-    typed in. On the live brain that lands on 2026-08-02, where Drew issued four
+    typed in. On the live brain that lands on 2026-08-02, where the owner issued four
     commands and three were eaten.
     """
     db = db or resolve_db()
@@ -1735,7 +1735,7 @@ def newest_report(db: Optional[str] = None) -> Dict[str, Any]:
 
     NOT a pending predicate -- R10 keeps that subject in the one count function.
     These are direct column reads about one identified row: its stored status,
-    whether `drew_approved` was ever written, and how many approval_audit_log
+    whether `owner_approved` was ever written, and how many approval_audit_log
     rows name it. Lens B's `4 pending · never reviewed`, made sourceable.
     """
     db = db or resolve_db()
@@ -1744,7 +1744,7 @@ def newest_report(db: Optional[str] = None) -> Dict[str, Any]:
         if not _table_exists(conn, "self_eval_reports"):
             raise sqlite3.OperationalError("no such table: self_eval_reports")
         row = conn.execute(
-            "SELECT id, month, created_at, status, drew_approved FROM "
+            "SELECT id, month, created_at, status, owner_approved FROM "
             "self_eval_reports ORDER BY created_at DESC, id DESC LIMIT 1").fetchone()
         if not row:
             raise sqlite3.OperationalError("self_eval_reports holds 0 rows")
@@ -1795,14 +1795,14 @@ def proof_line_clauses(db: Optional[str] = None, *, max_titles: int = 5,
              f"{anchor['month']}{DOT}created {anchor['created_at']}{DOT}"
              f"stored status '{anchor['status']}'{DOT}{rev}{DOT}"
              f"named by {anchor['audit_rows_naming_it']} approval_audit_log rows",),
-            "SELECT id,month,created_at,status,drew_approved FROM self_eval_reports "
+            "SELECT id,month,created_at,status,owner_approved FROM self_eval_reports "
             "ORDER BY created_at DESC,id DESC LIMIT 1  +  "
             "SELECT COUNT(*) FROM approval_audit_log WHERE ref='self-eval:<id>'",
             dict(anchor)))
     except Exception as e:
         omissions.append(ProofOmission(
             "anchor", f"{type(e).__name__}: {e}",
-            "self_eval_reports.{id,month,created_at,status,drew_approved}"))
+            "self_eval_reports.{id,month,created_at,status,owner_approved}"))
 
     # 2+3. RECURRENCE, each row carrying its DISPOSITION. S1 and S2 are one
     #      table because they are one question: has this been asked before, and
@@ -1957,7 +1957,7 @@ def proof_line_clauses(db: Optional[str] = None, *, max_titles: int = 5,
 
 def build_proof_line(db: Optional[str] = None, *, max_titles: int = 5,
                      ascii_only: bool = False, indent: str = "") -> str:
-    """The surface Drew reads under the count. NEVER raises, NEVER writes.
+    """The surface the owner reads under the count. NEVER raises, NEVER writes.
 
     Returns a multi-line string with no trailing newline; "" only if literally
     every source failed, in which case the reason is in LAST_DEGRADE.

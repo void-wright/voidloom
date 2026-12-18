@@ -119,7 +119,7 @@ class _PlainRenderer:
 
 def _sanitize(text: object) -> str:
     """Neutralize terminal-control sequences in memory-derived text before it
-    enters a card (void_render.sanitize_for_terminal is the boundary; #6099).
+    enters a card (void_render.sanitize_for_terminal is the boundary).
     Falls back to str() when void_render is absent."""
     if _VR is not None and hasattr(_VR, "sanitize_for_terminal"):
         return _VR.sanitize_for_terminal(text)
@@ -163,7 +163,7 @@ def _unread_is_total(unread, breakdown=None) -> bool:
 
 def _pending_total(records: List[Dict[str, Any]],
                    db: Optional[str] = None) -> Optional[int]:
-    """How many item(s) await Drew — from decision_units.unified_open_count.
+    """How many item(s) await the owner — from decision_units.unified_open_count.
 
     R10. `len(records)` is a count of the argument, not of the pending set: a
     caller that paginated or filtered would make this face disagree with the
@@ -301,7 +301,7 @@ def render_card(rec: Dict[str, Any], *, force_mode: Optional[str] = None,
     The card is the "pop-up" surface a session shows the human alongside the
     AskUserQuestion prompt. RESTRAINT (void_render's brand law): the sigil once,
     the void-indigo/violet/gold palette, a calm frame — never a wall of glyphs.
-    All memory-derived strings are sanitized (#6099). In 'none' mode the card
+    All memory-derived strings are sanitized. In 'none' mode the card
     carries ZERO escapes (the seed/public/non-TTY path). NEVER raises."""
     r = _renderer(force_mode=force_mode)
     title = _sanitize(rec.get("title", ""))
@@ -461,7 +461,7 @@ def run_tui(*, list_pending: Callable[[], List[Dict[str, Any]]],
                 return _run_textual(list_pending=list_pending, structured=structured,
                                     enact=enact, snooze=snooze, force_mode=force_mode)
             except Exception:
-                # textual mis-init must never strand Drew — fall back to ANSI.
+                # textual mis-init must never strand the owner — fall back to ANSI.
                 backend = "ansi"
     return _run_ansi(structured=structured, enact=enact, snooze=snooze,
                      force_mode=force_mode, _input=_input, decided=decided)
@@ -515,7 +515,7 @@ def _run_ansi(*, structured: Callable[[], List[Dict[str, Any]]],
               _input: Callable[[str], str],
               decided: Optional[Callable[[], List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
     """The graceful ANSI/input() fallback TUI. A calm, line-oriented loop: list
-    the pending cards, let Drew pick one + an action + a comment. Confirm-gated
+    the pending cards, let the owner pick one + an action + a comment. Confirm-gated
     by construction (an explicit action keystroke). NEVER raises."""
     r = _renderer(force_mode=force_mode)
     actions: List[Dict[str, Any]] = []
@@ -532,7 +532,7 @@ def _run_ansi(*, structured: Callable[[], List[Dict[str, Any]]],
             # Same correction as the per-action flash: an enact that returned a
             # SUCCESS envelope over `enacted: [], failed: [3]` is a failed
             # decision, and a sitting that counts it as decided reports a
-            # number Drew would act on that is not true.
+            # number the owner would act on that is not true.
             return not _verdict(a.get("result"))[0]
         attempted = [a for a in actions if a.get("action") in ("approve", "reject")]
         failed = [a for a in attempted if _failed(a)]
@@ -548,13 +548,13 @@ def _run_ansi(*, structured: Callable[[], List[Dict[str, Any]]],
                 bits.append(f"{len(failed)} FAILED")
             print(f"{r.sigil()}  {r.dim(' · '.join(bits))}")
         # A sitting in which an enact FAILED is not an ok sitting. The TUI used to
-        # return code `tui_enacted` and status ok over a backend error -- Drew saw
+        # return code `tui_enacted` and status ok over a backend error -- the owner saw
         # "[ok] ... (tui_enacted)" wrapped around
         # "self-eval approve requires >=1 --title", approved the same report
         # twice, and it stayed in the queue both times.
         # COMPACT THE ENVELOPE. `--tui` refuses on a non-TTY, so its reader is
         # always a human, and dumping every enacted edge printed ~150 lines of
-        # JSON under a one-line summary after Drew approved 39 belief edges. The
+        # JSON under a one-line summary after the owner approved 39 belief edges. The
         # per-item detail is not lost -- it is in `approval_audit_log`, which is
         # the durable record and the one an auditor should be reading anyway --
         # so the envelope carries the reference to it rather than a copy of it.
@@ -589,7 +589,7 @@ def _run_ansi(*, structured: Callable[[], List[Dict[str, Any]]],
         while True:
             records = structured()
             # THE SHELL ALWAYS RENDERS, EMPTY OR NOT, AND ONLY 'q' LEAVES IT.
-            # Drew's ruling 2026-09-08: booting `--tui` on an empty queue printed
+            # The owner's ruling 2026-09-08: booting `--tui` on an empty queue printed
             # one line and exited, and draining the last item exited too. Both
             # are now ordinary states of the home screen.
             #
@@ -717,8 +717,8 @@ def _run_ansi(*, structured: Callable[[], List[Dict[str, Any]]],
                      if _n_for_prompt else str(rec.get('ref')))
             # SAY WHICH KEY COMMITS. This sits directly under the comment
             # prompt, which is also blank-able, and a bare Enter here means NO.
-            # Drew hit Enter on 2026-09-08 and read "nothing changed" as a
-            # failure rather than as his own answer -- a correct refusal that
+            # The owner hit Enter on 2026-09-08 and read "nothing changed" as a
+            # failure rather than as their own answer -- a correct refusal that
             # LOOKS like a defect has cost the same as a defect.
             conf = _input(f"  type {r.accent('y')} to {action} {_what} "
                           f"— Enter or anything else CANCELS: ").strip().lower()

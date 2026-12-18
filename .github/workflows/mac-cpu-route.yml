@@ -2,7 +2,7 @@
 #
 # Whatever the MPS probe says, this job proves the friend's INSTALL ROUTE on a Mac, on the CPU: Miniforge (Apple's
 # system python cannot load SQLite extensions, so sqlite-vec needs another python), the checksum resolved through the
-# GitHub API (the unversioned "latest" .sha256 does not exist: memory #28097), sqlite-vec loading, capability/detect.py,
+# GitHub API (the unversioned "latest" .sha256 does not exist), sqlite-vec loading, capability/detect.py,
 # the accelerator plan, a real install.sh (--force-cpu: the seed pack loaded and embedded, Tier 1 verified), the launchd
 # agents rendered and loaded, doctor, and one sleep run. Green = "Mac route on CPU" PROVEN-BY-PROXY once a human has
 # read the artifacts.

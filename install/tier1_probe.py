@@ -19,7 +19,7 @@ its output captured, and the first failure stops the run naming the step.
                       read-only by the organ's own rules -- Step A.1 writes the file after the
                       proofs), and is NOT a display card by LIVE observation:
                       every card's display_active is read NOW through the package's one
-                      nvidia-smi locator (ruler VL-REF-v1.1, memory #21831 -- the manifest's
+                      nvidia-smi locator (ruler VL-REF-v1.1 -- the manifest's
                       "display" is the complement of the configured compute index, so it
                       cannot prove the pin off the display):
                         1 card                  -> pass (the pin must be that card)
@@ -122,7 +122,7 @@ def _lock_table(db: str):
 
 def db_facts(db: str) -> dict:
     """The brain's declarations, read without writing: the active table (from the install lock when
-    there is one, else metadata), its declared width, tier0_only. mode=ro, NEVER immutable=1 (reference-host round, iteration 2; memory #21830):
+    there is one, else metadata), its declared width, tier0_only. mode=ro, NEVER immutable=1 (reference-host round, iteration 2):
     these facts decide the brain's CURRENT state (P2's width, P3's tier, the counts' table), and
     immutable=1 skips the WAL -- a declaration committed behind an open reader stayed invisible.
     mode=ro is WAL-aware; on a WAL brain it may leave SQLite's -wal/-shm beside it."""
@@ -192,7 +192,7 @@ def step_p2(a) -> dict:
 
 def _manifest(path: str, organs: str = "") -> dict:
     """The machine manifest P4 compares the pin against. PRESENT: read (an unreadable one fails P4, named).
-    ABSENT: DERIVED READ-ONLY (env-file writer pass, W8 -- found at the reference host's landing, #21961: the proofs
+    ABSENT: DERIVED READ-ONLY (env-file writer pass, W8 -- found at the reference host's landing: the proofs
     run BEFORE Step A.1 writes voidloom_manifest.json, so an ambient host that had never had one could never pass P4;
     the rehearsal refused with "the machine manifest ... is unreadable"). The derivation is the organ's OWN: exactly the
     gpu_guard_policy `organs/voidloom_manifest.py write` puts in a fresh manifest at A.1 -- compute_index from its
@@ -264,7 +264,7 @@ PIN_DECLARATION_KEYS = ("CUDA_VISIBLE_DEVICES", "WIZARD_CUDA_DEVICE")
 
 def display_verdict(pin: str, cards: dict, declared: str = "", pin_declared_by: str = "",
                     pin_source: str = "", counted: Optional[int] = None) -> dict:
-    """The P4 display rule (ruler VL-REF-v1.1 and v1.2; coordinator rulings, memories #21831, #21839), a
+    """The P4 display rule (ruler VL-REF-v1.1 and v1.2; coordinator rulings), a
     pure function of the LIVE observation `cards` ({index: display_active}), the owner's display
     declaration `declared` (WIZARD_DISPLAY_INDEX from the env file, outside the managed block: '<index>',
     'none' or ''), and WHO declared the pin: `pin_declared_by` is the env-file key OUTSIDE the managed

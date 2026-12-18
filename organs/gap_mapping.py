@@ -4,7 +4,7 @@
 The brain inspects ITSELF: where is memory thin? Which entities appear only
 once? Which recall queries returned weak results? Which contradictions sit
 unresolved? It produces a weekly gap map — a prioritized list of knowledge
-gaps that can optionally trigger auto-research via ``claude -p`` (Drew's Max
+gaps that can optionally trigger auto-research via ``claude -p`` (the owner's Max
 plan token) or ``agy`` (Gemini, free).
 
 Public API
@@ -34,7 +34,6 @@ CLI interface
     python3 gap_mapping.py --ack <gap_id> <db_path>     # acknowledge a gap
     python3 gap_mapping.py --unit-tests                 # self-test suite
 
-Phase 0 design: memories #3914, #3816, #3820.
 """
 
 from __future__ import annotations
@@ -1391,7 +1390,7 @@ def sweep_stored_non_answers(db_path: str, apply: bool = False) -> Dict[str, Any
 # catalog gives it the RESEARCH posture (WEB ONLY, the owner's ruling 2026-09-27 -- Claude: --tools WebSearch,WebFetch
 # with Read/Glob/Grep, MCP, shell and writes denied, --safe-mode; Codex: the hardened XT2 set; Kimi: an agent file at the same bar). A
 # backend with no web (a local model) makes a gap a LOGGED SKIP: the 0.5B model invented research in Round 0 and the
-# Warden screen let it through, so a web-less backend is never asked. VULN #6104.8 (the confused-deputy connector
+# Warden screen let it through, so a web-less backend is never asked. The confused-deputy vulnerability (the connector
 # surface) is closed by the catalog's posture, proven per backend, not by flags built here.
 # ------------------------------------------------------------------
 try:
@@ -1706,7 +1705,7 @@ def dispatch_auto_research(
             #   ALLOW -> write + stamp the immutable untrusted_source birth-mark
             #            (which also activates the I-α trust-floor so it ranks LOW).
             #   HOLD  -> do NOT write; the gate already enqueued ONE batched proposal
-            #            onto the approvals surface (+1 not +N) for Drew's eyes.
+            #            onto the approvals surface (+1 not +N) for the owner's eyes.
             # A screen that could not run answers REJECT and nothing is written. Only
             # an ALLOW writes.
             warden_verdict = _warden.screen_web_write(

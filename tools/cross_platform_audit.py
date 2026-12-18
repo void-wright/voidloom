@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform portability audit (Council #4827).
+"""Cross-platform portability audit (a council ruling).
 
 Greps the wizard-library module set for runtime-OS leaks that would crash or
 misbehave on Windows/Mac. The handoff installer should run this and REFUSE to

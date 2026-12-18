@@ -12,7 +12,7 @@
 --
 -- Depends on: memories table (base schema), memory_edges (migration_003),
 --             metadata table (base schema), memory_tags (optional, for labels).
--- Council ruling: memory #5829 (L5-E SPLIT -> E-COMM + E-PRED).
+-- Council ruling: the L5-E split into E-COMM + E-PRED.
 
 PRAGMA foreign_keys=ON;
 

@@ -6,7 +6,7 @@ this organ adds memories related by *association* — following the
 ``memory_edges`` graph so a query about one entity can surface
 "Northwind Robotics" even with zero shared tokens.
 
-Design (council, voidloom-l5-council #3954):
+Design (council, voidloom-l5-council):
   * Hand-rolled **numpy** sparse power-iteration. NO scipy, NO networkx.
     numpy is already transitive via torch -> zero new install surface.
   * AUGMENT, never replace: ``score' = score + PPR_LAMBDA * ppr_mass`` with a

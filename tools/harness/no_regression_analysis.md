@@ -3,11 +3,11 @@
 **Status:** OFFICIAL. This document is the contract every Level-5 piece is held
 to. It generalises an earlier empirical analysis into the standing PASS bar enforced by
 `run_gate.sh`. A piece that cannot clear this bar has not earned a "no-regression"
-claim, and its quality score is suspect (this is exactly the #3952 lesson).
+claim, and its quality score is suspect (this is exactly the silent-dilution lesson).
 
 ---
 
-## 0. Why this exists (the #3952 scar)
+## 0. Why this exists (the silent-dilution scar)
 
 A prior eval used FTS5 keyword matching as a fast proxy for hybrid recall to
 dodge the ~30s GPU embed cold-start. **18 of 30 queries returned ZERO FTS5
@@ -87,11 +87,11 @@ against `memories_fts` (`porter + unicode61`):
 |---|---|
 | **SCOREABLE** | ≥1 *distinctive* term: a term whose corpus document-frequency is `0 < df ≤ 60% of corpus` and is not a structural stopword |
 | **BROAD** | has hits, but every matching term is over-common (`df > 60%`) or structural — not discriminating (the OR-of-everything trap) |
-| **VACUOUS** | 0 terms match the corpus — the #3952 zero-result trap |
+| **VACUOUS** | 0 terms match the corpus — the zero-result trap |
 
 The report is always **"N/M SCOREABLE, K BROAD, J VACUOUS"**. A metric averaged
 over a denominator that includes VACUOUS/BROAD queries is forbidden — that is
-the #3952 dishonesty by another name. **Every query added to `eval_queries.txt`
+the silent-dilution dishonesty by another name. **Every query added to `eval_queries.txt`
 MUST classify SCOREABLE** (proven in the generation report). The 60% ceiling is
 the discriminating threshold: empirically `"the"` (69% of the live corpus) is
 demoted to non-distinctive while every real science/system token sits far below.

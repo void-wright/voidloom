@@ -40,7 +40,7 @@ Public API
     Top N meaningful dreams from the last M days.
 
 ``flag_interesting(conn, dream_id) -> dict``
-    Mark a dream as interesting (Drew's curation).
+    Mark a dream as interesting (the owner's curation).
 
 ``is_dreaming_migration_applied(conn) -> bool``
     Check if migration 017 has been applied.
@@ -51,13 +51,13 @@ Public API
 ``unit_test_memory_dreaming()``
     Self-contained unit tests.
 
-Design references: memory #4071 (persona dreams), #4065 (dreaming spec).
+Design references: the persona-dreams design and the dreaming spec.
 """
 
 from __future__ import annotations
 
 import argparse
-# Portable cross-platform file locking (Council #4827): filelock works on
+# Portable cross-platform file locking (a council ruling): filelock works on
 # Unix + Windows + Mac (installed in all wizard-library envs). Falls back to
 # fcntl on Unix if filelock is somehow unavailable.
 try:
@@ -121,6 +121,20 @@ except Exception:                       # pragma: no cover - substrate absent
     _vl_mw = None
 
 
+
+
+def _portable(conn, value):
+    """Run-record values without the machine's folders (row_paths); unchanged if that module is not laid."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import row_paths as _rp  # type: ignore
+        return _rp.portable_for(conn, value)
+    except ImportError:
+        return value
+
 def _vl_attach(conn, memory_id, text, organ, sources=None, transformation=None,
                attach=True, encoder=None, enqueue_scan=True):
     """TO-03 + TO-08 + TO-09: everything a freshly written memory owes the brain.
@@ -156,7 +170,7 @@ except (ImportError, ValueError):
 # external fact — it must rank BELOW a memory the owner or the assistant authored.
 # Previously the dream INSERT omitted both `confidence` (defaulting to the table
 # 1.0) and `derived_from` (NULL) -> trust_tier.compute_trust read it as AUTHORED
-# (authorship floor 0.85, self-confidence 1.0) -> trust ~0.925 = level with Drew.
+# (authorship floor 0.85, self-confidence 1.0) -> trust ~0.925 = level with the owner.
 #
 # We stamp two columns at write time (mirroring the spirit of
 # warden.stamp_untrusted_source — low trust + VISIBLE provenance, without gating
@@ -166,7 +180,7 @@ except (ImportError, ValueError):
 #     authorship at the reflection kind-prior (~0.60) instead of 0.85.
 #   * confidence = 0.40 — a low self-confidence (the dominant headroom term),
 #     so the blended trust lands well under an authored memory's ~0.92.
-# Net effect: a dream now scores ~0.6-0.7, comfortably below Drew — recallable
+# Net effect: a dream now scores ~0.6-0.7, comfortably below the owner — recallable
 # (calm: rank LOW, never bury), but never read as authoritative.
 DREAM_DERIVED_FROM = "dream_synthesis"
 DREAM_CONFIDENCE = 0.40
@@ -276,7 +290,7 @@ def thinker_declined_on(db_path: Optional[str]) -> bool:
 def run_lock_path(db_path: str, configured: Optional[str] = None) -> Tuple[str, Optional[str]]:
     """The dream cycle's lock for ONE brain, and a note when a configured path was set aside.
 
-    The lock keeps two dream cycles off the SAME brain (the nightly and the daytime units, #20269, and this module's
+    The lock keeps two dream cycles off the SAME brain (the nightly and the daytime units, and this module's
     legacy cycle), so it is keyed by the brain: it lives beside the brain's database file, at the file's real path (a
     symlinked spelling shares the lock), where every process that can open this brain finds it whatever its TMPDIR or
     PrivateTmp, and where no process of another brain ever looks -- the sleep loop's design (sleep_loop.run_lock_path).
@@ -428,7 +442,7 @@ def _context_difference(meta_a: dict, meta_b: dict, min_criteria: int = 2) -> Op
     """Evaluate whether two memories come from sufficiently different contexts.
 
     For close-context pairs (cosine < 0.3), we require at least ``min_criteria``
-    of the following to be true (Drew's directive: "be crafty about ensuring
+    of the following to be true (the owner's directive: "be crafty about ensuring
     close pairs aren't two-versions-of-the-same-thought"):
 
       1. Different source_project
@@ -1376,7 +1390,7 @@ def run_dream_cycle_legacy(
         cursor = conn.execute(
             """INSERT INTO dream_batches (config_snapshot, created_at)
                VALUES (?, datetime('now'))""",
-            (json.dumps(cfg),),
+            (json.dumps(_portable(conn, cfg)),),
         )
         batch_id = cursor.lastrowid
         conn.commit()
@@ -1573,11 +1587,11 @@ def get_dream_digest(
     rows = conn.execute(
         """SELECT dl.id, dl.dream_type, dl.memory_a_id, dl.memory_b_id,
                   dl.cosine_distance, dl.dream_content, dl.dream_memory_id,
-                  dl.drew_flagged_interesting, dl.created_at
+                  dl.owner_flagged_interesting, dl.created_at
            FROM dream_log dl
            WHERE dl.is_meaningful = 1
              AND dl.created_at > ?
-           ORDER BY dl.drew_flagged_interesting DESC,
+           ORDER BY dl.owner_flagged_interesting DESC,
                     dl.created_at DESC
            LIMIT ?""",
         (cutoff, limit * 3),
@@ -1631,7 +1645,7 @@ def get_dream_digest(
 # ============================================================
 # L5-M4 "The Assayer" — OPTIONAL no-actuator re-rank seam.
 # ============================================================
-# This seam sits BETWEEN dream generation and the digest Drew reads. It is
+# This seam sits BETWEEN dream generation and the digest the owner reads. It is
 # OFF BY DEFAULT (ASSAYER_ENABLED is falsy) and GRACEFUL-ABSENT: with the flag
 # off, the assayer module missing, the advisory table absent, or no reward model
 # provisioned, ``get_dream_digest_assayed`` returns EXACTLY what the unchanged
@@ -1684,11 +1698,11 @@ _FLAGGED_IMPORTANCE = 0.80
 
 
 def flag_interesting(conn: sqlite3.Connection, dream_id: int) -> dict:
-    """Mark a dream as interesting (Drew's curation).
+    """Mark a dream as interesting (the owner's curation).
 
     Also propagates curation to the stored reflection memory by boosting
     its importance to ``_FLAGGED_IMPORTANCE`` (0.80). This ensures
-    Drew-curated dream insights surface more prominently in recall.
+    Owner-curated dream insights surface more prominently in recall.
     """
     row = conn.execute(
         "SELECT id, is_meaningful, dream_memory_id FROM dream_log WHERE id = ?",
@@ -1698,7 +1712,7 @@ def flag_interesting(conn: sqlite3.Connection, dream_id: int) -> dict:
         return {"status": "error", "message": f"Dream {dream_id} not found"}
 
     conn.execute(
-        "UPDATE dream_log SET drew_flagged_interesting = 1 WHERE id = ?",
+        "UPDATE dream_log SET owner_flagged_interesting = 1 WHERE id = ?",
         (dream_id,),
     )
 
@@ -1729,7 +1743,7 @@ def get_dream_stats(conn: sqlite3.Connection) -> dict:
         "SELECT count(*) FROM dream_log WHERE is_meaningful = 1"
     ).fetchone()[0]
     flagged = conn.execute(
-        "SELECT count(*) FROM dream_log WHERE drew_flagged_interesting = 1"
+        "SELECT count(*) FROM dream_log WHERE owner_flagged_interesting = 1"
     ).fetchone()[0]
     batches = conn.execute("SELECT count(*) FROM dream_batches").fetchone()[0]
 
@@ -1903,7 +1917,7 @@ def unit_test_memory_dreaming() -> dict:
                     dream_content TEXT DEFAULT NULL,
                     dream_memory_id INTEGER DEFAULT NULL REFERENCES memories(id),
                     is_meaningful INTEGER DEFAULT 0,
-                    drew_flagged_interesting INTEGER DEFAULT 0,
+                    owner_flagged_interesting INTEGER DEFAULT 0,
                     batch_id INTEGER DEFAULT NULL,
                     created_at TEXT NOT NULL DEFAULT (datetime('now'))
                 );
@@ -2140,7 +2154,7 @@ def unit_test_memory_dreaming() -> dict:
         _assert("flag_interesting_ok", flag_result["status"] == "ok",
                 f"Expected ok, got {flag_result}")
         flagged = conn_after.execute(
-            "SELECT drew_flagged_interesting FROM dream_log WHERE id = ?", (dream_id,)
+            "SELECT owner_flagged_interesting FROM dream_log WHERE id = ?", (dream_id,)
         ).fetchone()[0]
         _assert("flag_persisted", flagged == 1, f"Expected 1, got {flagged}")
 

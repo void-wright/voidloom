@@ -4,7 +4,7 @@ Single source of truth for the brain DB path + module home, designed so the
 brain works on ANY machine (local, laptop, teammate handoff, a brain on Windows,
 AWS Fargate) with zero manual path editing.
 
-THREE-TIER FLEXIBILITY (Council deliberation, May 28, 2026 — memory #4247):
+THREE-TIER FLEXIBILITY (Council deliberation, May 28, 2026):
 
   1. PRIMARY — relative-self resolution: the DB is found relative to THIS
      file's own location (Path(__file__).parent). Self-locating, CWD-independent.

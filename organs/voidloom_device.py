@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """voidloom_device.py -- RESOLVE the CUDA device. Never DECLARE it.
 
-PROTECTED #1697 (2026-04-22): "Python code must NEVER set CUDA_VISIBLE_DEVICES
+A PROTECTED rule (2026-04-22): "Python code must NEVER set CUDA_VISIBLE_DEVICES
 at runtime ... per-machine drop-in overrides become impossible ... code stays
-portable between GPU and CPU hosts."  #17330: "a package carries the MECHANISM
+portable between GPU and CPU hosts."  And: "a package carries the MECHANISM
 for an exception, never the exception itself."
 
 THE EXCEPTION THIS PACKAGE MUST NOT CARRY
@@ -26,13 +26,13 @@ Round pi shipped this resolver and it was RIGHT about the safe question and
 BLIND about the adjacent one.  Measured on the round-pi build:
 
     a stranger's box, no declaring file          -> 0  (basis: default)
-    Drew's box, file truncated mid-write         -> 0  (basis: default)
-    Drew's box, file is binary garbage           -> 0  (basis: default)
-    Drew's box, file chmod 000                   -> 0  (basis: default)
-    Drew's box, path is a directory              -> 0  (basis: default)
-    Drew's box, dangling symlink                 -> 0  (basis: default)
-    Drew's box, "WIZARD_CUDA_DEVICE=1 # card"    -> 0  (basis: default)
-    Drew's box, CUDA_VISIBLE_DEVICES=GPU-abc     -> 0  (basis: default:ambient-invalid)
+    the owner's box, file truncated mid-write         -> 0  (basis: default)
+    the owner's box, file is binary garbage           -> 0  (basis: default)
+    the owner's box, file chmod 000                   -> 0  (basis: default)
+    the owner's box, path is a directory              -> 0  (basis: default)
+    the owner's box, dangling symlink                 -> 0  (basis: default)
+    the owner's box, "WIZARD_CUDA_DEVICE=1 # card"    -> 0  (basis: default)
+    the owner's box, CUDA_VISIBLE_DEVICES=GPU-abc     -> 0  (basis: default:ambient-invalid)
 
 **Seven degradations of a PRESENT declaring file returned the SAFE answer with
 the SAFE basis, byte-identical to the legitimate stranger's answer.**  A
@@ -61,7 +61,7 @@ _canaryO/PI2/pairs/ on which IT AND NO OTHER predicate flips:
 
 WHY NOT setdefault
 ------------------
-#15708 forbids os.environ.setdefault("CUDA_VISIBLE_DEVICES", ...): setdefault
+The pin rule forbids os.environ.setdefault("CUDA_VISIBLE_DEVICES", ...): setdefault
 yields to an existing OR EMPTY value, so an exported-but-empty variable
 silently wins and the pin never lands.  Rule 1 below is NOT setdefault -- it
 tests explicitly for a NON-EMPTY value, which is the exact case setdefault
@@ -448,7 +448,7 @@ _NO_GPU_DECLARATIONS = ("-1", "none")
 
 
 def declares_no_gpu(value: Optional[str]) -> bool:
-    """WIZARD_CUDA_DEVICE=-1 or =none (any case): the owner declares NO GPU. Drew's ruling (2026-10-13, memory anchor
+    """WIZARD_CUDA_DEVICE=-1 or =none (any case): the owner declares NO GPU. The owner's ruling (2026-10-13, memory anchor
     vl_gpu_minus1_ruling): it means no GPU to EVERY consumer -- the resolver yields no device (CUDA_VISIBLE_DEVICES
     forced to ''), never card 0 and never the degraded card-0 fallback. The writers still refuse to WRITE it."""
     return value is not None and value.strip().strip("'\"").lower() in _NO_GPU_DECLARATIONS
@@ -659,7 +659,7 @@ def resolve_cuda_device() -> Tuple[Optional[str], str]:
       5. default      PACKAGE_SAFE_DEFAULT -- device 0, correct everywhere else.
 
     A DEGRADED declaring surface at layer 3 or 4 still yields the safe VALUE
-    and a basis beginning "degraded:" (R1), so a damaged file on Drew's box is
+    and a basis beginning "degraded:" (R1), so a damaged file on the owner's box is
     never mistaken for a healthy one-GPU stranger's box.
     """
     if "resolved" in _cache:
@@ -672,7 +672,7 @@ def resolve_cuda_device() -> Tuple[Optional[str], str]:
         # deliberate CPU declaration by whoever exported it. Before 2026-09-20 it
         # was read as "unset" and fell through to the file or to the DEFAULT, so on
         # a box with no declaring file `CUDA_VISIBLE_DEVICES=` pinned card 0: the
-        # operator said "none" and got the monitor card (#20154). Honoured now
+        # operator said "none" and got the monitor card. Honoured now
         # exactly as a file's declared-empty is: no assertion, the variable stays
         # as found.
         return _finish(None, "ambient-empty")
@@ -831,7 +831,7 @@ def cpu_declaration() -> Optional[str]:
 def apply_cuda_pin() -> Tuple[Optional[str], str]:
     """Resolve, then FORCE the assignment.  Call before `import torch`.
 
-    Forced, not setdefault (#15708).  When the basis is "ambient" the variable
+    Forced, not setdefault.  When the basis is "ambient" the variable
     already holds that exact value, so the write is a no-op and the operator's
     choice is preserved verbatim.
     """
@@ -960,7 +960,7 @@ def describe() -> str:
 #                                     declaration, the ambient pin variables, nvidia-smi (out of process), the
 #                                     platform, sysfs and RAM. Safe before `import torch`.
 #   torch_device() / resolve_accelerator(confirm=True)
-#                                     applies the backend's pin (forced, never setdefault -- #15708), THEN imports
+#                                     applies the backend's pin (forced, never setdefault), THEN imports
 #                                     torch and asks the backend's own API. CUDA, HIP and Level Zero read their
 #                                     visibility variables when they initialise, so the pin must land first.
 #   A backend the stdlib stage cannot see well enough to trust -- an AMD or Intel GPU, whose usability depends on a
@@ -1173,7 +1173,7 @@ def _ambient_pin(backend: str) -> Tuple[str, Optional[str], Optional[str]]:
     """(state, variable, value) for a ROCm or XPU ambient pin: state 'unset' | 'no-device' | 'selects'.
 
     ROCm (clr rocdevice.cpp:391): HIP reads HIP_VISIBLE_DEVICES when it is NON-EMPTY, else CUDA_VISIBLE_DEVICES; an
-    empty value is the runtime's 'unset' and would expose EVERY card. Voidloom's own rule (#20154) is stricter: an
+    empty value is the runtime's 'unset' and would expose EVERY card. Voidloom's own rule is stricter: an
     operator who exports CUDA_VISIBLE_DEVICES='' declared no device, so that is 'no-device' here and the resolver
     answers CPU -- the runtime is never relied on to hide a card it does not hide. ROCR_VISIBLE_DEVICES filters below
     HIP (indices or UUIDs); honoured as set. XPU: ZE_AFFINITY_MASK, device[.subdevice] ordinals; empty = unset (spec)."""

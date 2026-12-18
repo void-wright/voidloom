@@ -63,10 +63,12 @@ def fresh_install(tmp):
     return str(db)
 
 
-HANDLE = getattr(marks, "LEGACY_OWNER_COLUMN", "drew_input").split("_")[0]     # a legacy column identifier
+HANDLE = "drew"     # the first owner's handle, as older releases wrote it into the schema
 #: the owner's handle as a word; followed by an underscore it is a legacy column identifier, counted apart
 WORD = re.compile(r"(?<![A-Za-z_])%s(?![A-Za-z_])" % HANDLE, re.I)
 IDENT = re.compile(r"(?<![A-Za-z_])%s_\w+" % HANDLE, re.I)
+#: the persona and handle the 1.2.x schema texts held; the release itself spells neither, so its undo takes them
+OLD_NAMES = (LEGACY[0], HANDLE)
 
 
 def census(db, pattern):
@@ -137,12 +139,14 @@ class Recorded047(Case):
 
 
 class NoPersonaInTheSchema(Case):
-    ALLOWED = {("table", "cross_tier_bridges"): 2}      # its frozen migration's CHECK names both legacy tiers: declared
+    ALLOWED = {("table", "cross_tier_bridges"): 1}      # its CHECK names the twin's Windows tier; the WSL tier is generic
+    OLDER_ALLOWED = {("table", "cross_tier_bridges"): 2}    # as 1.2.x left it (049 renames the WSL tier, not 048)
 
     def test_the_seed_names_nobody(self):
         self.assertEqual(persona_census(SEED), {})
 
-    IDENTIFIERS = {     # declared legacy identifiers: column names, one index on one of them, two values
+    IDENTIFIERS = {}    # since 1.3.0 (migration_049) a fresh brain carries none of them
+    OLDER_IDENTIFIERS = {     # what 1.2.x declared: column names, one index on one of them, two values
         ("table", "dream_log"): [HANDLE + "_flagged_interesting"],
         ("index", "idx_dream_flagged"): [HANDLE + "_flagged_interesting"] * 2,
         ("table", "council_sessions"): [HANDLE + "_input"],
@@ -167,7 +171,9 @@ class NoPersonaInTheSchema(Case):
     def older(self):
         """A brain as 1.2.0 left it: the three tables in the frozen migrations' words, with rows."""
         db = fresh_install(self.tmp)
-        self.assertEqual(marks.rollback_048(db)["status"], "ok")
+        self.assertEqual(marks.rollback_049(db, HANDLE, LEGACY[0])["status"], "ok")
+        self.assertEqual(identifier_census(db), self.OLDER_IDENTIFIERS)
+        self.assertEqual(marks.rollback_048(db, *OLD_NAMES)["status"], "ok")
         c = sqlite3.connect(db)
         c.execute("INSERT INTO council_sessions (trigger_type, topic) VALUES ('manual', 'took the DEFAULT')")
         c.execute("INSERT INTO council_sessions (trigger_type, topic, participants) VALUES ('manual', 't', '[\"orin\"]')")
@@ -185,13 +191,13 @@ class NoPersonaInTheSchema(Case):
 
     def test_a_populated_brain_is_edited_and_no_stored_row_changes(self):
         db = self.older()
-        self.assertEqual({n for _t, n in persona_census(db)}, set(marks._persona_edits()) | {"cross_tier_bridges"})
+        self.assertEqual({n for _t, n in persona_census(db)}, set(marks._persona_edits(*OLD_NAMES)) | {"cross_tier_bridges"})
         before = self.participants(db)
         self.assertIn(LEGACY[0], before[0][1])                    # a row that took the old DEFAULT keeps its own value
         got = marks.migrate_048(db)
         self.assertEqual((got["status"], got["recorded"]), ("applied", True))
         self.assertEqual(self.participants(db), before)
-        self.assertEqual(persona_census(db), self.ALLOWED)
+        self.assertEqual(persona_census(db), self.OLDER_ALLOWED)
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         c.execute("INSERT INTO council_sessions (trigger_type, topic) VALUES ('manual', 'new')")
@@ -208,10 +214,10 @@ class NoPersonaInTheSchema(Case):
         new = {n: s for n, s in c.execute("SELECT name, sql FROM sqlite_master")}
         c.close()
         changed = {n for n in old if old[n] != new[n]}
-        self.assertEqual(changed, set(marks._persona_edits()))
+        self.assertEqual(changed, set(marks._persona_edits(*OLD_NAMES)))
         for n in changed:
             back = new[n]
-            for o, w in marks._persona_edits()[n]:
+            for o, w in marks._persona_edits(*OLD_NAMES)[n]:
                 back = back.replace(w, o)
             self.assertEqual(back, old[n], n)
 
@@ -219,7 +225,7 @@ class NoPersonaInTheSchema(Case):
         db = self.older()
         c = sqlite3.connect(db)
         sql = c.execute("SELECT sql FROM sqlite_master WHERE name = 'arcane_manifests'").fetchone()[0]
-        piece = marks._persona_edits()["arcane_manifests"][0][0]
+        piece = marks._persona_edits(*OLD_NAMES)["arcane_manifests"][0][0]
         self.assertIn(piece, sql)
         ver = c.execute("PRAGMA schema_version").fetchone()[0]
         c.execute("PRAGMA writable_schema = ON")
@@ -278,7 +284,7 @@ class NoPersonaInTheSchema(Case):
             got = marks.migrate_048(db)
         self.assertEqual(fired, [0])
         self.assertIn(got["status"], want, got)
-        self.assertEqual(persona_census(db), self.ALLOWED)
+        self.assertEqual(persona_census(db), self.OLDER_ALLOWED)
         self.assertEqual(record(db, F048), (file_sha(F048), 0))
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("SELECT COUNT(*) FROM council_sessions WHERE topic = 'during 048'").fetchone()[0], 1)
@@ -289,8 +295,8 @@ class NoPersonaInTheSchema(Case):
         """decision_events.actor added after rows existed: those rows read its DEFAULT, so that piece stays."""
         self.tmp.mkdir(parents=True, exist_ok=True)
         db = str(self.tmp / "late.db")
-        actor_old = marks._persona_edits()["decision_events"][0][0]
-        gap_old = marks._persona_edits()["gap_inventory"][0][0]
+        actor_old = marks._persona_edits(*OLD_NAMES)["decision_events"][0][0]
+        gap_old = marks._persona_edits(*OLD_NAMES)["gap_inventory"][0][0]
         c = sqlite3.connect(db)
         c.execute("CREATE TABLE decision_events (id INTEGER PRIMARY KEY, what TEXT)")
         c.execute("INSERT INTO decision_events (what) VALUES ('before the column')")

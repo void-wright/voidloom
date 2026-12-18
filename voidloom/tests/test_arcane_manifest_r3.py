@@ -53,7 +53,7 @@ def _brain(tmp_path):
         CREATE TABLE memory_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, memory_id INTEGER NOT NULL, tag TEXT NOT NULL,
             UNIQUE(memory_id, tag));
         CREATE TABLE council_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, trigger_type TEXT, topic TEXT,
-            topic_category TEXT, rounds_completed INTEGER DEFAULT 0, transcript TEXT, synthesis TEXT, drew_input TEXT,
+            topic_category TEXT, rounds_completed INTEGER DEFAULT 0, transcript TEXT, synthesis TEXT, owner_input TEXT,
             decision_memory_id INTEGER, decision_weight_score REAL, participants TEXT, created_at TEXT,
             completed_at TEXT, status TEXT DEFAULT 'in_progress');
     """)

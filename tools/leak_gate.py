@@ -22,8 +22,9 @@ WHAT IT CHECKS (each finding names file:line and the check, never the matched te
              `git config voidloom.requireNoreply true` (the maintainer's clone) anything
              but a GitHub noreply address is refused; always, an email matching the
              denylist is refused.
-  paths      a literal home directory of a real user: /home/<name>/, /Users/<name>/,
-             /mnt/c/Users/<name>/ -- placeholder names (you, user, someone, ...) pass.
+  paths      a literal home directory of a real user: under /home, under /Users, or a
+             Windows user folder as WSL mounts it (any drive letter) -- placeholder
+             names (you, user, someone, ...) pass.
   pii        tools/pii_gate.py's email / handle / person-at-organisation shapes.
   secrets    gitleaks, when it is installed (CI installs it; locally it warns).
 
@@ -63,7 +64,7 @@ PLACEHOLDER_USERS = {
     "you", "user", "username", "yourname", "your-name", "someone", "owner", "x", "me",
     "runner", "dev", "alice", "bob", "example", "name", "first", "<user>", "$user", "${user}",
 }
-HOME_PATH_RE = re.compile(r"(?:/home/|/Users/|/mnt/c/Users/)([A-Za-z0-9._<>${}-]+)")
+HOME_PATH_RE = re.compile(r"(?:/home/|/Users/|/mnt/[a-z]/Users/)([A-Za-z0-9._<>${}-]+)")
 NOREPLY_RE = re.compile(r"@users\.noreply\.github\.com$", re.I)
 BINARY_SUFFIXES = {".db", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz", ".whl", ".pyc"}
 

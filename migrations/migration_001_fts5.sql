@@ -16,7 +16,7 @@
 -- The Python runner (`apply_fts5_migration` in hybrid_retrieval.py) takes a
 -- file-level backup (`*.pre-hybrid-retrieval.bak`) BEFORE invoking this SQL.
 --
--- Reference design: Phase 0 memory #3911 (canonical), #3812 (pattern).
+-- Reference design: the Phase 0 canonical design and its pattern.
 -- ============================================================
 
 BEGIN TRANSACTION;

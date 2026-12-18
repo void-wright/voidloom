@@ -78,11 +78,9 @@ is not traversed (no principled scoring without cross-encoder).
 ``store`` gains ``--auto-edges`` to run heuristic edge extraction on new memories.
 ``edges`` command inspects the edge graph for a specific memory.
 
-Phase 0 design: memories #3914, #3816, #3924.
-
-References: Phase 0 memories #3911 (canonical design), #3812 (RRF k=15
-pattern), #3912 (kind taxonomy), #3918 (procedural memory design),
-#3919 (ACE-loop 9.8/10 HARD), #3925 (invisible enrichment).
+References: the Phase 0 canonical design, the RRF k=15 pattern, the kind
+taxonomy, the procedural memory design, the ACE-loop 9.8/10 HARD discipline,
+and invisible enrichment.
 """
 
 import argparse
@@ -172,7 +170,7 @@ if _log_file:
     except Exception:
         pass  # graceful: a bad logfile path never breaks recall/store
 
-# --- Two-tier embedding (Council #4258): one codebase, tier chosen by flag ---
+# --- Two-tier embedding (a council ruling): one codebase, tier chosen by flag ---
 # Jina v5 (1024-dim) is a GPU tier (opt-in, non-commercial licence); Nomic (768-dim)
 # is the lighter tier (laptop + teammate handoff). The active tier is the install
 # lock's; a brain with no lock resolves WIZARD_EMBED_MODEL env >
@@ -650,9 +648,9 @@ except (ImportError, ValueError):
     except ImportError:
         recall_diversity = None  # graceful: diversity pass silently skipped
 
-# L4 Piece 9 Monthly Self-Eval companion module for the Drew-gated approvals
+# L4 Piece 9 Monthly Self-Eval companion module for the owner-gated approvals
 # surface. claude_memory.py "approvals" is a thin wrapper over this module's
-# get_report / drew_review / enact_approved functions (no enactment logic is
+# get_report / owner_review / enact_approved functions (no enactment logic is
 # duplicated here). Same dual-path graceful-degrade resolution.
 try:
     from . import monthly_self_eval  # type: ignore
@@ -708,7 +706,7 @@ except (ImportError, ValueError):
 # `_cmd_approvals_self_eval_only` is the path taken when voidloom_approvals is
 # unavailable, and it used to carry the two readers Council #2 named first:
 #     :3077  SELECT COUNT(*) FROM self_eval_reports WHERE status='pending'
-#     :3081  SELECT ... WHERE status IN ('pending','drew_reviewed')
+#     :3081  SELECT ... WHERE status IN ('pending','owner_reviewed')
 # A COUNT and a LIST with DIFFERENT predicates over the run-record column. On
 # 2026-09-02 they answered 2 and 5 on the same database while the ledger said 3.
 # The comment above :3077 called that query "the STABLE contract for Loop D's
@@ -1048,7 +1046,7 @@ def _wizard_library_db_guard() -> None:
          a fix provable on no path, which is the class this build convened to
          end.
       2. Relative-to-self resolution is a DELIBERATE architectural property
-         (memory #4243): it is what let the Great Centralization move ~160
+         it is what let the Great Centralization move ~160
          path references for zero code edits. An env override on the anchor
          module weakens the property that made that free.
       3. This module is the WRITE path. Putting the brain's location under a
@@ -3874,7 +3872,7 @@ def cmd_gap_research(args):
 
 
 def cmd_anticipate(args):
-    """Pre-cognitive recall: anticipate what Drew needs before he asks.
+    """Pre-cognitive recall: anticipate what the owner needs before they ask.
 
     Collects lightweight activity signals (recent file edits, recent memory
     stores, git branch, time of day), computes a focus vector, and runs
@@ -4006,7 +4004,7 @@ def cmd_anticipate(args):
 
 
 def cmd_approvals(args):
-    """Unified Drew Approval Surface -- self-eval reports + belief edge-proposal
+    """Unified Owner Approval Surface -- self-eval reports + belief edge-proposal
     batches in ONE place, approved one-by-one.
 
     approvals                         the UNIFIED list across both surfaces
@@ -4015,7 +4013,7 @@ def cmd_approvals(args):
                                       belief:<batch> needs --ids; bare int = self-eval)
     approvals --reject <ref> ...      record a rejection; never enacts
 
-    Dispatches to the existing enactment paths (no re-impl). Drew-gate preserved
+    Dispatches to the existing enactment paths (no re-impl). Owner-gate preserved
     (no approve-all). Degrades to the self-eval-only path if voidloom_approvals
     is unavailable, so nothing regresses.
     """
@@ -4069,7 +4067,7 @@ def cmd_approvals(args):
     # installer-fresh brain this verb printed {"status":"ok","unified_count":0,
     # "items":[]} exit 0 while `build_banner`, `build_notification_text`,
     # `voidloom approvals` and the session-start line all refused. It is the
-    # verb the banner itself tells Drew to run.
+    # verb the banner itself tells the owner to run.
     _uc_ex = getattr(va, "unified_count_ex", None)
     _unread = ()
     if _uc_ex is not None:
@@ -4154,7 +4152,7 @@ def cmd_approvals(args):
 
 
 def _cmd_approvals_self_eval_only(args, t0, db):
-    """Drew Approval Surface for the monthly brain self-eval -- L4 Piece 9.
+    """Owner Approval Surface for the monthly brain self-eval -- L4 Piece 9.
 
     The brain's monthly self-eval writes proposal reports into
     self_eval_reports (status 'pending') and, in manual mode, never enacts them on
@@ -4165,7 +4163,7 @@ def _cmd_approvals_self_eval_only(args, t0, db):
     Modes
     -----
     approvals
-        List every report awaiting Drew (status 'pending' or 'drew_reviewed'),
+        List every report awaiting the owner (status 'pending' or 'owner_reviewed'),
         each with its proposal titles + the cheap pending COUNT used by the
         session-start banner.
     approvals --report-id N
@@ -4173,19 +4171,19 @@ def _cmd_approvals_self_eval_only(args, t0, db):
     approvals --approve N --title "T" [--title "T2" ...]
         Approve the named proposals in report N, then enact them. This drives
         the EXISTING monthly_self_eval.owner_review() -> enact_approved() path:
-        drew_review records the approval and seeds self_eval_enacted_proposals;
+        owner_review records the approval and seeds self_eval_enacted_proposals;
         enact_approved executes them (creates procedural memories) and flips
         the report to 'enacted'.
     approvals --reject N --title "T" [--reason "..."]
         Record a rejection for the named proposal(s). No enactment occurs.
 
-    Drew-gate guarantees (structural, not advisory)
-    -----------------------------------------------
+    Owner-gate guarantees (structural, not advisory)
+    ------------------------------------------------
     * --approve REQUIRES at least one --title. There is deliberately NO
       "approve all" flag, so blanket enactment is impossible by construction.
     * Listing never mutates anything.
     * Rejection never enacts.
-    * Nothing here is invoked automatically -- only Drew typing the verb.
+    * Nothing here is invoked automatically -- only the owner typing the verb.
     """
     if monthly_self_eval is None:
         _error("monthly_self_eval module not importable. "
@@ -4193,7 +4191,7 @@ def _cmd_approvals_self_eval_only(args, t0, db):
 
     titles = list(getattr(args, "title", None) or [])
 
-    # --- APPROVE: the Drew-gated approve -> enact one-liner. ---------------
+    # --- APPROVE: the owner-gated approve -> enact one-liner. --------------
     if getattr(args, "approve", None) is not None:
         report_id = args.approve
         if not titles:
@@ -4212,7 +4210,7 @@ def _cmd_approvals_self_eval_only(args, t0, db):
 
         # L5-I-β variance-gate: pass --confirm through to enact_approved. A
         # bulk enactment (> the variance bound) returns 'needs_confirm' and
-        # enacts NOTHING unless --confirm is supplied (the #6100 contract).
+        # enacts NOTHING unless --confirm is supplied (the confirm contract).
         confirm = bool(getattr(args, "confirm", False))
         enact = monthly_self_eval.enact_approved(db, report_id, confirm=confirm)
         if enact.get("status") == "needs_confirm":
@@ -4260,7 +4258,7 @@ def _cmd_approvals_self_eval_only(args, t0, db):
         _output(rpt)
         return
 
-    # --- LIST (default): pending reports awaiting Drew + the COUNT. ------
+    # --- LIST (default): pending reports awaiting the owner + the COUNT. -
     view = self_eval_approvals_view(db)
     # R5/C4 (C-NEW-2). The reflector cleared this path as "HONEST by
     # construction, an absent table raises loudly". It does not raise. It
@@ -4331,15 +4329,15 @@ def self_eval_approvals_view(db_path: str) -> dict:
           = those same ids, in that order.
     ROW   `report_ids`, returned in the envelope, so a caller (and a gate) can
           compare the SET this surface names against every other surface's set
-          rather than only its cardinality. "A count cannot see a swap" (#13744).
+          rather than only its cardinality. "A count cannot see a swap."
 
     THE OLD SHAPE, and why it could not be right: the count asked
-    `status='pending'` and the list asked `status IN ('pending','drew_reviewed')`.
+    `status='pending'` and the list asked `status IN ('pending','owner_reviewed')`.
     Two predicates over one column, so the number and the names were free to
     disagree -- and did, 2 against 5, on a database where the ledger said 3.
 
     `status` is still PROJECTED into each item for display: it is the run record,
-    it keeps its column, its CHECK and its writer, and Drew should be able to see
+    it keeps its column, its CHECK and its writer, and the owner should be able to see
     which verb last touched a report. It is no longer a SELECTION predicate.
 
     Taking `db_path` explicitly (rather than the module-global DB_PATH) is what
@@ -4353,7 +4351,7 @@ def self_eval_approvals_view(db_path: str) -> dict:
         # R2 -- BUT `pending_count: 0` WAS NOT A REFUSAL, IT WAS AN ANSWER, and a
         # wrong one. This branch is reached on the live tree (decision_units.py is
         # absent there), and `_cmd_approvals_self_eval_only` prints
-        # `pending_count` straight into the envelope Drew reads. Measured
+        # `pending_count` straight into the envelope the owner reads. Measured
         # 2026-09-03: the live brain holds 1 pending report and this branch
         # reported 0, with the reason parked in a `degraded` list beside it. A
         # reason next to a wrong headline number is not honest degradation -- the
@@ -4758,9 +4756,9 @@ def main():
     p_anticipate.add_argument("--session-id", dest="session_id", default=None,
                               help="Session identifier for log grouping")
 
-    # approvals -- Drew Approval Surface for monthly self-eval (L4 Piece 9).
-    # Thin wrapper over monthly_self_eval.{get_report,drew_review,enact_approved}.
-    # UNIFIED Drew Approval Surface (self-eval reports + belief edge-proposal
+    # approvals -- Owner Approval Surface for monthly self-eval (L4 Piece 9).
+    # Thin wrapper over monthly_self_eval.{get_report,owner_review,enact_approved}.
+    # UNIFIED Owner Approval Surface (self-eval reports + belief edge-proposal
     # batches). Thin wrapper over voidloom_approvals.{list_pending,show,approve,
     # reject}; falls back to the self-eval-only path if that module is absent.
     p_approvals = subparsers.add_parser(

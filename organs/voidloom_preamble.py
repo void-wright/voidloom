@@ -287,7 +287,7 @@ CONDITIONAL_FLOOR: Tuple[str, ...] = ("arrival", "canary", "policy")
 #   * BODY slot, FIRST in the body: the frozen prefix stays byte-stable (R2, the
 #     KV-cache rule), and at ~919 prefix tokens the line still lands well under
 #     Codex's 2,500-token spill — a TAIL line is last-in-first-out across the
-#     spill (#19096), which is why it is not in the tail.
+#     spill, which is why it is not in the tail.
 #   * FLOOR: never dropped at any budget.  A state-only hook under budget
 #     pressure would otherwise deliver nothing while the heartbeat says LIVE,
 #     and a hook-keyed notice would fire every session.
@@ -439,7 +439,8 @@ def twin_db_path(rtier: str) -> str:
         return str(Path(wh) / ".claude" / "memory" / "claude_memory.db")
     win_user = os.environ.get("WIN_USER") or os.environ.get("USERNAME")
     if win_user:
-        return f"/mnt/c/Users/{win_user}/.claude/memory/claude_memory.db"
+        # the C: drive's user folder as WSL mounts it, built from parts like the WIN_HOME branch above
+        return str(Path("/mnt") / "c" / "Users" / win_user / ".claude" / "memory" / "claude_memory.db")
     return ""
 
 

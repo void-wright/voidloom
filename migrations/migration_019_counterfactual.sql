@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS counterfactual_decisions (
 
     -- How this counterfactual was captured
     captured_by TEXT DEFAULT 'manual' CHECK(captured_by IN (
-        'manual',           -- Drew explicitly captured via cmd
+        'manual',           -- the owner explicitly captured via cmd
         'council_auto',     -- Auto-captured from high-weight council session
         'cron_revisit',     -- Created during cron revisit cycle
         'cmd_store'         -- Captured via --with-alternatives on store

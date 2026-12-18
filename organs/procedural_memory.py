@@ -30,8 +30,8 @@ Public API
 ``unit_test_procedural_memory()``
     Self-contained unit tests.
 
-Phase 0 memories: #3918 (procedural design), #3965 (C2 complete),
-#3823 (L3 skill graduation preview).
+Phase 0 design: the procedural design, the C2 closure, and the L3 skill
+graduation preview.
 """
 
 from __future__ import annotations

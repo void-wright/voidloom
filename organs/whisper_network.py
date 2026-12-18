@@ -4,7 +4,7 @@
 A privileged self-observation channel where Claude can log quiet observations
 about its own behavior during sessions. Observations accumulate over the week;
 a Friday 8 AM local time cron synthesizes them into a single reflection memory
-(kind='reflection', tagged 'whisper-digest') that surfaces to Drew.
+(kind='reflection', tagged 'whisper-digest') that surfaces to the owner.
 
 Public API
 ----------
@@ -75,7 +75,7 @@ logger = logging.getLogger(__name__)
 # derived_from sentinel trust_tier._authorship_floor still classified it as
 # AUTHORED (floor 0.85). Stamping derived_from='whisper_synthesis' makes
 # compute_trust treat it as DERIVED (authorship floored at the reflection
-# kind-prior ~0.60), so the digest ranks BELOW an authored Drew memory (~0.92).
+# kind-prior ~0.60), so the digest ranks BELOW an authored owner memory (~0.92).
 # Mirrors the dream floor (A3) and the spirit of warden.stamp_untrusted_source:
 # low trust + visible provenance, never gating the write.
 WHISPER_DERIVED_FROM = "whisper_synthesis"

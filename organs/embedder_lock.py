@@ -1094,7 +1094,7 @@ def _fetch_pinned(model_id: str, revision: str, *, allow_fetch: bool, weights_ha
     (M1 round 5 #6): the pin is not on this disk and this process may not go
     and get it; the caller says so instead of downloading 3 GB into a self-test.
 
-    `allow_patterns` (M1 round 6 #1, CUR-M1R5-F3, Drew approved): the fetch is
+    `allow_patterns` (M1 round 6 #1, CUR-M1R5-F3, owner-approved): the fetch is
     bounded to the files the pin NAMES -- `files[]` for a model, `code.files[]`
     for a remote-code repository -- so nothing the catalogue does not hash lands
     on the customer's disk. Measured before this: 61.2 % of a clean install's
@@ -1240,7 +1240,7 @@ def verify_snapshot_against_lock(lock: Dict[str, Any], *, allow_fetch: Optional[
 
 
 # --------------------------------------------------------------------------
-# THE INSTALL LANE (M1 round 6 #1; Drew's ruling 2026-09-20, Amendment 8):
+# THE INSTALL LANE (M1 round 6 #1; the owner's ruling 2026-09-20, Amendment 8):
 # "everything that matters to get the full memory system officially working is
 # part of the install". The set of models the memory system needs is DERIVED --
 # the lock's embedder, the remote-code repository its `code` pin names, and every

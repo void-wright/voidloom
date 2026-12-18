@@ -205,10 +205,10 @@ PLATFORMS: List[Dict[str, Any]] = [
         "verification": {"state": "SURVEYED", "date": "2026-09-14",
                          "method": "binary installed and logged in (0.43.0); the doctrine "
                                    "block was placed in ~/.agents/AGENTS.md; LIVE FIRE "
-                                   "UNMEASURED — no subscription to run a session (#19249)"},
+                                   "UNMEASURED — no subscription to run a session"},
         "notes": ["FILE_ONLY tier: no hook fires here; the doctrine in the file IS the "
                   "activation, and the activation notice tells file-tier readers so",
-                  "a UserPromptSubmit heartbeat writer is round-2 work (#19250)"],
+                  "a UserPromptSubmit heartbeat writer is round-2 work"],
     },
     {
         "id": "agents-md",
@@ -3090,7 +3090,7 @@ def hook_command(home: Optional[str] = None) -> str:
     CRUCIBLE-3 U4/U6 found two Windows defects in the POSIX form: ``python3`` is
     not present on a python.org Windows install (so `hooks --status` can report
     ``installed: True`` over a hook that cannot fire), and the path is UNQUOTED
-    while a Windows brain path routinely contains spaces (C:/Users/First Last).
+    while a Windows brain path routinely contains spaces (a Windows account folder named 'First Last').
 
     Both are fixed ON THE WINDOWS BRANCH ONLY, and that restriction is the whole
     care here: the POSIX string is returned BYTE-IDENTICAL because the stability

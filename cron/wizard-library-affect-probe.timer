@@ -2,7 +2,7 @@
 Description=Wizard Library Affect Probe Timer — daily 9 AM local time (L5-M2 Affect Lighthouse trial)
 
 [Timer]
-# WSL2 HYBRID cron pattern (memory #3674):
+# WSL2 HYBRID cron pattern:
 # Daily at 9:00 AM local time. Windows Task Scheduler wakes WSL at 8:59 AM.
 # Persistent=true catches missed runs (laptop lid closed, WSL suspended).
 # 9 AM chosen to offset from the nightly sleep-loop (10:30 PM) and dreaming

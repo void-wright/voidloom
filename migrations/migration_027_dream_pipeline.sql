@@ -11,7 +11,7 @@
 --   * Idempotent: every statement is IF NOT EXISTS / guarded ALTER, so re-running
 --     is a no-op. Safe to apply to a live brain.
 --   * NO BACKFILL. Defaulted columns make existing rows correct for free:
---       - source_brain DEFAULT 'milamber'  -> all ~5,900 existing rows read MILAMBER.
+--       - source_brain DEFAULT 'local'     -> existing rows read the generic brain label.
 --       - source_user  DEFAULT NULL        -> existing rows = process-authored / unknown.
 --       - encoding_surprise DEFAULT NULL    -> legacy NULL = honest "unmeasured at birth".
 --   * ASCII-only (no em-dashes) so the runner never chokes under an ascii locale.
@@ -27,10 +27,11 @@ BEGIN;
 -- ============================================================================
 -- J-alpha -- Actor-stamping columns on memories.
 --   source_brain: which brain AUTHORED the memory = the RUNNING brain. The
---     DEFAULT 'milamber' makes every existing row correct with no backfill.
---     CHECK constrains to the two known brains; a fresh foreign brain would
---     widen this set in its own migration, never here.
---   source_user:  the human author on a human-author write ('drew'), NULL on a
+--     DEFAULT is the generic label 'local'; every writer stamps the brain's own
+--     label (marks.brain_label). Releases before 1.3.0 wrote a DEFAULT naming the
+--     first installation and a CHECK listing two labels; migration_047 removes
+--     that CHECK from a brain that still has it.
+--   source_user:  the human author on a human-author write ('owner'), NULL on a
 --     process write (dream / sleep / gap-research). Propagates conservatively.
 -- These columns populate the hooks DR (per-brain/per-user dreaming) and I-alpha
 -- (trust-authorship) already carved. There is NO query surface and NO CLI here
@@ -43,8 +44,7 @@ BEGIN;
 -- absence. The companion Python applier (dream_pipeline.apply_migration_027)
 -- performs the PRAGMA guard so these ALTERs only run when the column is absent.
 
-ALTER TABLE memories ADD COLUMN source_brain TEXT NOT NULL DEFAULT 'milamber'
-    CHECK (source_brain IN ('milamber', 'eddie'));
+ALTER TABLE memories ADD COLUMN source_brain TEXT NOT NULL DEFAULT 'local';
 
 ALTER TABLE memories ADD COLUMN source_user TEXT DEFAULT NULL;
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """install/env_file.py -- THE ONE READER of the env file every unit loads, by systemd's EnvironmentFile= rules.
 
-WHY IT EXISTS (reference-host round, iteration 4; memory #21871: "a guard must parse a file the way its consumer
+WHY IT EXISTS (reference-host round, iteration 4: "a guard must parse a file the way its consumer
 does"). Every packaged unit names the env file as `EnvironmentFile=-<path>`, so its consumer is systemd. install.sh
 used to read it with a SHELL's rules, and so proved and recorded a value the units never received. Measured by the
 iteration-3 reflector: an owner line `CUDA_VISIBLE_DEVICES=1 # the compute card` was read as '1' -- P4 proved card 1,
@@ -681,7 +681,7 @@ _VD = None
 
 # The package's organs/ directory, beside install/ -- in the checkout AND in an installed brain (both lay install/ and
 # organs/ as siblings). Run by hand without --organs, this reader used to die with ModuleNotFoundError: voidloom_device
-# (env-file writer pass, W7: found at the landing of the reference-host round, #21961).
+# (env-file writer pass, W7: found at the landing of the reference-host round).
 SIBLING_ORGANS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "organs")
 
 
@@ -714,7 +714,7 @@ def units_pin(key, value, organs):
         return value.strip() if vd._valid(value) else None
     v = vd._strip_inline_comment(value)
     if getattr(vd, "declares_no_gpu", None) and vd.declares_no_gpu(v):
-        return ""                  # Drew's ruling: WIZARD_CUDA_DEVICE=-1 / none -> no GPU (CUDA_VISIBLE_DEVICES='')
+        return ""                  # the owner's ruling: WIZARD_CUDA_DEVICE=-1 / none -> no GPU (CUDA_VISIBLE_DEVICES='')
     return v if vd._valid(v) else None
 
 
@@ -1098,8 +1098,8 @@ def check(res, path, shape, organs):
         if k in PIN_KEYS and isinstance(sh_v, str) and isinstance(units_v, str) \
                 and units_pin(k, sh_v, organs) == units_v:
             # The shell's reading goes through the SAME pin normaliser the units' reading went through before the two
-            # are compared (handoff round 1, L4; clean-room proof #28100): WIZARD_CUDA_DEVICE=-1 reads '-1' to a shell
-            # and '' to the units' resolver (Drew's ruling: -1 / none mean no GPU), and both mean "no card" -- the
+            # are compared (handoff round 1, L4; clean-room proof): WIZARD_CUDA_DEVICE=-1 reads '-1' to a shell
+            # and '' to the units' resolver (the owner's ruling: -1 / none mean no GPU), and both mean "no card" -- the
             # same answer spelled twice is agreement, not a divergence that teaches the owner to distrust the file.
             continue
         lvl = "REFUSE" if shape == "ambient" else "WARN"
@@ -1164,7 +1164,7 @@ def verify_block(res):
 
 
 # ------------------------------------------------------------------------------ THE WRITER (install.sh: write_env_file)
-# ENV-FILE WRITER PASS (the reference-host round's recorded residue, #21956). Every READ of the env file was systemd's
+# ENV-FILE WRITER PASS (the reference-host round's recorded residue). Every READ of the env file was systemd's
 # reading; the WRITE was not. install.sh's block replacer read the file with `open(encoding="utf-8").read().splitlines()`
 # and its exit status was never checked, so -- measured by the iteration-4 reflector and re-executed on 524c63e -- ONE
 # Latin-1 byte in an owner's COMMENT (systemd accepts it) crashed it and an EMPTY temp file was copied over the env
@@ -1380,7 +1380,7 @@ def declare(data, pairs, begin, end):
             raise Refusal("internal: %s is not a key this writer declares" % k)
         if k == "WIZARD_CUDA_DEVICE" and v.strip().lower() in ("-1", "none"):
             # the one writer never records a "no GPU" spelling for the jobs' card. A hand-written '-1'/'none' means
-            # CPU only to every consumer (Drew's ruling, vl_gpu_minus1_ruling); the installer still never writes it.
+            # CPU only to every consumer (the owner's ruling, vl_gpu_minus1_ruling); the installer still never writes it.
             raise Refusal("WIZARD_CUDA_DEVICE=%r is refused: this key takes a card index only. For no GPU use --force-cpu "
                           "(this run) or write WIZARD_CUDA_DEVICE= (empty: the jobs stay unpinned) by hand" % v)
         if k == ACCEL_KEY:

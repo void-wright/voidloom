@@ -37,9 +37,9 @@ Usage (standalone):
     python3 -u embedding_upgrade.py full         # All steps in sequence
 
 Design references:
-  - Phase 0 memory #4021 (Jina v5 decision)
-  - Memory #3911 (hybrid retrieval canonical design)
-  - Memory #3812 (RRF k=15 for small corpora)
+  - The Phase 0 Jina v5 decision
+  - The hybrid retrieval canonical design
+  - RRF k=15 for small corpora
 
 Production guardrails:
   - NEVER modifies production DB directly (uses --db-path flag)
@@ -62,9 +62,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-# GPU pin. #15708 FORBIDS os.environ.setdefault("CUDA_VISIBLE_DEVICES", ...):
+# GPU pin. The pin rule FORBIDS os.environ.setdefault("CUDA_VISIBLE_DEVICES", ...):
 # setdefault yields to an existing OR EMPTY value, so an exported-but-empty
-# variable silently wins and the job lands on GPU 0 -- the card driving Drew's
+# variable silently wins and the job lands on GPU 0 -- the card driving the owner's
 # monitor, which a 10.7 GB model does not share but EVICTS. voidloom_device
 # resolves the fork properly: the card the env file declares (from ~/.voidloom/
 # wizard-library-env), 0 everywhere else, and it overrides an empty value.

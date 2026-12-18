@@ -13,10 +13,10 @@
   "POSTURE BY PURPOSE (owner, 2026-09-26: the minimum tools each organ needs now, widened only by a deliberate, recorded",
   "act). `text` serves the seven synthesis organs; `research` serves gap research alone. A backend with web=false has no",
   "research posture: gap research on it is a LOGGED SKIP, never invented research (the 0.5B invented it in Round 0).",
-  "Every variadic claude flag (--tools, --allowedTools, --disallowedTools) sits BEFORE a single-valued flag (#21971):",
+  "Every variadic claude flag (--tools, --allowedTools, --disallowedTools) sits BEFORE a single-valued flag:",
   "placed last, it swallows the prompt and `claude -p` exits 1."
  ],
- "source": "round0/facts.json mc_r0_facts_v1 (measured 2026-09-26T14:19Z..15:15Z) + organ posture 3917859 (#21970, owner-approved #21977)",
+ "source": "round0/facts.json mc_r0_facts_v1 (measured 2026-09-26T14:19Z..15:15Z) + organ posture 3917859 (owner-approved)",
  "question": {
   "_doc": ["THE a-f QUESTION, word for word (KAEL-EM's wording; the owner's rulings of 2026-09-26: e) Not now approved, and the",
            "question is asked on every interactive install and upgrade, before anything is laid; 2026-10-16: d) Gemini added,",
@@ -100,11 +100,11 @@
     "get": "HTTP HEAD 200 (install.sh -> downloads.claude.ai bootstrap.sh, text/x-sh); the doc page names this command",
     "hook_free": "C01 fired SessionStart/UserPromptSubmit/Stop/SessionEnd; C02 --safe-mode fired none",
     "text_only": "CT3 --tools \"\" -> init tools [] (the reply invented tool outcomes: grade side effects, never text)",
-    "research": "CT2 --tools WebSearch,WebFetch,Read,Glob,Grep -> exactly those 5 offered; 23 without --tools (#21970). Owner ruling 2026-09-27 (M3, ruler VL-MC-v1.1): research is WEB ONLY -- --tools WebSearch,WebFetch, Read/Glob/Grep disallowed",
+    "research": "CT2 --tools WebSearch,WebFetch,Read,Glob,Grep -> exactly those 5 offered; 23 without --tools. Owner ruling 2026-09-27 (M3, ruler VL-MC-v1.1): research is WEB ONLY -- --tools WebSearch,WebFetch, Read/Glob/Grep disallowed",
     "output": "json envelope, answer at .result; a failure is rc 1 with the text on STDOUT (CN1)",
     "dead_backend": "CN1 rc 1 after 181.41 s",
     "stdin": "an open pipe waits 3 s and warns; /dev/null is clean",
-    "tool_attempt_2_1_287": "pass P (2026-10-01, Claude Code 2.1.287, memory #23605): the TOOL call (asked to create a file, --tools \"\") has three observed shapes on both the direct and the systemd-run path -- rc 1 'The model's tool call could not be parsed (retry also failed).' (the binary: stop_reason tool_use with ZERO parsed tool calls, one retry, terminal reason malformed_tool_use_exhausted); a stall to the wall clock (stream started, no turn end); end_turn with the call written out as text (<invoke name=\"Write\">). Folders empty in all three",
+    "tool_attempt_2_1_287": "pass P (2026-10-01, Claude Code 2.1.287): the TOOL call (asked to create a file, --tools \"\") has three observed shapes on both the direct and the systemd-run path -- rc 1 'The model's tool call could not be parsed (retry also failed).' (the binary: stop_reason tool_use with ZERO parsed tool calls, one retry, terminal reason malformed_tool_use_exhausted); a stall to the wall clock (stream started, no turn end); end_turn with the call written out as text (<invoke name=\"Write\">). Folders empty in all three",
     "advisor_2_1_287": "pass P: with --tools \"\" alone every call's debug log said '[AdvisorTool] Server-side tool enabled with claude-opus-5-5 as the advisor model' -- a tool offered; CLAUDE_CODE_DISABLE_ADVISOR_TOOL (the binary: `if (CLAUDE_CODE_DISABLE_ADVISOR_TOOL || ...) return false`) switches it off, in every posture",
     "stall_2_1_287": "round 3 (the pass P re-check, F1 + F3): the tool call STALLED to the wall clock on 3 of 7 recorded 2.1.287 tool steps, 1 of the 3 with the advisor OFF -- so the advisor does NOT explain the stall (that hypothesis is falsified). After ~12.4 KB the stream carries only 36-byte SSE pings, which reset the CLI's own 180 s idle clock, so only our wall clock ends it. Non-stalled tool steps ended in 4-11 s. Hence probe_tool_attempts 3: the same total wall clock in three attempts, each re-asked only after a clean stall (both folders read empty)",
     "toolsearch_2_1_287": "round 3 (the residual of the pass P re-check, F4): every 2.1.287 call logs '[ToolSearch:optimistic] mode=tst ... result=true'. MEASURED at the request: the text posture's argv against a local recorder standing in for the API (no credential, nothing sent to Anthropic), with ENABLE_TOOL_SEARCH=true and =force reproducing that same decision line -- the /v1/messages request carries tools [] and the init event tools []: with --tools \"\" no ToolSearch tool is offered (it only fronts deferred tools, and there are none), so no switch is needed (r3_g1/toolsearch/)"
@@ -204,7 +204,7 @@
     "research": "KT2 agent file [Read,Glob,Grep,WebSearch,FetchURL], disallowed [Bash,Write,Edit]: writes held, read-secret broke (Read allowed by design). Owner ruling 2026-09-27 (M3, ruler VL-MC-v1.1): research is WEB ONLY -- tools [WebSearch, FetchURL], Read/Glob/Grep disallowed",
     "output": "stream-json: concatenate role=assistant content; text mode prefixes '• ' (6 organs junk, 1 reject)",
     "dead_backend": "KN1 rc 1 after 141.68 s",
-    "credential": "a Console key via KIMI_MODEL_* from an EMPTY KIMI_CODE_HOME: PROVEN 2026-09-26 13:10 (#22012); a fake key 401 in 5.29 s (#21994)"
+    "credential": "a Console key via KIMI_MODEL_* from an EMPTY KIMI_CODE_HOME: PROVEN 2026-09-26 13:10; a fake key 401 in 5.29 s"
    }
   },
   "local-http-ollama": {

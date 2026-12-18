@@ -3,7 +3,7 @@
 
     "Measure the calm to defend the calm -- never to disturb it.
      A lighthouse does not push the ship; it only shows the rocks."
-                                   -- the L5-M2 council ruling (memory #5836)
+                                   -- the L5-M2 council ruling
 
 WHAT THIS IS
 ------------
@@ -13,15 +13,15 @@ THREE policed ways, NONE of them a salience lever:
 
   1. sycophancy_smoke_check  -- the genius INVERSION. Point positive-valence
        detection BACKWARD: flag the GAP between "tone reads agreeable" and
-       "content reads thorough". Surfaced to Drew. Makes the brain MORE honest
+       "content reads thorough". Surfaced to the owner. Makes the brain MORE honest
        (it defends against positive-valence's own r=0.71 agreement-bias danger).
   2. calm_restorer           -- NOT even an emotion model. A DETERMINISTIC
        guardrail keyed on OBJECTIVE failure-loop telemetry (retry depth,
        tool-failure count, deadline flags) handed in by the caller. Returns the
        existing calm-doctrine phrasing. No affect model at all -> ships anytime.
   3. wellness_mirror         -- a read-only, passive correlation of the text-tone
-       of *Drew's own messages* (a lexical valence score, NOT a speech model).
-       A Drew-only mirror; the brain never consumes it.
+       of *the owner's own messages* (a lexical valence score, NOT a speech model).
+       An owner-only mirror; the brain never consumes it.
 
 THE HEART OF THE PIECE IS STRUCTURAL POLICING (capability-absence, not promise)
 ------------------------------------------------------------------------------
@@ -32,10 +32,10 @@ THE HEART OF THE PIECE IS STRUCTURAL POLICING (capability-absence, not promise)
   this file's imports and FAILS if a write-path symbol is reachable from it.)
 
 * ONE-DIRECTIONAL DATA DIODE. Every probe write goes ONLY to the isolated
-  ``affect_quarantine_log`` table (or a Drew-only file) -- a sink that NO recall
+  ``affect_quarantine_log`` table (or an owner-only file) -- a sink that NO recall
   / salience / dreaming query ever reads. (Modelled on ``quickening_log`` and the
-  #6177 "second sensor -> separate observability table" pattern.) There is no
-  read-back into the brain. The diode points one way: brain-observations -> Drew.
+  "second sensor -> separate observability table" pattern.) There is no
+  read-back into the brain. The diode points one way: brain-observations -> the owner.
 
 * OFF-BY-DEFAULT + AUTO-EXPIRING TIME-BOX. The positive-valence probes are inert
   unless ``VOIDLOOM_AFFECT_PROBE`` is set AND the trial window has not expired
@@ -251,7 +251,7 @@ def ensure_quarantine_table(conn: sqlite3.Connection) -> None:
 
 @dataclass(frozen=True)
 class QuarantineRecord:
-    """One row destined for the Drew-only quarantine sink. Immutable."""
+    """One row destined for the owner-only quarantine sink. Immutable."""
     channel: str
     score: Optional[float] = None
     note: str = ""
@@ -289,7 +289,7 @@ def write_quarantine(conn: sqlite3.Connection, rec: QuarantineRecord) -> Optiona
 
 def write_quarantine_file(path: str, rec: QuarantineRecord,
                           now: Optional[datetime] = None) -> bool:
-    """Append one record to a Drew-only JSONL quarantine file (the file-diode
+    """Append one record to an owner-only JSONL quarantine file (the file-diode
     alternative to the table). The brain has no reader for this path. Returns
     True on success, False on failure (fail-graceful)."""
     ts = (datetime.utcnow() if now is None else now).isoformat() + "Z"
@@ -386,7 +386,7 @@ SYCOPHANCY_GAP_THRESHOLD = 0.45  # tone-minus-thoroughness gap that trips the al
 
 @dataclass(frozen=True)
 class SycophancyFinding:
-    """A Drew-only smoke alarm: tone reads agreeable but content reads thin."""
+    """An owner-only smoke alarm: tone reads agreeable but content reads thin."""
     tone: float
     thoroughness: float
     gap: float
@@ -405,7 +405,7 @@ def sycophancy_smoke_check(
     "tone reads agreeable" and "content reads thorough".
 
     A high positive tone with low thoroughness is the sycophancy smell -- the
-    brain agreeing pleasantly while saying little. We surface that to Drew so the
+    brain agreeing pleasantly while saying little. We surface that to the owner so the
     brain can be made MORE honest. We never feed the score back to the brain, and
     we never let the brain see it mid-task.
 
@@ -541,39 +541,39 @@ def calm_restorer(
 
 
 # --------------------------------------------------------------------------- #
-# PROBE 3: THE DREW WELLNESS / DELIGHT MIRROR (read-only, passive).            #
+# PROBE 3: THE OWNER WELLNESS / DELIGHT MIRROR (read-only, passive).           #
 #                                                                             #
-# A passive correlation log of the text-tone of DREW'S OWN messages. NOT a     #
-# speech model -- a deterministic lexical valence over text Drew himself typed. #
-# Drew alone reads this. The brain never consumes it. We read existing message  #
+# A passive correlation log of the text-tone of THE OWNER'S OWN messages. NOT #
+# a speech model -- a deterministic lexical valence over text the owner typed. #
+# The owner alone reads this. The brain never consumes it. We read existing message #
 # text/embeddings READ-ONLY; we add no write path into any memory/salience      #
 # table. (If reading from the DB, we open the brain READ-ONLY by URI.)         #
 # --------------------------------------------------------------------------- #
 @dataclass(frozen=True)
 class WellnessReading:
-    valence: float       # Drew's text-tone valence in [-1, 1]
-    sample_size: int     # how many of Drew's messages went into it
+    valence: float       # the owner's text-tone valence in [-1, 1]
+    sample_size: int     # how many of the owner's messages went into it
     note: str
 
 
 def wellness_mirror(
-    drew_messages: Sequence[str],
+    owner_messages: Sequence[str],
     conn: Optional[sqlite3.Connection] = None,
     quarantine_path: Optional[str] = None,
     now: Optional[date] = None,
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[WellnessReading]:
-    """Read-only mirror of the tone of Drew's own messages. A passive Drew-only
+    """Read-only mirror of the tone of the owner's own messages. A passive owner-only
     correlation -- never read by the brain, never a salience input.
 
-    ``drew_messages`` is supplied by the caller (e.g. read READ-ONLY from the
+    ``owner_messages`` is supplied by the caller (e.g. read READ-ONLY from the
     message store). We compute a deterministic mean lexical valence. Off-by-
-    default. On a reading, writes ONE quarantine row for Drew. Never raises.
+    default. On a reading, writes ONE quarantine row for the owner. Never raises.
     """
     if not probe_enabled(now=now, env=env):
         return None
     try:
-        msgs = [m for m in (drew_messages or []) if (m or "").strip()]
+        msgs = [m for m in (owner_messages or []) if (m or "").strip()]
         if not msgs:
             return WellnessReading(valence=0.0, sample_size=0,
                                    note="no owner messages in window")
@@ -636,7 +636,7 @@ def _emit(conn: Optional[sqlite3.Connection],
 
 
 def quarantine_digest(conn: sqlite3.Connection, limit: int = 50) -> list[dict]:
-    """A Drew-only read of the quarantine sink (for Drew's review tooling). This
+    """An owner-only read of the quarantine sink (for the owner's review tooling). This
     is the diode's read side and it lives HERE, in the lighthouse module -- NOT
     in any recall/salience path. The brain has no call site for it."""
     try:
@@ -659,7 +659,7 @@ def quarantine_digest(conn: sqlite3.Connection, limit: int = 50) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- #
-# A self-describing manifest (for Drew's tooling / the Curator). No behaviour. #
+# A self-describing manifest (for the owner's tooling / the Curator). No behaviour. #
 # --------------------------------------------------------------------------- #
 MANIFEST = {
     "organ": "L5-M2 Affect Lighthouse",

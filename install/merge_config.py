@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Defensive config merger — used by install.sh + install.ps1 (Council #4824).
+"""Defensive config merger — used by install.sh + install.ps1 (a council ruling).
 
 The install.ps1 clobber incident (May 28, 2026) taught the hard rules: config
 merges must NEVER fall to empty on parse failure, must BACK UP before writing,

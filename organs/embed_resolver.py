@@ -53,7 +53,7 @@ NOMIC_DIM = 768
 JINA_DIM = 1024
 QWEN_DIM = 1024
 _V3 = "memory_embeddings_v3"      # Qwen3-Embedding-0.6B, apache-2.0 -- the SHIPPED tier
-_V2 = "memory_embeddings_v2"      # jina-v5, cc-by-nc-4.0 -- Drew's machine only
+_V2 = "memory_embeddings_v2"      # jina-v5, cc-by-nc-4.0 -- the owner's machine only
 _V1 = "memory_embeddings"         # nomic-v1.5, apache-2.0 -- the CPU tier
 # Bijective on purpose: one table per model, so reverse-mapping a table name back
 # to a model can never be ambiguous. v2 and v3 are both 1024 wide and are NOT

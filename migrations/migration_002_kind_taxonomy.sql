@@ -23,8 +23,8 @@
 -- cost; future C3 Sleep Loop may scope the UPDATE trigger to
 -- summary/content columns only via WHEN clause.
 --
--- Reference: Phase 0 memory #3912 (kind taxonomy design),
--- #3911 (L2 canonical), #3929 (forward dependency map).
+-- Reference: the Phase 0 kind taxonomy design, the L2 canonical design and the
+-- forward dependency map.
 -- ============================================================
 
 BEGIN TRANSACTION;

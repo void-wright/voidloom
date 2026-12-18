@@ -26,12 +26,12 @@ M5 adds NO new ML. It adds:
       laundering) is structurally impossible. A sibling to L5-G's surprise
       birth-certificate (``encoding_surprise`` + ``surprise_finalized``).
 
-DOCTRINE (council #5839 / #6195 / #6193):
-  * RANK + HOLD, never autonomously BAR / silent-drop. A HOLD goes to Drew (the
+DOCTRINE (council rulings):
+  * RANK + HOLD, never autonomously BAR / silent-drop. A HOLD goes to the owner (the
     LLM judgment the gate refuses to be), never an auto-REJECT on hostile content.
   * The cheapest real defense already exists structurally: stamping the row also
     ACTIVATES the L5-I-α trust-floor (see ``stamp_untrusted_source``), so conf-0.5
-    web content ranks LOW in recall and cannot out-rank a Drew memory — even
+    web content ranks LOW in recall and cannot out-rank an owner memory — even
     un-quarantined. The Warden is the escalation on top.
   * NEVER gate the owner's own writes or the brain's dreams (CALM / anti-autoimmunity).
     The Warden is invoked ONLY by the gap-research writer; nothing else routes
@@ -80,7 +80,7 @@ WARDEN_WRITER_KIND = "gap_fill"
 # (trust_tier._authorship_floor) treats any non-empty derived_from as a DERIVED
 # (non-authored) write, flooring its authorship at the kind prior (semantic=0.52)
 # instead of the authored floor (0.85). This is HOW the stamp activates the
-# trust-floor: web content drops well below an authored Drew memory in recall.
+# trust-floor: web content drops well below an authored owner memory in recall.
 UNTRUSTED_DERIVED_FROM = "untrusted_web_source"
 
 # The confidence carried in the write_intent for the GATE's admission decision.
@@ -91,7 +91,7 @@ UNTRUSTED_DERIVED_FROM = "untrusted_web_source"
 #     -> yes for benign content; the trust-floor (below) handles ranking.
 #   * RANKING (the stored confidence, 0.50 below): "how high does it sit in
 #     recall?" -> LOW, because it is untrusted-external.
-# Conflating the two would HOLD every benign harvest (0.5 < 0.6 bar) and bury Drew
+# Conflating the two would HOLD every benign harvest (0.5 < 0.6 bar) and bury the owner
 # under +N alarms — the autoimmune failure. Keep them distinct.
 WEB_ADMISSION_CONFIDENCE = 0.60
 
@@ -319,7 +319,7 @@ def stamp_untrusted_source(conn: sqlite3.Connection, memory_id: int) -> Dict[str
          prior (~0.52) instead of the authored floor (0.85).
       3. ``confidence = 0.50`` — aligns the stored self-confidence with the 0.5
          web provenance (the writer otherwise leaves it at the 1.0 default).
-    Combined, (2)+(3) drop the trust from ~0.96 to ~0.79 — below an authored Drew
+    Combined, (2)+(3) drop the trust from ~0.96 to ~0.79 — below an authored owner
     memory (~0.92) — so web content cannot out-rank authored memory in recall,
     while remaining recallable (calm: rank LOW, never bury/bar).
 

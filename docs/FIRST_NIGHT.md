@@ -56,7 +56,7 @@ eight the roster marks `armed-by-default`.
 | `arcane-manifest` | quarterly, 1st 09:00 | the manifest of the quarter that just ended | **yes** |
 | `counterfactual-revisit` | quarterly (four `OnCalendar` lines) | revisits old decisions | **yes** |
 | `affect-probe` | daily 09:00 | scores affective salience | no |
-| `belief-scan` | daily 22:45 | retires contradiction links it drew with an end not written through store/update (the brain's own reports, or a memory whose writer is unknown); proposes none for now: only pairs written through store/update would be judged, and those are not queued until a detector can tell a real contradiction apart | no |
+| `belief-scan` | daily 22:45 | retires contradiction links it made with an end not written through store/update (the brain's own reports, or a memory whose writer is unknown); proposes none for now: only pairs written through store/update would be judged, and those are not queued until a detector can tell a real contradiction apart | no |
 | `dream-daytime` | daily 14:00 | the daytime dream phases | **yes** |
 | `organ-run-log` | hourly, :05 | records every organ run's verdict | no |
 | `organ-yield` | daily 09:15 | flags organs producing nothing | no |

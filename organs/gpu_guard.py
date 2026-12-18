@@ -40,7 +40,7 @@ VERDICT + DEGRADE LADDER:
   degrade DOWN the ladder, never up).
 
 DISPLAY-CARD DISCOVERY (the load-bearing safety decision — iteration 2 rebuild):
-  The protected card is the one driving Drew's display. Mis-identifying it is
+  The protected card is the one driving the owner's display. Mis-identifying it is
   the SINGLE catastrophe the doctrine exists to prevent (probe the wrong card,
   read it headless-clear, grant dual WHILE THE OWNER USES the real display card).
   discover_display() resolves it through a refuse-on-ambiguity ladder, never a
@@ -56,7 +56,7 @@ DISPLAY-CARD DISCOVERY (the load-bearing safety decision — iteration 2 rebuild
        complement. policy['compute_index'] (default '1') carries it. Robust on
        a machine with no manifest. (display_active is probed opportunistically
        to corroborate IF a future driver returns Enabled for exactly one card;
-       it is DEPRECATED on Drew's driver -> Disabled/[deprecated] for BOTH cards
+       it is DEPRECATED on the owner's driver -> Disabled/[deprecated] for BOTH cards
        -> it is NEVER the load-bearing signal.)
     3. TERTIARY — hardened baseline heuristic (generic/unknown machines only):
        highest idle memory.used, BUT require the top-two memory.used to differ
@@ -73,7 +73,7 @@ GROUNDED HARDWARE (verified live 2026-06-10 — DISCOVERED at runtime, the UUID 
 NEVER hardcoded in logic; the value below is a documentation comment + a
 last-resort fallback only):
   - Display/gaming card : index 0, UUID GPU-eb02b9aa-8211-8a96-bc37-02c884e919e9,
-    idle ~2949 MiB / ~4% util. PROBE THIS for "is Drew using it?".
+    idle ~2949 MiB / ~4% util. PROBE THIS for "is the owner using it?".
   - Compute card        : index 1, UUID GPU-c7b2f5ec-f0eb-3bc3-d3ee-1d5bc85830f0,
     pinned via CUDA_VISIBLE_DEVICES=1 -> torch addresses it as cuda:0. The
     encoder pack (~5 GB) lives here permanently and is NOT subject to the
@@ -86,7 +86,7 @@ last-resort fallback only):
     has been deprecated]' for BOTH cards. It is therefore probed only
     opportunistically and is never load-bearing.
   - NVLink up ~51.5 GB/s. Both Turing sm_75 (no FP8/FA2). RAM: WSL ~16 GB total,
-    often drops to 4-5 GB available (#1537) -> the RAM gate correctly refuses
+    often drops to 4-5 GB available -> the RAM gate correctly refuses
     the big LLM most nights until a RAM upgrade.
 
 Confinement: this file is generated in an ACE workspace; the orchestrator
@@ -446,7 +446,7 @@ def probe_display_active(_smi_text: Optional[str] = None) -> dict:
     --query-gpu=uuid,display_active`. Returns {uuid: True/False} mapping a card
     to whether the driver claims it actively drives a display.
 
-    DEPRECATED ON DREW'S DRIVER: this query returns 'Disabled' +
+    DEPRECATED ON THE OWNER'S DRIVER: this query returns 'Disabled' +
     '[Requested functionality has been deprecated]' for BOTH cards, so it cannot
     distinguish them here. We only USE the result when EXACTLY ONE card reports
     Enabled (a future / different driver); otherwise it contributes nothing and
@@ -558,7 +558,7 @@ def discover_display(
     policy: dict,
     _display_active: Optional[dict] = None,
 ) -> DisplayDiscovery:
-    """Identify the card driving Drew's display through a refuse-on-ambiguity
+    """Identify the card driving the owner's display through a refuse-on-ambiguity
     ladder. Returns a DisplayDiscovery (see its docstring). NEVER raises.
 
     Ladder (degrade DOWN on ambiguity, never up):
@@ -732,7 +732,7 @@ def discover_display_uuid(gpus: List[GpuInfo], policy: dict) -> Optional[str]:
 
 
 # ============================================================
-# Display-card probe (BY UUID — the heart of "is Drew using it?")
+# Display-card probe (BY UUID — the heart of "is the owner using it?")
 # ============================================================
 
 def probe_display_card(uuid: str, _smi_text: Optional[str] = None) -> Optional[dict]:
@@ -817,12 +817,12 @@ def monitor(
     policy: Optional[dict] = None,
     _sample_provider=None,
 ) -> Iterator[Tuple[bool, str]]:
-    """A generator the caller drives DURING a burst to detect Drew arriving.
+    """A generator the caller drives DURING a burst to detect the owner arriving.
 
     Yields (still_clear: bool, reason: str) once per poll. The caller loops over
     it and, on the first `still_clear is False`, aborts-and-releases the burst.
     A probe failure yields (False, ...) -> default-refuse: ambiguity aborts the
-    ritual (cheaper than crashing Drew's display).
+    ritual (cheaper than crashing the owner's display).
 
     `_sample_provider` (test seam) is a callable(i)->sample feeding canned reads;
     when provided, no real sleep happens and the generator stops when the

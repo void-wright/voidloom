@@ -13,7 +13,7 @@
 --   its own table keeps the mapping BIJECTIVE, so the reverse lookup cannot lie.
 --
 -- Additive and idempotent. Creates nothing on a brain that never selects Qwen;
--- Drew's own brain stays on jina/v2 and is untouched by applying this.
+-- The first installation's brain stays on jina/v2 and is untouched by applying this.
 CREATE VIRTUAL TABLE IF NOT EXISTS memory_embeddings_v3 USING vec0(
     memory_id INTEGER PRIMARY KEY,
     embedding float[1024]

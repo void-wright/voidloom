@@ -8,7 +8,7 @@ WHY IT EXISTS. A fresh install loaded 66 seed memories and held **0 vectors**:
 and was not generic, so it was wrong for a nomic brain and wrong for a qwen brain,
 which between them are every brain the installer builds.
 
-WHEN IT RUNS, and this is Drew's ruling (2026-09-17): **at install time.** The
+WHEN IT RUNS, and this is the owner's ruling (2026-09-17): **at install time.** The
 three candidates were install / first recall / an explicit verb. Lazy embedding
 does not save the work, it MOVES it -- into the user's first moment of need, which
 is the worst possible moment, because they asked for recall precisely *because*
@@ -269,7 +269,7 @@ def backfill(db_path: str, limit: Optional[int] = None,
             return out
 
         # ONE probe before the loop: an absent encoder is a property of the HOST,
-        # not of memory #1, and discovering it 66 times in a row would bury the
+        # not of the first memory, and discovering it 66 times in a row would bury the
         # one sentence the operator needs under 66 identical tracebacks.
         try:
             probe = memory_write.default_encoder("probe", conn)

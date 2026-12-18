@@ -14,7 +14,7 @@ WRITER discipline (this module is the SOLE writer):
     installer may have written blocks this version does not know about).
   * DISCOVER, never hardcode — `discover=True` probes nvidia-smi and pins
     `gpu_guard_policy.display_uuid` = the UUID of the card whose nvidia-smi index
-    is NOT the compute index (compute_index, default "1"). On Drew's box the
+    is NOT the compute index (compute_index, default "1"). On the owner's box the
     compute card is index 1 (CUDA_VISIBLE_DEVICES=1) → the display card is index
     0 → its UUID gets pinned. The known live UUID is NEVER a literal in the
     discovery logic; it is discovered at install time, machine-local.

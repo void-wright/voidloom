@@ -44,8 +44,8 @@ Public API
 ``unit_test_skill_graduation()``
     Self-contained unit tests.
 
-Phase 0 memories: #3823 (L3 skill graduation design),
-#3918 (procedural memory design), #3965 (C2 closure).
+Phase 0 design: the L3 skill graduation design, the procedural memory
+design, and the C2 closure.
 """
 
 from __future__ import annotations

@@ -128,8 +128,8 @@ class WriterDuringTheMigration(Case):
         self.assertEqual(quick(db), ("ok", "ok"))
 
 
+SWAPPED = "CHECK (source_brain IN ('%s', '%s'))" % (LEGACY[1], LEGACY[0])
 SPELLINGS = {
-    "values swapped": "CHECK (source_brain IN ('%s', '%s'))" % (LEGACY[1], LEGACY[0]),
     "double quotes": 'CHECK (source_brain IN ("%s", "%s"))' % LEGACY,
     "a comment inside": "CHECK (/* legacy */ source_brain IN ('%s', '%s'))" % LEGACY,
     "quoted name": "CHECK (\"source_brain\" IN ('%s', '%s'))" % LEGACY,
@@ -141,7 +141,7 @@ def odd_brain(tmp, spelling):
     db = old_brain(tmp, "027 file")
     sql = schema(db)
     m = re.search(r"CHECK \(source_brain IN \('[^']*', '[^']*'\)\)", sql)
-    rewrite_schema(db, sql[:m.start()] + SPELLINGS[spelling] + sql[m.end():])
+    rewrite_schema(db, sql[:m.start()] + SPELLINGS.get(spelling, spelling) + sql[m.end():])
     assert quick(db) == ("ok", "ok")
     return db
 
@@ -161,8 +161,23 @@ class CheckItDoesNotKnow(Case):
             self.assertEqual(status["status"], "pending", spelling)
             self.assertIn("does not know", status["reason"], spelling)
 
+    def test_the_labels_in_either_order_are_a_check_it_knows(self):
+        """Since 1.3.0 the CHECK is read generically: its labels in any order are removed like the usual text, every row
+        kept, and the DEFAULT's label is still the one the brain writes."""
+        db = odd_brain(self.tmp / "swapped", SWAPPED)
+        c = sqlite3.connect(db)
+        rows = c.execute("SELECT id, source_brain FROM memories ORDER BY id").fetchall()
+        self.assertEqual(marks.label_of(c)["label"], LEGACY[0])
+        c.close()
+        got = marks.migrate_047(db)
+        self.assertEqual((got["status"], got["check_removed"]), ("applied", True), got)
+        c = sqlite3.connect(db)
+        self.assertEqual(c.execute("SELECT id, source_brain FROM memories ORDER BY id").fetchall(), rows)
+        self.assertNotIn("CHECK (source_brain", schema(db))
+        c.close()
+
     def test_stores_keep_the_legacy_label_and_doctor_says_why(self):
-        db = odd_brain(self.tmp, "values swapped")
+        db = odd_brain(self.tmp, "double quotes")
         rc, env, out, err = wb.lite_cli(db, "store", "--content", "a note on an odd brain", "--category", "insight")
         self.assertEqual(rc, 0, (out, err))
         c = sqlite3.connect(db)

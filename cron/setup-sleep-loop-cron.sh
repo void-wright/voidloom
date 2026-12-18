@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Setup script for the Wizard Library Sleep Loop cron infrastructure.
-# WSL2 HYBRID pattern (memory #3674): systemd user timer + Windows Task Scheduler wake.
+# WSL2 HYBRID pattern: systemd user timer + Windows Task Scheduler wake.
 #
 # Run this script ONCE to install. Idempotent — safe to re-run.
 set -euo pipefail

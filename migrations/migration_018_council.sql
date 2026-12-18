@@ -3,7 +3,7 @@
 --
 -- Tracks council deliberation sessions: multi-perspective reasoning
 -- with bespoke persona lenses (Seer, Skeptic, Architect, Dreamer)
--- synthesised by MILAMBER.
+-- synthesised by the persona's synthesizer seat.
 --
 -- Idempotent: safe to re-run. All DDL uses IF NOT EXISTS.
 -- Schema version: 3.10-L4-inner-council
@@ -44,11 +44,11 @@ CREATE TABLE IF NOT EXISTS council_sessions (
     -- JSON array: [{speaker: str, content: str, round: int, timestamp: str}]
     transcript TEXT DEFAULT NULL,
 
-    -- MILAMBER's synthesis (extracted from transcript for quick access)
+    -- The synthesis (extracted from transcript for quick access)
     synthesis TEXT DEFAULT NULL,
 
-    -- Drew's optional closing voice
-    drew_input TEXT DEFAULT NULL,
+    -- The owner's optional closing voice
+    owner_input TEXT DEFAULT NULL,
 
     -- Link to the reflection memory that captures the decision
     decision_memory_id INTEGER DEFAULT NULL,
@@ -60,8 +60,8 @@ CREATE TABLE IF NOT EXISTS council_sessions (
               OR (decision_weight_score >= 0.0 AND decision_weight_score <= 1.0)),
 
     -- Which council members participated (JSON array of persona slugs)
-    -- Default is all four + MILAMBER; allows future partial councils
-    participants TEXT DEFAULT '["orin","vael","dessa","kael-em","milamber"]',
+    -- Default is all four + the synthesizer; allows future partial councils
+    participants TEXT DEFAULT '["orin","vael","dessa","kael-em","synthesizer"]',
 
     -- Lifecycle timestamps
     created_at TEXT NOT NULL DEFAULT (datetime('now')),

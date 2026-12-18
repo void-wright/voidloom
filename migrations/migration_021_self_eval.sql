@@ -7,7 +7,7 @@
 --   whisper_digests, calibration_log, gap_inventory, skill_graduation_log,
 --   memory_edges, council_sessions, persona_recall_profiles.
 --
--- Phase 0 design: memory #4083 (threshold evolution path).
+-- Phase 0 design: the threshold evolution path.
 
 CREATE TABLE IF NOT EXISTS self_eval_reports (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,13 +33,13 @@ CREATE TABLE IF NOT EXISTS self_eval_reports (
     --         next_threshold: float|null, reasoning: str}
     threshold_assessment TEXT DEFAULT NULL,
 
-    -- Persona evolution narrative: how MILAMBER grew this month.
+    -- Persona evolution narrative: how the persona grew this month.
     persona_evolution TEXT DEFAULT NULL,
 
-    -- Drew's approval decisions.
+    -- The owner's approval decisions.
     -- JSON: {approved: [{title: str, notes: str}], rejected: [{title: str, reason: str}],
     --         reviewed_at: str}
-    drew_approved TEXT DEFAULT NULL,
+    owner_approved TEXT DEFAULT NULL,
 
     -- Link to the memory that stores this report for recall.
     report_memory_id INTEGER REFERENCES memories(id),
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS self_eval_reports (
 
     -- Status gate: only enacted proposals move to 'enacted'.
     status TEXT DEFAULT 'pending'
-        CHECK(status IN ('pending', 'drew_reviewed', 'enacted'))
+        CHECK(status IN ('pending', 'owner_reviewed', 'enacted'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_self_eval_month
@@ -62,7 +62,7 @@ CREATE INDEX IF NOT EXISTS idx_self_eval_created
     ON self_eval_reports(created_at);
 
 -- Separate table for tracking enacted proposals across months.
--- When Drew approves a proposal, it creates a row here; enact_approved()
+-- When the owner approves a proposal, it creates a row here; enact_approved()
 -- then executes each one (creates memories, tasks, etc.) and marks it done.
 CREATE TABLE IF NOT EXISTS self_eval_enacted_proposals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

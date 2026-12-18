@@ -30,7 +30,7 @@ SCORING MODEL — a FLOOR plus a HEADROOM fill, then a CEILING lift:
                              human/manual-authored memory sits on a high floor;
                              an auto-derived memory's floor is the confidence of
                              the derivation that produced it (or a kind prior).
-                             This is the dominant signal: a Drew-authored truth
+                             This is the dominant signal: an owner-authored truth
                              is trustworthy even with zero corroboration, so it
                              can never be out-ranked by a well-cited derivative.
   2. Foundation LIFT       — a high ``foundation_score`` multiplies the CEILING
@@ -129,14 +129,14 @@ DERIVED_PRIOR_DEFAULT: float = 0.50
 #: stamp on web-sourced / auto-harvested content). compute_trust was previously
 #: provenance-BLIND: it never read ``untrusted_source``, so an untrusted row
 #: whose ``derived_from`` was absent (or stripped by a re-laundering write) could
-#: still float to the AUTHORED_FLOOR (0.85) and out-rank a Drew-authored memory
+#: still float to the AUTHORED_FLOOR (0.85) and out-rank an owner-authored memory
 #: (~0.925). This ceiling makes the birth-mark BITE in ranking on its own — even
 #: when the derived_from sentinel and a low confidence are missing. It is the
 #: structural floor of the defense: the derived_from sentinel + low confidence
 #: (set by the Warden / the dream-pipeline taint-inheritance seal) push trust
 #: WELL below this, but a row that somehow keeps only the immutable flag still
 #: cannot exceed UNTRUSTED_SOURCE_CEILING. Chosen below AUTHORED_WEAK_FLOOR
-#: (0.78) and far below the ~0.925 Drew baseline so untrusted content can never
+#: (0.78) and far below the ~0.925 owner baseline so untrusted content can never
 #: rank at or above authored truth; chosen at/above DEFAULT_TRUST (0.5) so a
 #: ceiling alone does not BURY otherwise-corroborated untrusted content (trust
 #: RANKS, it never bars). The sentinel+confidence path lands lower still.
@@ -594,7 +594,7 @@ def _trust_components(
     # --- untrusted-source CEILING (provenance-blind defense-in-depth) ---
     # The Warden's immutable ``untrusted_source=1`` birth-mark caps the final
     # score below the authored baseline REGARDLESS of derived_from/confidence,
-    # so web-sourced content can never out-rank Drew-authored truth even if a
+    # so web-sourced content can never out-rank owner-authored truth even if a
     # re-laundering write stripped the derived_from sentinel. This is a CAP only
     # (min): it never lifts a low score, only prevents an untrusted row from
     # floating up. Applied last so it dominates every other lift.

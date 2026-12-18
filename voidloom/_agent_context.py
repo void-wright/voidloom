@@ -1,6 +1,6 @@
 """_agent_context.py — the self-describing toolkit manifest.
 
-Modeled on Cloudflare's ``cf agent-context`` (memory #1399): a compact,
+Modeled on Cloudflare's ``cf agent-context``: a compact,
 machine-readable description of every verb the toolkit exposes, designed to be
 dropped into a fresh LLM's context so it can discover and drive the toolkit with
 zero prior knowledge. Target budget: well under ~1K tokens.
@@ -41,7 +41,7 @@ FEATURES: Dict[str, str] = {
 
 TOOLKIT: Dict[str, Any] = {
     "toolkit": "voidloom",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "summary": (
         "LLM execution surface over the local wizard-library memory brain; a thin "
         "facade over claude_memory.py. Every verb takes --json. Ungated locally; "

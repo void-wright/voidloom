@@ -251,10 +251,10 @@ class EveryColumnIsClassified(_Brain):
     def test_saboteur_a_review_that_quotes_the_memory_loses_the_quote(self):
         mid = self.memory(LONG)
         self.conn.execute("INSERT INTO self_eval_reports (month, health_scorecard, proposed_enhancements, proposed_deprecations, "
-                          "threshold_assessment, drew_approved) VALUES ('2026-10', '{}', '[]', '[]', '{}', ?)",
+                          "threshold_assessment, owner_approved) VALUES ('2026-10', '{}', '[]', '[]', '{}', ?)",
                           (json.dumps({"approved": [LONG], "rejected": []}),))
         self.purge(mid)
-        self.assertNotIn(LONG[:30], self.conn.execute("SELECT drew_approved FROM self_eval_reports").fetchone()[0])
+        self.assertNotIn(LONG[:30], self.conn.execute("SELECT owner_approved FROM self_eval_reports").fetchone()[0])
 
     def test_control_an_unclassified_column_is_left_alone_and_named(self):
         self.conn.execute("CREATE TABLE made_at_runtime (note TEXT)")

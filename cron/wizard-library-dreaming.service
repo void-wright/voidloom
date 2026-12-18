@@ -8,7 +8,7 @@ Description=Voidloom Unified Dream Pipeline — nightly phase-sequencer (nocturn
 # ExecStart runs, so After= makes the nightly WAIT for the daytime's start job
 # instead of racing it. One direction only (both would be a cycle systemd breaks
 # silently); harmless where the daytime unit is not installed (an absent After=
-# dependency is ignored). Memory #20269 (vl_dream_catchup_race).
+# dependency is ignored). This closes the dream catch-up race.
 After=network.target wizard-library-dream-daytime.service
 
 [Service]

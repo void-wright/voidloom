@@ -2,7 +2,7 @@
 Description=Wizard Library Counterfactual Revisit Timer — quarterly (1st of Jan/Apr/Jul/Oct) 8 AM local time
 
 [Timer]
-# WSL2 HYBRID cron pattern (memory #3674):
+# WSL2 HYBRID cron pattern:
 # Quarterly cadence: 1st of January, April, July, October at 8:00 AM local time.
 # Windows Task Scheduler wakes WSL at 7:59 AM on those days.
 # Persistent=true catches missed runs (laptop lid closed, WSL suspended).

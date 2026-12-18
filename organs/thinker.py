@@ -5,7 +5,7 @@
     res = think(prompt, purpose="memory_dreaming", tier="sonnet", timeout_s=120)
     res.text, res.backend_id, res.model, res.elapsed_s, res.mode
 
-WHY (model-choice unit, Round 1; memories #21941 #21946 #21947 #21969-#21973 #22010-#22013)
+WHY (model-choice unit, Round 1)
     Eight organs each built their own `claude -p` argv, parsed their own vendor output and read their own token.
     The owner now chooses who thinks overnight -- a) Claude  b) Codex  c) Kimi  d) Gemini  e) Not now  f) Other (a
     local model, or another CLI) -- so an organ must never know which. It hands this module text, gets text back, and
@@ -220,7 +220,7 @@ class ThinkToolBlocked(ThinkRefused):
     (rc 1; the binary's terminal reason malformed_tool_use_exhausted: the response stopped for a tool call, ZERO tool
     calls could be parsed, one retry, the same again). Before this type the seam read that exit as ThinkUnavailable
     ('unreachable') -- the backend DOWN -- which a doctor or the sentinel counts as an unreachable night, and which made
-    the owner's landing proof refuse a valid token (memory #23605). It is not the backend being down: the backend
+    the owner's landing proof refuse a valid token. It is not the backend being down: the backend
     answered, and what it answered was a tool call that could not run. Organs take their loud path, as for any refusal;
     the proof decides the tool block from the call's folders (probe_candidate), never from this type alone."""
 
@@ -296,7 +296,7 @@ def log_path() -> Path:
 
 
 def thinker_home() -> Path:
-    """<VOIDLOOM_ENV_DIR or ~/.voidloom>/thinker -- the brain's private credential folder (#21993)."""
+    """<VOIDLOOM_ENV_DIR or ~/.voidloom>/thinker -- the brain's private credential folder."""
     return voidloom_env.preferred_dir() / "thinker"
 
 
@@ -386,7 +386,7 @@ def validate_catalog(cat: Dict[str, Any]) -> List[str]:
                     if f in VARIADIC_FLAGS:
                         if i + 2 >= len(fl) or not str(fl[i + 2]).startswith("-"):
                             bad.append("%s: variadic %s is not followed by its value and then a flag (it would "
-                                       "swallow the prompt, #21971)" % (bid, f))
+                                       "swallow the prompt)" % (bid, f))
             out = e.get("output") or {}
             if out.get("kind") not in ("json", "stdout", "stream-json"):
                 bad.append("%s: output.kind %r unknown" % (bid, out.get("kind")))
@@ -908,7 +908,7 @@ def _model_matches(reported: str, pinned: str) -> bool:
 def _tool_attempt_blocked(entry: Dict[str, Any], first_line: str, terminal_reason: str) -> bool:
     """True when the CLI's own words say the model attempted a tool call and none ran -- an EXACT match on the catalog's
     tool_attempt_blocked.result_lines (the first line, whole) or .terminal_reasons; never a substring, never a guess
-    (pass P: Claude Code 2.1.287, memory #23605)."""
+    (pass P: Claude Code 2.1.287)."""
     spec = entry.get("tool_attempt_blocked") or {}
     return bool((first_line and first_line in (spec.get("result_lines") or []))
                 or (terminal_reason and terminal_reason in (spec.get("terminal_reasons") or [])))
@@ -939,7 +939,7 @@ def _call_dir() -> Path:
     if _under(d, _real_home() / ".claude"):
         shutil.rmtree(str(d), ignore_errors=True)
         raise ThinkUnavailable("unconfigured", "refused a working folder under ~/.claude (the ancestor CLAUDE.md "
-                               "walk, #21972)")
+                               "walk)")
     for sub in ("cwd", "home", "home/tmp"):
         (d / sub).mkdir(parents=True, exist_ok=True)
     return d
@@ -2939,7 +2939,7 @@ def _missing_cause(cat: Dict[str, Any], bid: str) -> str:
 
 def probe_cause(res: Dict[str, Any], entry: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
     """(cause, next step) for a proof that did not pass -- ONE cause the owner can act on, and the step that matches it
-    (Round 3 G1, item 1c; memory #23617: the refusal said "Fix it with Part C" when the cause was a provider stall, and
+    (Round 3 G1, item 1c: the refusal said "Fix it with Part C" when the cause was a provider stall, and
     sent the owner to redo a VALID token). Only a credential cause (auth, no-credential) names the guide's Part.
       tool-broke      a file appeared in a call's own folders: a tool RAN with every tool switched off
       auth            the credential was refused (or there is none)
@@ -3455,7 +3455,7 @@ def cmd_set(a) -> Dict[str, Any]:
         if not res.get("cause"):
             res["cause"], res["next_step"] = probe_cause(res, entry)
         # Round 3 G1, item 1c: ONE cause and the step that matches it -- never "Fix it with Part C" for a cause the
-        # credential did not have (memory #23617). The `cause:` line is what install.sh reads to word its refusal.
+        # credential did not have. The `cause:` line is what install.sh reads to word its refusal.
         return _env("error", "thinker_probe_failed", {"probe": res, "record_unchanged": after == before,
                                                       "cause": res["cause"], "next_step": res["next_step"]}, 1,
                     "The %s probe FAILED, so nothing was recorded (the previous record is unchanged).\n  %s\n"

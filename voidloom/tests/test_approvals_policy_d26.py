@@ -148,7 +148,7 @@ class TestThePolicyStep(_Case):
 
     def test_a_person_s_decision_is_signed_by_the_derived_actor_never_a_literal(self):
         rid = _report(self.brain.path, "2026-09")
-        SE.drew_review(self.brain.path, rid, approved=[ENH[0]["title"]])
+        SE.owner_review(self.brain.path, rid, approved=[ENH[0]["title"]])
         self.assertEqual(_events(self.brain.path, rid), [("approved", "the-owner")])
 
     def test_the_session_start_line_says_what_the_brain_decided(self):
@@ -245,7 +245,7 @@ class TestReview2Policy(_Case):
         re-proposes monthly. The policy repeats the person's no (signed policy:auto) rather
         than approving it or leaving it in the queue every month."""
         r1 = _report(self.brain.path, "2026-08")
-        SE.drew_review(self.brain.path, r1, rejected=[{"title": ENH[0]["title"], "reason": "no"}])
+        SE.owner_review(self.brain.path, r1, rejected=[{"title": ENH[0]["title"], "reason": "no"}])
         r2 = _report(self.brain.path, "2026-09")
         AP.set_mode("auto", set_by="owner")
         out = AP.decide_new_self_eval_report(self.brain.path, r2)
@@ -272,7 +272,7 @@ class TestReview2Policy(_Case):
     def test_the_migration_signs_with_the_derived_actor(self):
         """recheck R3-4 (N10.4): the ledger migration's backfill never signs a literal handle."""
         rid = _report(self.brain.path, "2026-09")
-        SE.drew_review(self.brain.path, rid, approved=[ENH[0]["title"]])
+        SE.owner_review(self.brain.path, rid, approved=[ENH[0]["title"]])
         c = sqlite3.connect(self.brain.path)
         c.execute("DELETE FROM decision_events")
         c.commit()

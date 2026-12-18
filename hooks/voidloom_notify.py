@@ -4,8 +4,8 @@
 
 Fires a desktop notification when a NEW self-eval / approval lands, i.e. when
 the pending-count (the stable Loop C contract) has RISEN since the last time we
-notified. This makes the brain able to tap Drew on the shoulder when the
-monthly self-eval cron produces fresh proposals — without him having to start a
+notified. This makes the brain able to tap the owner on the shoulder when the
+monthly self-eval cron produces fresh proposals — without them having to start a
 session to find out.
 
 Design notes:
@@ -13,13 +13,13 @@ Design notes:
   - DEBOUNCED, on the ATTENTION SET rather than a count. `decision_units.
     attention_signal` fires on a SET DIFFERENCE over open unit ids, so it sees a
     swap that a cardinality delta cannot; and after notifying we ACKNOWLEDGE the
-    units we just told Drew about, which is what makes the next invocation
-    silent. Telling him IS the seeing. The legacy count state file is still
+    units we just told the owner about, which is what makes the next invocation
+    silent. Telling them IS the seeing. The legacy count state file is still
     written so the fallback path stays correct on an un-migrated brain.
   - BEST-EFFORT: notify-send may be absent (headless WSL, no DBus). We try a few
     transports and silently no-op if none work. The hook ALWAYS exits 0.
   - Claude Code may invoke Notification frequently; the debounce makes repeat
-    invocations cheap and silent once Drew has been told.
+    invocations cheap and silent once the owner has been told.
 """
 import base64
 import json
@@ -80,7 +80,7 @@ def _write_last_notified(n: int) -> None:
 def _build_encoded_command(title: str, body: str) -> str:
     """Return the base64 blob for ``powershell.exe -EncodedCommand``.
 
-    SECURITY (C1, VULN #6104.2): there is ZERO string-interpolation of attacker-
+    SECURITY (C1): there is ZERO string-interpolation of attacker-
     influenced ``title``/``body`` into a command line. Two independent layers:
 
       1. INNER — ``title`` and ``body`` are carried as base64 *data* literals and
@@ -279,13 +279,13 @@ def main() -> int:
             # MORE noise, which is the exact failure the attention model exists to
             # prevent.
             #
-            # TELLING DREW *IS* THE SEEING. This is the acknowledgement, and it is
+            # TELLING THE OWNER *IS* THE SEEING. This is the acknowledgement, and it is
             # per-unit (R14), never global: only the keys that actually fired are
             # marked, so a unit that arrives afterwards is untouched and still
             # fires (R13). It writes unit_attention and nothing else, so the
             # decision record is byte-identical across it.
             if not delivered:
-                # A TOAST THAT WAS NEVER DELIVERED IS NOT DREW SEEING IT. Every
+                # A TOAST THAT WAS NEVER DELIVERED IS NOT THE OWNER SEEING IT. Every
                 # transport can fail on a headless WSL box (this module's own
                 # docstring says so), and acknowledging anyway marks the fired
                 # units seen and takes the session banner dark with the rest
@@ -320,7 +320,7 @@ def main() -> int:
                       f"UNKNOWN (not derivable); NOT writing it to the state "
                       f"file", file=sys.stderr)
             else:
-                # Delivered. Only NOW does any "Drew has been told" state get
+                # Delivered. Only NOW does any "the owner has been told" state get
                 # written -- the legacy count file first, so the fallback
                 # debounce stays correct if the ledger later goes away.
                 _write_last_notified(n)

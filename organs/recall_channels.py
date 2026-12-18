@@ -99,7 +99,7 @@ CHANNELS: Dict[str, Dict[str, Any]] = {
         "access_type": "recall:playbook-lead",
         "fts_header_vocabulary": ("playbook", "candidate", "synthesis", "unvalidated", "dream"),
     },
-    # Declared OFF (owner #22536): the likely next channel. OFF with when_off 'lane1' so the whisper DIGESTS stay
+    # Declared OFF (by the owner): the likely next channel. OFF with when_off 'lane1' so the whisper DIGESTS stay
     # ordinary memories until the channel passes its own falsifier battery and is switched on by config.
     "whispers": {
         "predicate": {"column": "derived_from", "equals": "whisper_synthesis"},

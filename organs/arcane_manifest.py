@@ -449,7 +449,7 @@ def _gather_dream_data(conn: sqlite3.Connection, data: dict, start: str, end: st
         dreams = conn.execute(
             """SELECT COUNT(*) as total,
                       SUM(CASE WHEN is_meaningful = 1 THEN 1 ELSE 0 END) as meaningful,
-                      SUM(CASE WHEN drew_flagged_interesting = 1 THEN 1 ELSE 0 END) as drew_flagged
+                      SUM(CASE WHEN owner_flagged_interesting = 1 THEN 1 ELSE 0 END) as owner_flagged
                FROM dream_log
                WHERE created_at >= ? AND created_at < ?""",
             (start, end),
@@ -457,15 +457,14 @@ def _gather_dream_data(conn: sqlite3.Connection, data: dict, start: str, end: st
         data["dreaming"] = {
             "total_dreams": dreams["total"] or 0,
             "meaningful": dreams["meaningful"] or 0,
-            "drew_flagged": dreams["drew_flagged"] or 0,           # legacy key, kept for readers that use it
-            "owner_flagged": dreams["drew_flagged"] or 0,
+            "owner_flagged": dreams["owner_flagged"] or 0,
         }
 
         interesting_dreams = conn.execute(
             """SELECT id, dream_type, dream_content, dream_memory_id, memory_a_id, memory_b_id
                FROM dream_log
                WHERE created_at >= ? AND created_at < ?
-               AND (is_meaningful = 1 OR drew_flagged_interesting = 1)
+               AND (is_meaningful = 1 OR owner_flagged_interesting = 1)
                ORDER BY created_at DESC LIMIT 10""",
             (start, end),
         ).fetchall()
@@ -726,7 +725,7 @@ def add_owner_voice(
     """Add the owner's optional closing voice to a manifest.
 
     Round 3: the owner reads the draft and adds a perspective.  The column
-    (drew_addendum) and the status value (drew_reviewed) keep their schema
+    (owner_addendum) and the status value (owner_reviewed) keep their schema
     names: migration 020 created them and a brain stores them.
 
     Args:
@@ -737,7 +736,6 @@ def add_owner_voice(
     Returns:
         Dict with status.
     """
-    drew_text = owner_text  # the column's name (schema), not a label
     conn = _get_conn(db_path)
     try:
         row = conn.execute(
@@ -750,9 +748,9 @@ def add_owner_voice(
 
         conn.execute(
             """UPDATE arcane_manifests
-               SET drew_addendum = ?, status = 'drew_reviewed'
+               SET owner_addendum = ?, status = 'owner_reviewed'
                WHERE id = ?""",
-            (drew_text, manifest_id),
+            (owner_text, manifest_id),
         )
         conn.commit()
 
@@ -765,9 +763,6 @@ def add_owner_voice(
         conn.close()
 
 
-def add_drew_voice(db_path: str, manifest_id: int, drew_text: str) -> dict:
-    """The pre-2026-10-15 name of add_owner_voice, kept for its callers (API, not a label)."""
-    return add_owner_voice(db_path, manifest_id, drew_text)
 
 
 def finalize_manifest(
@@ -921,14 +916,14 @@ def get_manifest_history(
     try:
         query = """
             SELECT id, quarter, year, quarter_number, word_count,
-                   drew_addendum IS NOT NULL as has_owner_voice,
+                   owner_addendum IS NOT NULL as has_owner_voice,
                    manifest_memory_id, council_session_id,
                    status, created_at, finalized_at
             FROM arcane_manifests
         """
         params: list[Any] = []
         if status:
-            if status not in ("draft", "final", "drew_reviewed"):
+            if status not in ("draft", "final", "owner_reviewed"):
                 return {"status": "error", "message": f"Invalid status: {status}"}
             query += " WHERE status = ?"
             params.append(status)
@@ -1317,7 +1312,7 @@ def _run_tests():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             trigger_type TEXT, topic TEXT, topic_category TEXT,
             rounds_completed INTEGER DEFAULT 0, transcript TEXT,
-            synthesis TEXT, drew_input TEXT, decision_memory_id INTEGER,
+            synthesis TEXT, owner_input TEXT, decision_memory_id INTEGER,
             decision_weight_score REAL, participants TEXT,
             created_at TEXT, completed_at TEXT,
             status TEXT DEFAULT 'in_progress'
@@ -1525,10 +1520,10 @@ def _run_tests():
         result = add_owner_voice(test_db, 1, "We are getting somewhere. The library remembers.")
         assert_eq(result["status"], "ok", "T29: owner voice status")
 
-        # T30: verify drew_reviewed status
+        # T30: verify owner_reviewed status
         result = get_manifest(test_db, 1)
-        assert_eq(result["manifest"]["status"], "drew_reviewed", "T30: status drew_reviewed")
-        assert_true(result["manifest"]["drew_addendum"] is not None, "T30: addendum present")
+        assert_eq(result["manifest"]["status"], "owner_reviewed", "T30: status owner_reviewed")
+        assert_true(result["manifest"]["owner_addendum"] is not None, "T30: addendum present")
 
         # T31: add_owner_voice to nonexistent
         result = add_owner_voice(test_db, 9999, "ghost")

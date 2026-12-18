@@ -3,7 +3,7 @@
 Lighthouse trial.
 
     "Measure the calm to defend the calm -- never to disturb it."
-                               -- the L5-M2 council ruling (memory #5836)
+                               -- the L5-M2 council ruling
 
 WHAT THIS IS
 ------------
@@ -58,7 +58,7 @@ USAGE
   affect_probe_scan.py --transcript PATH    # scan a single specific transcript
   affect_probe_scan.py --project-dir DIR    # scan ALL .jsonl under DIR
   affect_probe_scan.py --from-start         # (re)scan every transcript from line 0
-  affect_probe_scan.py --digest             # print the Drew-review digest
+  affect_probe_scan.py --digest             # print the owner-review digest
   affect_probe_scan.py --calm-demo          # prove the calm-restorer fires on stuck telemetry
   affect_probe_scan.py --db PATH            # override the brain DB (default: env / canonical)
 
@@ -547,7 +547,7 @@ def run_scan_all(
 
 
 # --------------------------------------------------------------------------- #
-# Digest (the Drew-review surface -- anti-neglect)                             #
+# Digest (the owner-review surface -- anti-neglect)                            #
 # --------------------------------------------------------------------------- #
 def run_digest(db_path: str, limit: int, now: "date | None" = None,
                env: "dict | None" = None) -> dict:

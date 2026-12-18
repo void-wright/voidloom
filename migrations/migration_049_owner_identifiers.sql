@@ -1,0 +1,26 @@
+-- migration_049_owner_identifiers.sql
+--
+-- WHAT: the schema's identifiers stop carrying the first installation's names.
+--   * four columns whose names began with the first owner's handle take the role word instead:
+--     dream_log.owner_flagged_interesting (its partial index follows), council_sessions.owner_input,
+--     arcane_manifests.owner_addendum, self_eval_reports.owner_approved;
+--   * three CHECK values do the same: arcane_manifests.status and self_eval_reports.status 'owner_reviewed',
+--     decision_events.evidence_source 'owner_approved'; rows holding an old value hold the new one;
+--   * cross_tier_bridges.remote_tier's value that named the first persona becomes the generic 'twin-wsl'.
+-- The old prefix is READ FROM THE BRAIN'S OWN SCHEMA (the single lowercase word in front of those suffixes), never
+-- written in this package. A brain that never had these identifiers, or has them under the new names, is left as it is.
+--
+-- HOW: schema_migrator.apply runs this step BEFORE the migration files, as marks.migrate_049. The files create these
+-- identifiers under their new names since 1.3.0, and "already applied" is decided from the brain's columns: a brain
+-- that still carried an old column name would make its file read as unapplied and run it again. So the rename comes
+-- first, and when it cannot be made on a brain that has the old names, no file is run at all.
+--   * columns move by ALTER TABLE ... RENAME COLUMN (SQLite rewrites the index that names one); CHECK values by an
+--     exact schema-text edit, each matched exactly once in its old form or (already done) its new form;
+--   * one BEGIN IMMEDIATE transaction; every row of every touched table is hashed before (with the value mapping
+--     applied) and after, and the two must agree; quick_check, integrity_check and foreign_key_check before and after;
+--   * read back on a new connection; on a difference the reverse edit is made;
+--   * recorded in schema_migrations; a brain that cannot be written is left alone.
+-- Rollback: marks.rollback_049(db, handle, persona) makes the reverse edit under the same checks. This release keeps
+-- no copy of the old names, so the caller passes them.
+--
+-- Nothing below is a statement: the edit is the step described above.

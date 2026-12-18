@@ -51,6 +51,25 @@ except ImportError:  # imported from outside the organ directory
 # Section 1: Data Extraction (testable independently of rendering)
 # ---------------------------------------------------------------------------
 
+
+
+def _portable(conn, value):
+    """Run-record values without the machine's folders (row_paths); unchanged if that module is not laid."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import row_paths as _rp  # type: ignore
+        return _rp.portable_for(conn, value)
+    except ImportError:
+        return value
+
+
+def _pct_text(pct) -> str:
+    """A share for the page: 'n/a' when there is nothing to take a share of (None), else 'N%'."""
+    return "n/a" if pct is None else "%s%%" % pct
+
 def _get_conn(db_path: str) -> sqlite3.Connection:
     """Open a read-only connection to the memory database."""
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
@@ -556,7 +575,7 @@ def _render_staleness(data: Dict[str, Any]) -> str:
 
     for label, pct, count, color, radius in rings:
         circumference = 2 * math.pi * radius
-        dash = (pct / 100) * circumference
+        dash = ((pct or 0) / 100) * circumference      # None: an empty brain has no share to draw
         svg_parts.append(
             f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" '
             f'stroke="#e2e8f0" stroke-width="18" />'
@@ -578,9 +597,9 @@ def _render_staleness(data: Dict[str, Any]) -> str:
 
     legend = (
         f'<div class="stale-legend">'
-        f'<div><span class="dot" style="background:#6366f1"></span>30+ days: {data["stale_30_count"]} ({data["stale_30_pct"]}%)</div>'
-        f'<div><span class="dot" style="background:#f59e0b"></span>60+ days: {data["stale_60_count"]} ({data["stale_60_pct"]}%)</div>'
-        f'<div><span class="dot" style="background:#ef4444"></span>90+ days: {data["stale_90_count"]} ({data["stale_90_pct"]}%)</div>'
+        f'<div><span class="dot" style="background:#6366f1"></span>30+ days: {data["stale_30_count"]} ({_pct_text(data["stale_30_pct"])})</div>'
+        f'<div><span class="dot" style="background:#f59e0b"></span>60+ days: {data["stale_60_count"]} ({_pct_text(data["stale_60_pct"])})</div>'
+        f'<div><span class="dot" style="background:#ef4444"></span>90+ days: {data["stale_90_count"]} ({_pct_text(data["stale_90_pct"])})</div>'
         f'</div>'
     )
     return svg + legend
@@ -976,7 +995,7 @@ def generate_map(db_path: str, output_path: str, trigger: str = "manual") -> Dic
             (output_path, total_memories, total_edges, sections_rendered, generation_time_ms, trigger, error_log)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
-            metadata["output_path"],
+            _portable(conn, metadata["output_path"]),
             metadata["total_memories"],
             metadata["total_edges"],
             metadata["sections_rendered"],

@@ -6,7 +6,7 @@
 -- Adds a computed foundation_score (0.0-1.0) to each memory and a
 -- resurfacing_log that tracks when forgotten foundations are surfaced.
 --
--- Design: memory #3914 (Phase 0), L3-C7 spec.
+-- Design: the Phase 0 design, L3-C7 spec.
 
 -- Add foundation_score column to memories (nullable — NULL means not yet scored).
 -- SQLite ALTER TABLE ADD COLUMN is idempotent-safe: if column exists, it raises

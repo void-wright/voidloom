@@ -1100,7 +1100,7 @@ def run_self_check(seed_optional: bool = False) -> Checks:
                               (common_tag,)).fetchone()[0]
         no_pack_here = tagged == 0
         if not no_pack_here:
-            # Round 3 G1, item 2 (memory #23616): the reference host's ambient upgrade FAILED 3 seed checks while every
+            # Round 3 G1, item 2: the reference host's ambient upgrade FAILED 3 seed checks while every
             # brain-health check passed -- because the installer's own policy for that shape is "add no memories to an
             # existing brain" and seed pack 1.5.0 had 1 new + 11 changed entries. The gate contradicted the installer.
             # Now the REQUIRED seed checks are scoped to the entries THIS brain has received (the loader's per-memory

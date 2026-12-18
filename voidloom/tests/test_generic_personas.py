@@ -3,7 +3,8 @@
 for their ROLE -- ingester, researcher, site-maintainer, hub-maintainer, curator -- not for one owner's personas.
 
 A brain seeded before the change STORES the legacy slugs, and it must keep working unchanged: no stored row is renamed
-or migrated. Both spellings resolve in both directions (persona_lenses.LEGACY_LENS_SLUGS), seeding treats a stored
+or migrated. Such a brain names its slugs in its own legacy_aliases.json (since 1.3.0 the code spells none); both
+spellings then resolve in both directions (persona_lenses.legacy_lens_slugs()), seeding treats a stored
 legacy row as the default already present, a weights file keyed by a legacy slug still applies, and recall's default
 lens (DEFAULT_LENS) reaches the stored legacy row.
 """
@@ -24,6 +25,10 @@ from pathlib import Path
 ROOT = Path(os.environ.get("VOIDLOOM_ROOT") or Path(__file__).resolve().parents[2]).resolve()
 
 GENERIC = ["ingester", "researcher", "site-maintainer", "hub-maintainer", "curator"]
+#: the slugs an older brain stored, as its own legacy_aliases.json names them (invented here: the code knows none)
+OLD_LENS = {"old-ingest": "ingester", "old-research": "researcher", "old-site": "site-maintainer",
+            "old-hub": "hub-maintainer", "old-keeper": "curator"}
+OLD_OF = {v: k for k, v in OLD_LENS.items()}
 
 
 def _load_lenses():
@@ -48,9 +53,22 @@ class _Brain(unittest.TestCase):
         self.c.executescript("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT);")
         self.c.executescript((ROOT / "migrations" / "migration_006_persona_lenses.sql").read_text(encoding="utf-8"))
         self.c.commit()
+        import legacy_aliases
+        (self.tmp / legacy_aliases.FILE_NAME).write_text(json.dumps({"lenses": OLD_LENS}), encoding="utf-8")
+        old = os.environ.get("WIZARD_LIBRARY_DB")
+        os.environ["WIZARD_LIBRARY_DB"] = str(self.db)
+        legacy_aliases.clear_cache()
+
+        def _restore():
+            if old is None:
+                os.environ.pop("WIZARD_LIBRARY_DB", None)
+            else:
+                os.environ["WIZARD_LIBRARY_DB"] = old
+            legacy_aliases.clear_cache()
+        self.addCleanup(_restore)
 
     def _legacy_slugs(self):
-        return sorted(self.pl.LEGACY_LENS_SLUGS)
+        return sorted(OLD_LENS)
 
     def _rows(self):
         return self.c.execute("SELECT persona_slug, display_name, description, tag_weights, category_weights, "
@@ -60,7 +78,7 @@ class _Brain(unittest.TestCase):
     def _store_legacy(self):
         """A brain seeded before 2026-10-14: every starter lens stored under its LEGACY slug, with the owner's own
         tuning (a distinct weight per row, so a lookup that read the wrong row would be caught)."""
-        for n, (legacy, generic) in enumerate(sorted(self.pl.LEGACY_LENS_SLUGS.items())):
+        for n, (legacy, generic) in enumerate(sorted(OLD_LENS.items())):
             self.pl.create_profile(self.c, slug=legacy, display_name="owner's %s" % generic,
                                    description="stored before the generic names",
                                    tag_weights={"owner-tag-%d" % n: 3.0 + n}, project_weights={"owner-project": 1.0 + n})
@@ -69,20 +87,20 @@ class _Brain(unittest.TestCase):
 class TestTheStarterLensesAreGeneric(_Brain):
     def test_the_defaults_are_the_five_role_names_and_carry_no_legacy_name(self):
         self.assertEqual(sorted(p["slug"] for p in self.pl._DEFAULT_PROFILES), sorted(GENERIC))
-        legacy = set(self.pl.LEGACY_LENS_SLUGS)
+        legacy = set(OLD_LENS)
         for p in self.pl._DEFAULT_PROFILES:
             text = json.dumps(p).lower()
             for name in legacy:
                 self.assertIsNone(re.search(r"\b%s\b" % name, text), (p["slug"], name))
         self.assertEqual(self.pl.DEFAULT_LENS, "curator")
-        self.assertEqual(sorted(self.pl.LEGACY_LENS_SLUGS.values()), sorted(GENERIC))     # a bijection onto them
+        self.assertEqual(sorted(self.pl.GENERIC_LENS_SLUGS), sorted(GENERIC))
+        self.assertEqual(self.pl.legacy_lens_slugs(), OLD_LENS)            # read from the brain's own file
 
     def test_the_legacy_names_appear_in_the_lens_module_only_in_the_alias_map(self):
         src = (ROOT / "organs" / "persona_lenses.py").read_text(encoding="utf-8")
-        i = src.index("LEGACY_LENS_SLUGS = {")
-        outside = src[:i] + src[src.index("}", i) + 1:]
-        for name in self.pl.LEGACY_LENS_SLUGS:
-            self.assertIsNone(re.search(r"\b%s\b" % name, outside, re.I), name)
+        self.assertNotIn("LEGACY_LENS_SLUGS = {", src)                    # no hard-coded map since 1.3.0
+        for name in OLD_LENS:
+            self.assertIsNone(re.search(r"\b%s\b" % name, src, re.I), name)
 
     def test_recall_defaults_to_the_generic_lens(self):
         src = (ROOT / "organs" / "claude_memory.py").read_text(encoding="utf-8")
@@ -97,7 +115,7 @@ class TestABrainHoldingTheLegacySlugsKeepsWorking(_Brain):
         self.before = self._rows()
 
     def test_each_generic_name_resolves_to_the_stored_legacy_row(self):
-        for legacy, generic in self.pl.LEGACY_LENS_SLUGS.items():
+        for legacy, generic in OLD_LENS.items():
             via_generic = self.pl.get_profile(self.c, generic)
             via_legacy = self.pl.get_profile(self.c, legacy)
             self.assertIsNotNone(via_generic, generic)
@@ -106,7 +124,7 @@ class TestABrainHoldingTheLegacySlugsKeepsWorking(_Brain):
 
     def test_recalls_default_lens_reaches_the_stored_curation_row(self):
         p = self.pl.get_profile(self.c, self.pl.DEFAULT_LENS)
-        self.assertEqual(p["persona_slug"], "milamber" if "milamber" in self.pl.LEGACY_LENS_SLUGS else p["persona_slug"])
+        self.assertEqual(p["persona_slug"], OLD_OF["curator"])
         self.assertEqual(p["display_name"], "owner's curator")
 
     def test_seeding_never_adds_a_twin_and_never_touches_a_stored_row(self):
@@ -117,12 +135,12 @@ class TestABrainHoldingTheLegacySlugsKeepsWorking(_Brain):
     def test_an_exact_match_wins_when_both_spellings_are_stored(self):
         self.pl.create_profile(self.c, slug="curator", display_name="explicit curator", tag_weights={"x": 1.0})
         self.assertEqual(self.pl.get_profile(self.c, "curator")["display_name"], "explicit curator")
-        self.assertEqual(self.pl.get_profile(self.c, "milamber")["display_name"], "owner's curator")
+        self.assertEqual(self.pl.get_profile(self.c, OLD_OF["curator"])["display_name"], "owner's curator")
 
 
 class TestALegacyKeyedWeightsFileStillApplies(_Brain):
     def test_a_file_keyed_by_a_legacy_slug_tunes_the_generic_lens(self):
-        legacy = next(k for k, v in self.pl.LEGACY_LENS_SLUGS.items() if v == "hub-maintainer")
+        legacy = next(k for k, v in OLD_LENS.items() if v == "hub-maintainer")
         (self.tmp / "persona_lens_weights.json").write_text(
             json.dumps({legacy: {"tag_weights": {"owner-only-tag": 2.0}}}), encoding="utf-8")
         res = self.pl.seed_default_profiles(self.c)

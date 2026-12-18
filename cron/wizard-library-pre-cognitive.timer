@@ -2,7 +2,7 @@
 Description=Wizard Library Pre-Cognitive Timer — every 30 min during waking hours (08:00-21:45 local time)
 
 [Timer]
-# WSL2 HYBRID cron pattern (memory #3674): Persistent=true catches missed runs
+# WSL2 HYBRID cron pattern: Persistent=true catches missed runs
 # (laptop lid closed, WSL suspended) and refreshes the cache on next wake.
 #
 # Cadence rationale: the anticipation signals (recent edits, recent stores,

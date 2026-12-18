@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-corpus_presence.py  --  the #3952 fix.
+corpus_presence.py  --  the silent-dilution fix.
 
-THE FLAW (#3952): a prior eval used FTS5 keyword matching as a fast proxy for
+THE FLAW: a prior eval used FTS5 keyword matching as a fast proxy for
 hybrid recall to dodge the ~30s GPU embed cold-start. 18 of 30 queries returned
 ZERO FTS5 results (the query terms did not match the corpus tokenization:
 porter stem + unicode61), silently diluting the headline precision to a
@@ -26,7 +26,7 @@ denominator.
 Classification per query:
   SCOREABLE : >=1 term with 0 < df <= DISTINCTIVE_CEILING (a discriminating hit)
   BROAD     : has hits, but every hit-term is over-common (df > DISTINCTIVE_CEILING)
-  VACUOUS   : 0 terms match the corpus at all (the #3952 zero-result trap)
+  VACUOUS   : 0 terms match the corpus at all (the zero-result trap)
 
 Stdlib + sqlite3 only. No pip dependency. Read-only against the DB.
 """
@@ -204,7 +204,7 @@ def classify_query(conn, query, total_docs, ceiling_fraction=DISTINCTIVE_CEILING
         classification = "VACUOUS"
         max_dist_df = None
         reason = (
-            "0 terms match the corpus FTS5 index -- the #3952 zero-result trap "
+            "0 terms match the corpus FTS5 index -- the zero-result trap "
             "(query terms assumed-to-match, never verified)"
         )
 
@@ -285,12 +285,12 @@ def _print_human(results, summary, ceiling_fraction):
     print("-" * (width + 30))
     print(f"  {summary['headline']}")
     if summary["vacuous"]:
-        print("  !! VACUOUS queries present -- these RE-COMMIT #3952 if scored. Fix them.")
+        print("  !! VACUOUS queries present -- these RE-COMMIT the silent-dilution flaw if scored. Fix them.")
     print("=" * (width + 30))
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Corpus-presence pre-flight (#3952 fix).")
+    ap = argparse.ArgumentParser(description="Corpus-presence pre-flight (silent-dilution fix).")
     # R4/P5 (sibling 3 of 3). A HARDCODED ABSOLUTE PATH as an argparse
     # default -- the strongest form of the class: it pre-empts the
     # environment AND is wrong on every machine but this one.

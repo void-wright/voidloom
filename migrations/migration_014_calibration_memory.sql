@@ -8,7 +8,7 @@
 -- Idempotent: safe to re-run. All DDL uses IF NOT EXISTS / IF NOT EXISTS.
 -- Schema version: 3.8-L4-calibration-memory
 --
--- Founding data: memory #3972 (L2 build time prediction, ~15x overestimate).
+-- Founding data: the L2 build time prediction (a ~15x overestimate).
 
 -- The core calibration log table.
 CREATE TABLE IF NOT EXISTS calibration_log (

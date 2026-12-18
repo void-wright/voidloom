@@ -1,8 +1,8 @@
 """_guard.py — the local-filesystem guard (the CLI's auth model).
 
 Voidloom is *ungated locally because it is gated on the local filesystem*
-(locality-as-auth, plan #6105). A caller who can reach Drew's local brain file
-on a local disk is, by construction, Drew (or a process Drew is running). The
+(locality-as-auth, from the plan). A caller who can reach the owner's local brain file
+on a local disk is, by construction, the owner (or a process the owner is running). The
 guard is therefore CORE correct behaviour — not deferred security — and it does
 exactly two cheap, structural things:
 

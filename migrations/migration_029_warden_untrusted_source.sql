@@ -25,7 +25,7 @@
 -- ============================================================================
 
 -- (1) THE BIRTH-MARK COLUMN ---------------------------------------------------
--- 0 = not an untrusted external source (the default for Drew's writes, MILAMBER's
+-- 0 = not an untrusted external source (the default for the owner's writes, the persona's
 --     dreams, internal consolidation — everything the Warden never touches).
 -- 1 = stamped at ingestion by the Warden as a web-sourced / untrusted-external
 --     write. NEVER cleared back to 0 (see the trigger).

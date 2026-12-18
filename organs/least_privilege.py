@@ -6,7 +6,7 @@ Voidloom #176 (C2, generalized in iter2 from gap_mapping's round-1 seal).
 WHY THIS MODULE EXISTS
 ----------------------
 Several wizard-library crons run a headless ``claude -p`` session, injecting
-Drew's ``CLAUDE_CODE_OAUTH_TOKEN`` so the session is authenticated. WITHOUT a
+the owner's ``CLAUDE_CODE_OAUTH_TOKEN`` so the session is authenticated. WITHOUT a
 tool restriction, that session inherits the FULL connector surface
 (Gmail / Drive / Slack / Notion / Supabase, …) plus arbitrary shell and local
 file mutation. Each of these crons feeds the model untrusted or self-generated
@@ -54,7 +54,7 @@ __all__ = [
 # is DERIVED from that catalog, so there is still exactly one place that says what an autonomous Claude call may do.
 # Every call also carries --safe-mode (no CLAUDE.md, hooks, skills, plugins or MCP; measured 2026-09-26: 7 hooks and
 # the ancestor CLAUDE.md reached every organ call without it), and --tools, which is VARIADIC, sits BEFORE the
-# single-valued --permission-mode so it can never swallow a prompt (#21971).
+# single-valued --permission-mode so it can never swallow a prompt.
 
 
 def _catalog_claude():

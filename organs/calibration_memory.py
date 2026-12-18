@@ -31,7 +31,7 @@ Public API
     Recompute and cache correction factors in calibration_factors table.
 
 ``seed_founding_data(conn) -> dict``
-    Pre-populate calibration_log with the founding session data (memory #3972).
+    Pre-populate calibration_log with the founding session data.
 
 ``is_calibration_migration_applied(conn) -> bool``
     Check if migration 014 has been applied.
@@ -42,8 +42,8 @@ Public API
 ``unit_test_calibration_memory()``
     Self-contained unit tests (21 tests).
 
-Phase 0 memories: #3972 (founding calibration data), #3951 (ACE calibration
-delta tracking), #3929 (L2-to-L4 forward pointer map).
+Phase 0 design: the founding calibration data, ACE calibration delta
+tracking, and the L2-to-L4 forward pointer map.
 """
 
 from __future__ import annotations
@@ -437,7 +437,7 @@ def suggest_corrected_estimate(
     """Apply correction factor to a raw estimate.
 
     This is the main consumer-facing function. Claude calls this BEFORE
-    surfacing a time/cost/yield estimate to Drew.
+    surfacing a time/cost/yield estimate to the owner.
 
     Parameters
     ----------
@@ -691,7 +691,7 @@ def refresh_factor_cache(
 def seed_founding_data(conn: sqlite3.Connection) -> Dict[str, Any]:
     """Pre-populate calibration_log with the founding session data.
 
-    Memory #3972: L2 build. Plan estimated ~4 weeks (80-120 hours).
+    L2 build. Plan estimated ~4 weeks (80-120 hours).
     Actual: 4/5 components in ~5.25 hours. Ratio: 0.066 (80hr) to 0.044
     (120hr), i.e. ~15-23x overestimate.
 
@@ -1141,7 +1141,7 @@ def unit_test_calibration_memory():
     # T14: seed_founding_data — idempotent
     try:
         conn = _setup_db()
-        # Insert a memory row so source_memory_id FK doesn't fail (memory #3972).
+        # Insert a memory row so source_memory_id FK doesn't fail.
         conn.execute(
             "INSERT INTO memories (id, content, category) VALUES (3972, 'test', 'insight')"
         )

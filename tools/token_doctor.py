@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import voidloom_env
 # The crons get the token from the env file through systemd's EnvironmentFile=, so the file is read by the ONE
 # reader of it, with systemd's rules (install/env_file.py, laid beside tools/ -- reference-host round, iteration 4,
-# the #21871 class: a guard must parse a file the way its consumer does). Hard import, for voidloom_env's reason.
+# the class: a guard must parse a file the way its consumer does). Hard import, for voidloom_env's reason.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "install"))
 import env_file
 

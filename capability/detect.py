@@ -7,7 +7,7 @@ The hardware-detection brain of the self-installer. Promotes the ~4-line binary
 table + a ``model_fits(probe)`` predicate -- picks the heaviest embedding model
 that *fits* the detected hardware.
 
-Council ruling (memory #5835, #6078, #5848): install != onboard. This module is
+The council ruled: install != onboard. This module is
 part of the INSTALL act -- a deterministic, stdlib-only, no-recall, no-LLM
 hardware probe. It writes nothing and reads nothing from the brain. The
 memory-driven enrichment is ONBOARDING (a fresh Claude's first recall), a
@@ -79,14 +79,14 @@ _NVIDIA_SMI_TIMEOUT_S = 8
 SAFE_DEFAULT_MODEL = "nomic"
 
 # Embedding model catalogue (name -> repo_id + embedding dimension). Mirrors
-# wizard_config.py profiles + the per-tier decision table (memory #5848/#6078).
+# wizard_config.py profiles + the per-tier decision table.
 EMBED_MODELS: Dict[str, Dict[str, Any]] = {
     "nomic": {"repo_id": "nomic-ai/nomic-embed-text-v1.5", "embed_dim": 768},
     "qwen3-0.6b": {"repo_id": "Qwen/Qwen3-Embedding-0.6B", "embed_dim": 1024},
     "jina": {"repo_id": "jinaai/jina-embeddings-v5-text-small", "embed_dim": 1024},
 }
 
-# The reranker's RAM rule (contract C3; Drew's ruling 2026-10-14): ON only with a non-CPU accelerator AND MemTotal >=
+# The reranker's RAM rule (contract C3; the owner's ruling 2026-10-14): ON only with a non-CPU accelerator AND MemTotal >=
 # 15.0 GiB -- the RAM a 16 GB machine presents (a Mac reports 16.0; a 16 GB PC 15.5-15.9 after firmware reservations).
 # detect.py REPORTS the fit; the gate itself is lane L2's (organs/wizard_config + the live re-check).
 RERANKER_RAM_THRESHOLD_GIB = 15.0
@@ -277,7 +277,7 @@ def probe_torch_cuda(venv_only: bool = True) -> Dict[str, Any]:
 
     Fixes the GPU-present-but-CPU-torch trap: a box can have a GPU yet ship a
     CPU-only torch wheel, in which case the heavy CUDA models cannot load and we
-    must degrade to nomic. This is a CORROBORATING signal (the #5888 lesson:
+    must degrade to nomic. This is a CORROBORATING signal (the lesson:
     carry a stable primary, demote a fragile signal to corroborating), never the
     sole authority.
 
@@ -447,7 +447,7 @@ def derive_gpu_features(compute_cap: float) -> Dict[str, Any]:
 
     These inform M0's GPU-routing / burst-precision policy. They are explicitly
     NOT consulted by the tier predicates -- the embedding + rerank models need
-    no FlashAttention or FP8. Thresholds (from the L5 hardware roadmap, #5847):
+    no FlashAttention or FP8. Thresholds (from the L5 hardware roadmap):
       - bf16 : Ampere+ (sm_80+). Turing (sm_75) lacks native bf16 throughput.
       - fp8  : Ada / Hopper+ (sm_89+). WSL2 emulates FP8 -> still flag the cap.
       - fa2  : FlashAttention-2 -> Ampere+ (sm_80+). Refuses consumer-Blackwell.
@@ -509,7 +509,7 @@ def _cuda_truly_usable(probe: Dict[str, Any]) -> bool:
     POSITIVE "torch ran and said no CUDA" -> that tier is NOT reachable. But
     ``None`` (unknown -- no venv probed, the stdlib path) must NOT veto: install
     runs stdlib-only at Tier-0, so an unknown torch state trusts the nvidia-smi
-    enumeration. This keeps the install-time floor honest (#5835) while still
+    enumeration. This keeps the install-time floor honest while still
     catching the real CPU-torch trap when a venv exists to reveal it.
     """
     gpu = probe.get("gpu", {})

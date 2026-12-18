@@ -13,7 +13,7 @@ CARDINAL RULE — IT NEVER RECOMPUTES A SCORE.
   inside ``cmd_recall``. This module only READS those fields, assembles them into
   ONE canonical "recall explanation object", and renders a calm one-liner. It
   imports no model, opens no DB, and performs no arithmetic on the scores beyond
-  formatting them for display. (Council ruling #5826: "a thin render-only
+  formatting them for display. (The council ruled: "a thin render-only
   CONSUMER … NEVER recomputes a score; renders '—' for absent producers; gains
   richness as L5-B/A/I/E/DR land.")
 
@@ -24,7 +24,7 @@ DEGRADE-GRACEFUL BY CONSTRUCTION.
   gains a real factor with zero changes here — the explanation grows richer on
   its own.
 
-THE ONE OBJECT, FOUR SURFACES (council #5826).
+THE ONE OBJECT, FOUR SURFACES (the council ruling).
   v1 ships the canonical object + the PRIMARY surface (``recall --explain``).
   The other three surfaces — the cognitive-map "why-surfaced" dashboard panel,
   the markdown-mirror archival projection, and the ambient banner line — consume

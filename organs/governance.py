@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""governance.py — Voidloom L5-I-β: the ONE calm, Drew-gated governance gate.
+"""governance.py — Voidloom L5-I-β: the ONE calm, owner-gated governance gate.
 
 THE CALM DOCTRINE (locked by council, do NOT re-litigate):
 
-    Trust RANKS, never BARS. Governance is a calm, Drew-gated *proposal*
+    Trust RANKS, never BARS. Governance is a calm, owner-gated *proposal*
     through the existing ``approvals`` surface — NEVER anxious autonomous
     self-policing. The default posture is PERMISSIVE-BUT-LOGGED (calm), not
-    autoimmune. A HOLD is a polite "Drew should look at this", routed to the
-    surface he already reviews — never a silent write and never a silent drop.
+    autoimmune. A HOLD is a polite "the owner should look at this", routed to the
+    surface they already review — never a silent write and never a silent drop.
 
 This module is the SINGLE gate that EVERY autonomous writer routes through
 (edge-commit, gap-fill, dream-integrate, web-ingest). It is deliberately ONE
@@ -23,7 +23,7 @@ VERDICT SEMANTICS:
   * HOLD   — the writer must NOT write autonomously; the intent is enqueued as a
              governance proposal onto the existing ``approvals`` surface (batched
              — one report per sweep, so the banner's pending count goes +1, not
-             +N) for Drew to approve one-by-one. NEVER a silent write/drop.
+             +N) for the owner to approve one-by-one. NEVER a silent write/drop.
   * REJECT — a structural impossibility (malformed intent, a tripwire that is by
              construction never an honest write). Rare. Still logged, never
              raised. Reserved for the few cases where holding for review would be
@@ -33,7 +33,7 @@ VERDICT SEMANTICS:
 DESIGN INVARIANTS:
   * FAST PURE-PYTHON. No LLM in the gate. No new pip dependency. Stdlib
     (re, json, sqlite3) + the passed connection + the I-α trust organ only.
-    LLM judgment happens ONLY at Drew's review of a held proposal.
+    LLM judgment happens ONLY at the owner's review of a held proposal.
   * FAIL-GRACEFUL & CALM. Any internal error degrades to ALLOW-but-logged
     (never blocks the writer) and NEVER raises into a consumer. An autoimmune
     gate that could take down the writers is the very thing the doctrine forbids.
@@ -155,7 +155,7 @@ GOVERNANCE_CONFIG: Dict[str, Any] = {
     # the seams the handoff lists. Unknown writers default to the cautious band.
     "writer_posture": {
         # writer_kind -> base posture: "trusted" | "review" | "external"
-        "edge_commit": "review",     # belief engine enactment (already Drew-gated upstream)
+        "edge_commit": "review",     # belief engine enactment (already owner-gated upstream)
         "gap_fill": "external",      # gap-research web ingestion (untrusted source)
         "web_ingest": "external",    # any web-sourced verbatim write
         "dream_integrate": "review", # dream pipeline grounding into the store
@@ -181,7 +181,7 @@ GOVERNANCE_CONFIG: Dict[str, Any] = {
 
     # The foundation set: a memory with foundation_score >= this is a trust
     # anchor. A write that CONTRADICTS a foundation memory is ALWAYS held
-    # (productive doubt -> Drew review). 0.9 yields ~a few dozen anchors on the
+    # (productive doubt -> owner review). 0.9 yields ~a few dozen anchors on the
     # live corpus (the "Stilled Library" of stable truths).
     "foundation_threshold": 0.90,
 
@@ -435,7 +435,7 @@ def _screen_injection(text: str, cfg: Dict[str, Any]) -> Tuple[bool, str, str, b
     reading agent (a planted instruction) rather than describing the world.
 
     A match -> HOLD (never an autonomous REJECT — calm: a held injection goes to
-    Drew, who is the LLM judgment the gate refuses to be).
+    the owner, who is the LLM judgment the gate refuses to be).
 
     # SECURITY-HOOK(#176): the heavyweight content classifier (the Warden's
     # Stage-3 nvidia/Nemotron-3.5-Content-Safety, ~3GB INT4, federation-only) +
@@ -461,7 +461,7 @@ def _screen_foundation_contradiction(
 ) -> Tuple[bool, str, str, bool]:
     """Warden Stage-2 (reuse L5-D + L5-I-α, zero new ML): a write that asserts
     AGAINST a FOUNDATION memory (a trust anchor) is productive doubt -> ALWAYS
-    held for Drew. Honors valid_until IS NULL semantics by only consulting a
+    held for the owner. Honors valid_until IS NULL semantics by only consulting a
     memory that is not archived (the live brain's soft-retire marker)."""
     tgt = intent.get("contradicts_memory_id")
     if tgt is None:
@@ -699,7 +699,7 @@ def governance_gate(
     config: Optional[Dict[str, Any]] = None,
     route_holds: bool = True,
 ) -> Dict[str, Any]:
-    """The ONE calm, Drew-gated governance gate every autonomous writer routes
+    """The ONE calm, owner-gated governance gate every autonomous writer routes
     through.
 
     Args:

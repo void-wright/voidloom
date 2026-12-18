@@ -582,7 +582,7 @@ def get_forgotten_foundations(
     """Get the latest resurfacing digest entries.
 
     Returns entries from resurfacing_log joined with memory data.
-    By default excludes acknowledged entries (Drew already reviewed them).
+    By default excludes acknowledged entries (the owner already reviewed them).
     """
     ack_filter = "" if include_acknowledged else "AND r.acknowledged = 0"
 

@@ -27,8 +27,8 @@ CLI interface
     python3 kind_taxonomy.py backfill <db_path> [--dry-run]
     python3 kind_taxonomy.py --unit-tests
 
-Phase 0 memories: #3912 (kind taxonomy design), #3911 (canonical L2),
-#3924 (dependency map), #3929 (forward pointer map).
+Phase 0 design: the kind taxonomy design, the canonical L2 plan, the
+dependency map and the forward pointer map.
 """
 
 from __future__ import annotations
@@ -148,7 +148,7 @@ def actr_activation(kind, age_days, recency_count=1, foundation_score=0.0,
 
 
 # Backfill confidence: heuristic-assigned, not human-verified.
-# Drew can override via `claude_memory.py update --id <N> --kind <X>`.
+# The owner can override via `claude_memory.py update --id <N> --kind <X>`.
 BACKFILL_CONFIDENCE = 0.85
 
 # Low confidence for ambiguous classifications where content
@@ -568,7 +568,7 @@ def unit_test_classify_memory() -> Dict[str, Any]:
           "reflection", 0.8)
 
     check("T1-10 correction -> reflection",
-          "CORRECTION to memory #291", "Empirically disproven", "correction", [],
+          "CORRECTION to an earlier note", "Empirically disproven", "correction", [],
           "reflection", 0.8)
 
     # --- Tier 2: Tag overrides (6 cases) ---

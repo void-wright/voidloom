@@ -373,7 +373,7 @@
     {
      "path": "${THINKER_HOME}",
      "kind": "dir",
-     "why": "<VOIDLOOM_ENV_DIR or ~/.voidloom>/thinker, mode 0700: the brain's OWN credentials, one per backend (#21993) -- created by `thinker login`, the owner's one step, when the answer has no credential yet"
+     "why": "<VOIDLOOM_ENV_DIR or ~/.voidloom>/thinker, mode 0700: the brain's OWN credentials, one per backend -- created by `thinker login`, the owner's one step, when the answer has no credential yet"
     },
     {
      "path": "${THINKER_HOME}/**",

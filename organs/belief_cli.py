@@ -62,7 +62,7 @@ except ImportError:  # pragma: no cover
 # was the LAST-RESORT tier, so R4's fix (removing it from the argparse default)
 # relocated the defect instead of removing it. The house property is relative-
 # self -- `wizard_paths.get_db_path()`'s third tier -- which is what let the
-# Great Centralization move ~160 path references for zero code edits (#4243).
+# Great Centralization move ~160 path references for zero code edits.
 DEFAULT_DB_PATH = str(Path(__file__).resolve().parent.parent / "claude_memory.db")
 
 

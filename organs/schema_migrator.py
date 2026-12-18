@@ -438,6 +438,34 @@ def apply(db: str, mdir: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     """Apply every migration the package ships, idempotently."""
     mdir = mdir or migrations_dir()
     t0 = time.time()
+    # migration_049 BEFORE the files. The files create the renamed identifiers under their new names, and "already
+    # applied" is decided from the brain's columns: a brain that still carried an old column name would make its
+    # file look unapplied and run it again (four files destroy data when re-run). So the rename comes first, and a
+    # brain it cannot rename is left exactly as it was, with no file run.
+    step_049: Dict[str, Any] = {"status": "skipped"}
+    if pathlib.Path(mdir).resolve() == migrations_dir().resolve():
+        try:
+            import marks
+            step_049 = marks.migrate_049(db)
+            if step_049.get("status") == "aborted":
+                c0 = sqlite3.connect(f"file:{pathlib.Path(db).resolve().as_posix()}?mode=ro", uri=True)
+                try:
+                    legacy = marks._legacy_049(c0)
+                finally:
+                    c0.close()
+                if legacy[0] or legacy[1] or legacy[2]:
+                    out = audit(db, mdir)
+                    out.update({"action": "apply", "ok": False, "migration_049": step_049, "files_seen": 0,
+                                "passes": 0, "statements_executed": 0, "statements_refused_as_present": 0,
+                                "skipped_already_applied": [], "migration_047": {"status": "skipped"},
+                                "migration_048": {"status": "skipped"},
+                                "files_with_errors": [{"file": marks.M049_FILE, "errors": [step_049.get("reason")]}],
+                                "reason": "migration_049 could not rename this brain's legacy identifiers, so no "
+                                          "migration file was run (each would have read as unapplied); nothing changed",
+                                "time_ms": int((time.time() - t0) * 1000)})
+                    return out
+        except ImportError:
+            pass
     conn = connect(db)
     vec = has_vec0(conn)
     files: List[Dict[str, Any]] = []
@@ -537,6 +565,8 @@ def apply(db: str, mdir: Optional[pathlib.Path] = None) -> Dict[str, Any]:
             import marks
             step_047 = marks.migrate_047(db)
             step_048 = marks.migrate_048(db)
+            if step_049.get("status") in ("absent", "already", "skipped"):
+                step_049 = marks.migrate_049(db)     # a brain the files just built: recorded, nothing to rename
         except ImportError:
             pass
     errs = [(r["file"], r["errors"]) for r in files if r["errors"]]
@@ -552,6 +582,7 @@ def apply(db: str, mdir: Optional[pathlib.Path] = None) -> Dict[str, Any]:
         "triggers_restored": restored,
         "migration_047": step_047,
         "migration_048": step_048,
+        "migration_049": step_049,
         # These count STATEMENTS EXECUTED, not objects created: `CREATE TABLE
         # IF NOT EXISTS` executes as a silent no-op, so a clean re-run still
         # reports a large `statements_executed`.  Naming it "applied" made a
@@ -605,7 +636,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                   + (f"  -> {', '.join(x.replace('migration_', '').replace('.sql', '') for x in _sk[:6])}"
                      + (" ..." if len(_sk) > 6 else "") if _sk else ""))
         if a.action == "apply":
-            for _k in ("migration_047", "migration_048"):
+            for _k in ("migration_047", "migration_048", "migration_049"):
                 _m = res.get(_k) or {}
                 print(f"  {_k}      : {_m.get('status')}" + (f" -- {_m['reason']}" if _m.get("reason") else ""))
         print(f"  missing            : {res['missing_count']}"

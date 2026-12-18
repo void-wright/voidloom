@@ -74,7 +74,7 @@ def main() -> int:
         payload = {}
 
     # TERMINAL brand banner (the void-checkpoint) — APPROVALS-ONLY APPEARANCE
-    # GATE (Smart Banner v1, supersedes #6023): it is now a SIGNAL, not
+    # GATE (Smart Banner v1, supersedes the old always-on banner): it is now a SIGNAL, not
     # wallpaper. It prints to the user's terminal ONLY when pending approvals
     # await — the SAME unified self-eval + belief-batch count the session-start
     # banner uses. 0 pending -> no terminal brand banner. read_unified_pending

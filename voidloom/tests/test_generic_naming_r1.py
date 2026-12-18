@@ -77,6 +77,9 @@ def _load(name: str, rel: str):
     return mod
 
 
+#: the tag older releases wrote (its first word was the first author's handle)
+LEGACY_TAG = "drew-approval-pending"
+
 class _Tmp(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="genericnaming_"))
@@ -166,7 +169,7 @@ class TestMonthlySelfEval(_Tmp):
         """)
         # A reflection surfaced before the rename, under the legacy tag.
         c.execute("INSERT INTO memories (id, content, summary, kind) VALUES (1, 'old surface', 'old', 'reflection')")
-        c.execute("INSERT INTO memory_tags VALUES (1, ?)", (self.mse.LEGACY_PENDING_SURFACE_TAGS[0],))
+        c.execute("INSERT INTO memory_tags VALUES (1, ?)", (LEGACY_TAG,))
         c.commit()
         c.close()
         self.mse._vl_attach = lambda *a, **k: None          # no embedder in this test
@@ -198,16 +201,15 @@ class TestMonthlySelfEval(_Tmp):
     def test_a_legacy_tagged_surface_is_refreshed_not_doubled(self):
         db = self._surface_brain()
         self.mse.surface_pending_for_owner(str(db))
-        self.assertEqual(self._active(db, self.mse.LEGACY_PENDING_SURFACE_TAGS[0]), [])
+        self.assertEqual(self._active(db, LEGACY_TAG), [])
         self.mse.surface_pending_for_owner(str(db))
         self.assertEqual(len(self._active(db, self.mse.PENDING_SURFACE_TAG)), 1)
 
-    def test_the_old_function_name_still_answers(self):
-        """The pre-rename name is still bound to the same function (found by identity, so it is not spelled here)."""
+    def test_the_old_function_name_is_gone(self):
+        """1.3.0 removed the pre-rename alias (found by identity, so it is not spelled here)."""
         fn = self.mse.surface_pending_for_owner
         aliases = [k for k, v in vars(self.mse).items() if v is fn and k != "surface_pending_for_owner"]
-        self.assertEqual(len(aliases), 1, aliases)
-        self.assertTrue(owner_words(aliases[0].replace("_", " ")), aliases)
+        self.assertEqual(aliases, [])
 
     def test_help_and_stamped_text_name_nobody(self):
         src = (ROOT / "organs" / "monthly_self_eval.py").read_text(encoding="utf-8")
@@ -224,9 +226,24 @@ class TestCouncilSeat(_Tmp):
         super().setUp()
         self.cm = _load("council_l6_under_test", "organs/council.py")
         self.db = _blank_brain(self.tmp / "council.db")
+        # an older brain names the slugs it stored in its own file (invented here: since 1.3.0 the code knows none)
+        import legacy_aliases
+        (self.tmp / legacy_aliases.FILE_NAME).write_text(
+            json.dumps({"speakers": {"old-voice": "synthesizer", "old-owner": "owner"}}), encoding="utf-8")
+        old = os.environ.get("WIZARD_LIBRARY_DB")
+        os.environ["WIZARD_LIBRARY_DB"] = str(self.db)
+        legacy_aliases.clear_cache()
+
+        def _restore():
+            if old is None:
+                os.environ.pop("WIZARD_LIBRARY_DB", None)
+            else:
+                os.environ["WIZARD_LIBRARY_DB"] = old
+            legacy_aliases.clear_cache()
+        self.addCleanup(_restore)
 
     def _legacy(self, canonical):
-        return [k for k, v in self.cm.LEGACY_SPEAKER_ALIASES.items() if v == canonical]
+        return [k for k, v in self.cm.legacy_speaker_aliases().items() if v == canonical]
 
     def test_the_seats_name_nobody(self):
         cm = self.cm
@@ -272,14 +289,14 @@ class TestCouncilSeat(_Tmp):
         self.assertEqual(owner_words(prompt), [], prompt)
         self.assertIn("The Synthesizer", prompt)
 
-    def test_the_old_input_function_still_answers(self):
+    def test_the_old_input_function_is_gone(self):
+        """1.3.0 removed the pre-2026-10-15 alias of add_owner_input (a breaking change in the CHANGELOG)."""
         cm = self.cm
         olds = [k for k, v in vars(cm).items()
                 if callable(v) and k.endswith("_input") and owner_words(k.replace("_", " "))]
-        self.assertEqual(len(olds), 1, olds)
+        self.assertEqual(olds, [])
         sid = cm.convene_council(self.db, "t")["session_id"]
-        self.assertEqual(getattr(cm, olds[0])(self.db, sid, "via the old name")["status"], "ok")
-        self.assertEqual(cm.get_session(self.db, sid)["session"]["transcript"][-1]["speaker"], cm.OWNER_SPEAKER)
+        self.assertEqual(cm.add_owner_input(self.db, sid, "via the new name")["status"], "ok")
 
     def test_an_undeclared_brain_seats_the_packages_synthesizer(self):
         cm = self.cm

@@ -3,9 +3,9 @@
 """organ_run_log.py — G2a, THE RUN LEDGER. Ruler: VL-LIFECYCLE-v2.0.
 
 WHAT IT IS FOR (KAEL-EM's selection rule, which is better than a number):
-    instrument the organs whose SILENCE Drew would attribute to himself.
-That is the failure that convened the council -- he saw "1 pending", found
-nothing, and concluded he had missed something.
+    instrument the organs whose SILENCE the owner would attribute to themselves.
+That is the failure that convened the council -- they saw "1 pending", found
+nothing, and concluded they had missed something.
 
 R2 -- THIS MODULE OBSERVES AND NEVER NOTIFIES. It imports no banner, no approvals
 module, no notifier; it writes no approval unit and touches no approval table.
@@ -168,7 +168,7 @@ def _parse_systemd_ts(text: Optional[str]) -> Optional[datetime]:
 # reports every non-zero exit as Result=exit-code; only the status tells them
 # apart. 75 = EX_TEMPFAIL, returned by dream_pipeline.py when the shared dream
 # lock is held (a same-second Persistent catch-up of the daytime and nightly
-# units, 2026-09-18 22:28:36 -- #20269). A ledger that files that as a failure
+# units, 2026-09-18 22:28:36). A ledger that files that as a failure
 # hides a race behind a red row.
 SKIP_STATUSES = {"75": "skipped-lock"}
 

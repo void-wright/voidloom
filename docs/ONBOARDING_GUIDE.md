@@ -273,7 +273,7 @@ the CPU, labelled, with the reranker off, which is a slower brain but a correct 
 
 **The python: Miniforge, not Apple's.** Apple's own `/usr/bin/python3` is built without loadable SQLite extensions,
 so `sqlite-vec` (semantic recall) cannot load in it; the preflight says so if you point it there. The no-sudo route is
-Miniforge. Its "latest" link has **no** unversioned checksum file (memory #28097: the guide's route stopped at the
+Miniforge. Its "latest" link has **no** unversioned checksum file (the guide's route once stopped at the
 checksum step on its first real run), so resolve the release tag first and check the installer against its own
 `.sha256`:
 

@@ -1221,7 +1221,7 @@ def unit_test_counterfactual_memory():
                 rounds_completed INTEGER NOT NULL DEFAULT 0,
                 transcript TEXT DEFAULT NULL,
                 synthesis TEXT DEFAULT NULL,
-                drew_input TEXT DEFAULT NULL,
+                owner_input TEXT DEFAULT NULL,
                 decision_memory_id INTEGER DEFAULT NULL,
                 decision_weight_score REAL DEFAULT NULL,
                 participants TEXT DEFAULT '["orin","vael","dessa","kael-em","synthesizer"]',

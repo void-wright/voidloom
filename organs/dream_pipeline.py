@@ -33,7 +33,7 @@ DISCIPLINE (non-negotiable, from the task spec):
     for any model; gpu_guard for the daytime burst phases.
 
 THE AGNOSTIC GUARDRAIL: every computing path in this file is content-free. There
-are NO client/persona/instrument/Drew literals in any seed-selection, probe,
+are NO client/persona/instrument/owner literals in any seed-selection, probe,
 cluster, or playbook code path. ``test_dream_pipeline.py`` greps this file
 mechanically and FAILS on any hit; a synthetic civil-engineering brain proves
 identical useful behavior with zero leakage.
@@ -207,7 +207,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "claude_timeout_seconds": 60,
     # --- sequencer ---
     # None = THIS BRAIN's dream lock, beside its database (memory_dreaming.run_lock_path), shared by the nightly and
-    # the daytime units (#20269). Never a path a tempdir decides: until Round 3 this was
+    # the daytime units. Never a path a tempdir decides: until Round 3 this was
     # tempfile.gettempdir()/voidloom-dream-pipeline.lock, so a harness with TMPDIR unset held the HOST's dream lock
     # and two runners of one brain with different TMPDIRs did not exclude each other.
     "lock_file": None,
@@ -1313,7 +1313,7 @@ def phase_rem_dreaming(conn: sqlite3.Connection, cfg: Dict[str, Any],
     its selector takes no candidate_ids) and persona (the persona's SELF tags) -- drawn through memory_dreaming's
     selectors, INTERLEAVED under a time box, each dream STORED as a reflection memory.
 
-    THE DREAM FIX (Tranche A). From 2026-06-12 this phase drew divergent pairs only and wrote dream_log rows with
+    THE DREAM FIX (Tranche A). From 2026-06-12 this phase took divergent pairs only and wrote dream_log rows with
     no memory: 750 meaningful dreams, 0 stored, close_context and persona never run. Now, per pair:
       1. the dream (thinker seam; RELATION parsed inside dream_on_pair, before the NULL test);
       2. a meaningful dream is STORED (memory_dreaming._store_dream_as_reflection: birth 0.40, derived_from
@@ -2027,7 +2027,7 @@ def _raptor_summarize(conn, cfg, label, members) -> Optional[str]:
 # trust_tier untrusted-source CEILING bites even if derived_from is later lost.
 
 #: Confidence stamped on a TAINTED synthesis node — low, so trust_tier's
-#: headroom (self-confidence dominates) lands well below the Drew baseline. Same
+#: headroom (self-confidence dominates) lands well below the owner's baseline. Same
 #: value as the A3 dream-synthesis floor.
 _TAINTED_SYNTHESIS_CONFIDENCE: float = 0.40
 
@@ -2222,8 +2222,15 @@ def _emit_playbook(conn, cfg, label, occ, evidence, note: Optional[Dict[str, Any
             note["duplicate_of"] = dup[0]
             return None
         summary = f"Playbook candidate [{str(label)[:60]}] ({occ}x)"
-        # Its parents are the rows it counted, by id: the project's name would name rows it never read.
+        # Its parents are the rows it counted, by id: the project's name would name rows it never read. The project's
+        # outside-marked procedural rows are not counted (the warden stamps their derived_from), but the candidate
+        # speaks for the whole project, so they are parents too: the mark reaches the candidate whenever outside text
+        # stood in the pattern it names (Voidstead R90, 8 of 9 -> 9 of 9). A project with none adds nothing.
         members = _playbook_members(conn, label)
+        if "untrusted_source" in cols:
+            members += [r[0] for r in conn.execute(
+                "SELECT id FROM memories WHERE is_archived = 0 AND kind = 'procedural' AND source_project = ? "
+                "AND untrusted_source IS 1 ORDER BY id", (label,)) if r[0] not in members]
         row = {"content": content, "summary": summary, "category": "workflow_pattern", "importance": 0.45,
                "kind": "procedural", "source_project": "dream-pipeline", "source_context": "dream-synthesis",
                "derived_from": PLAYBOOK_DERIVED_FROM, "confidence": PLAYBOOK_BIRTH_CONFIDENCE}
@@ -2578,14 +2585,27 @@ def _maybe_check_burst(cfg: Dict[str, Any], daytime: bool) -> Optional[dict]:
         return None
 
 
+def _portable(conn, value):
+    """Run-record values without the machine's folders (row_paths); unchanged if that module is not laid."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import row_paths as _rp  # type: ignore
+        return _rp.portable_for(conn, value)
+    except ImportError:
+        return value
+
+
 def _open_batch(conn, cfg) -> Optional[int]:
     if not _table_exists(conn, "dream_batches"):
         return None
     try:
         cur = conn.execute(
             "INSERT INTO dream_batches (config_snapshot, created_at) VALUES (?, datetime('now'))",
-            (json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")
-                         and not callable(v)})[:4000],),
+            (json.dumps(_portable(conn, {k: v for k, v in cfg.items() if not k.startswith("_")
+                                         and not callable(v)}))[:4000],),
         )
         conn.commit()
         return cur.lastrowid
@@ -2668,7 +2688,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         # EX_TEMPFAIL (75) so systemd's Result=exit-code carries a status the
         # ledger can tell from a real failure (organ_run_log classifies 75 as
         # "skipped-lock"). Until 2026-09-20 this returned 1 and the night of
-        # 2026-09-18 read as a failure when it was a race (#20269).
+        # 2026-09-18 read as a failure when it was a race.
         return EXIT_SKIPPED_LOCK
     if res.get("status") == "starved":
         return EXIT_STARVED

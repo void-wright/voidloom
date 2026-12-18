@@ -2,16 +2,16 @@
 # -*- coding: utf-8 -*-
 """voidloom_approvals.py — the ONE unified approval surface.
 
-Drew has TWO independent things that need his approval:
+The owner has TWO independent things that need their approval:
 
   * the monthly **self-eval** proposals (Loop C) — one pending unit per pending
-    row in `self_eval_reports`, enacted via monthly_self_eval.{drew_review,
+    row in `self_eval_reports`, enacted via monthly_self_eval.{owner_review,
     enact_approved} (the `approvals` verb).
   * the **belief-engine** edge proposals (L5-D) — one pending unit per pending
     `report_batch` in `edge_proposals`, enacted via belief_engine.approve_/
     reject_proposals (the `belief approvals` verb).
 
-This module weaves BOTH into a single, ordered review list so Drew sees the
+This module weaves BOTH into a single, ordered review list so the owner sees the
 combined picture in one place and can approve items one-by-one across both
 surfaces. It is the surface the Voidloom banner's `→ voidloom approvals` pointer
 now points at.
@@ -34,7 +34,7 @@ DESIGN CONTRACTS (load-bearing):
     No enactment logic is duplicated here. We are a router + a presenter.
 
   * EACH ITEM CARRIES ITS OWN COMMAND. Every review item includes the EXACT
-    `approve_cmd` / `reject_cmd` Drew can copy-paste, so "approve one-by-one" is
+    `approve_cmd` / `reject_cmd` the owner can copy-paste, so "approve one-by-one" is
     literally a list of one-line commands.
 
 The CLI is intentionally thin; the same logic is invoked from claude_memory.py
@@ -401,7 +401,7 @@ def record_comment(ref: str, comment: str, decision: str, *,
                    item_ids: Optional[Sequence[int]] = None,
                    author: Optional[str] = None,
                    db: Optional[str] = None) -> Dict[str, Any]:
-    """Record Drew's free-text comment on an approval as a HIGH-TRUST signal.
+    """Record the owner's free-text comment on an approval as a HIGH-TRUST signal.
 
     The comment is human-authored, so per L5-I-alpha it floors at
     COMMENT_TRUST_FLOOR (0.85) — it OUT-RANKS any auto-derived signal feeding
@@ -450,7 +450,7 @@ def record_comment(ref: str, comment: str, decision: str, *,
 def pending_comment_signals(db: Optional[str] = None,
                             limit: int = 50) -> List[Dict[str, Any]]:
     """The fresh (unconsumed) high-trust comment signals, newest first. This is
-    the surface self-eval / belief read to ingest Drew's commentary as a
+    the surface self-eval / belief read to ingest the owner's commentary as a
     top-trust training signal. Read-only; [] on any failure; NEVER raises."""
     db_path = resolve_db(db)
     try:
@@ -644,8 +644,8 @@ def should_ping(db: Optional[str] = None, scope: str = "global",
     # R12 — THE SIGNAL IS A SET DIFFERENCE OVER OPEN UNIT IDS, NEVER A DELTA OVER
     # THEIR CARDINALITY. `changed = (total != last)` is invariant under a swap:
     # close one unit and open another between two reads and the count is
-    # identical while the world changed. That lesson is already in the brain at
-    # #13744 and this function re-committed it.
+    # identical while the world changed. That lesson is already in the brain
+    # and this function re-committed it.
     #
     # R3b — AND `persist` IS NOW A NO-OP FOR THE DECISION. Wiring the old body
     # with persist=True would have written last_seen_count=1 on the first call
@@ -665,7 +665,7 @@ def should_ping(db: Optional[str] = None, scope: str = "global",
             # `fire` WAS TRUE. Measured 2026-09-04 on a brain whose
             # `governance_proposals` table had been renamed away: the attention
             # model reported count=1, breakdown {self_eval: 1}, FIRE=TRUE --
-            # something needs Drew now -- and this frame threw the fire, the
+            # something needs the owner now -- and this frame threw the fire, the
             # count AND the breakdown away because an EMPTY governance table
             # went dark. A source that holds nothing going absent silenced the
             # notification for a real pending self-eval item.
@@ -733,12 +733,12 @@ def should_ping(db: Optional[str] = None, scope: str = "global",
 
     # R5/C5 (PERSIST layer). THIS FUNCTION BOTH DECIDED AND WROTE on the value.
     # With an untrusted count it computed `changed = (0 != last)` -> True,
-    # `ping = (changed and 0 > 0)` -> False -- a silent decision not to tell Drew
+    # `ping = (changed and 0 > 0)` -> False -- a silent decision not to tell the owner
     # anything -- and then persisted `last_seen_count = 0`, so the NEXT read,
     # against a healthy brain, would compare against a number nobody measured.
     # Same shape as `hooks/voidloom_notify.py`: a durable write on an unread
     # zero. It refuses to decide and refuses to write.
-    # R7/C2 -- THE SAME RULING ON THE LEGACY PATH, WHICH IS THE PATH DREW'S
+    # R7/C2 -- THE SAME RULING ON THE LEGACY PATH, WHICH IS THE PATH THE OWNER'S
     # MACHINE EXECUTES. `decision_units` is absent from the installed tree, so
     # `_DU is None` and control reaches here on 100% of live sessions. A fix
     # applied only to the ledger branch above would have been a no-op on the
@@ -1170,7 +1170,7 @@ def _self_eval_items(db_path: str) -> List[Dict[str, Any]]:
     A report is listed when the stored column says pending OR the ledger says it
     still holds an open unit. `count` and `proposals` then describe the UNDECIDED
     ones -- the same shape the belief surface already uses (its `count` is
-    `pending`, never the batch total) -- so Drew is never shown "5 proposals" for
+    `pending`, never the batch total) -- so the owner is never shown "5 proposals" for
     a report where four are already decided.
 
     R21 -- THE SELECTION IS NOW DELEGATED, NOT SPELLED HERE. This function used
@@ -1234,7 +1234,7 @@ def _self_eval_items(db_path: str) -> List[Dict[str, Any]]:
                 # R21. The rows are the SET, fetched BY ID. `status` is still
                 # projected because the item carries it for display, but it is
                 # no longer a SELECTION predicate: nothing here decides which
-                # reports Drew is offered by reading the run-record column.
+                # reports the owner is offered by reading the run-record column.
                 if not selected_ids:
                     return []
                 rows = conn.execute(
@@ -1265,7 +1265,7 @@ def _self_eval_items(db_path: str) -> List[Dict[str, Any]]:
         if open_by_report is not None and int(rid) in known_to_ledger:
             # Narrow to the UNDECIDED proposals. A report listed because the
             # ledger says it holds one open unit must not then advertise the
-            # four already decided as if they were awaiting Drew.
+            # four already decided as if they were awaiting the owner.
             #
             # R15's symmetry: a report the ledger KNOWS and finds nothing open
             # in contributes 0 to the count, so it must contribute 0 items to
@@ -1308,7 +1308,7 @@ def _self_eval_items(db_path: str) -> List[Dict[str, Any]]:
             "created_at": created_at,
             "status": status,
             # The dispatch commands. Self-eval approve/reject name a TITLE; we
-            # cannot guess which titles Drew wants, so we point him at the
+            # cannot guess which titles the owner wants, so we point them at the
             # detail view + the exact approve/reject skeleton.
             "approve_cmd": (
                 f'voidloom approvals --approve self-eval:{rid} '
@@ -1694,7 +1694,7 @@ def approve(ref: str, *, titles: Optional[Sequence[str]] = None,
         writer's own re-attempt path may proceed (the surface is a ROUTER — it
         records the approval; it does not itself re-run the held write).
 
-    D4: a ``comment`` (Drew's free-text) is recorded as a HIGH-TRUST training
+    D4: a ``comment`` (the owner's free-text) is recorded as a HIGH-TRUST training
     signal (per L5-I-alpha, human-authored => floors at COMMENT_TRUST_FLOOR) and
     linked to the proposal. Every enact also writes an audit-log row (who/what/
     when/decision/comment + reversibility note). ``confirmed_via`` records HOW
@@ -1715,22 +1715,22 @@ def decide(ref: str, *, approve_titles=None, reject_titles=None,
            confirm: bool = False, comment: Optional[str] = None,
            confirmed_via: str = "session",
            actor: Optional[str] = None) -> Dict[str, Any]:
-    """UNIT B. ONE sitting, BOTH directions, ONE drew_review call.
+    """UNIT B. ONE sitting, BOTH directions, ONE owner_review call.
 
-    WHY THIS EXISTS, measured: `drew_review(approved=..., rejected=...)` has
+    WHY THIS EXISTS, measured: `owner_review(approved=..., rejected=...)` has
     accepted both lists in one call since inception, but no surface could reach
     it. `voidloom/cli.py` dispatches --approve and RETURNS before --reject is
     read, and both share one --title list -- so a mixed decision required two
     invocations. On the pre-landing tree the second was refused outright
-    ("already reviewed"), which is how three of Drew's four decisions were eaten
+    ("already reviewed"), which is how three of the owner's four decisions were eaten
     on 2026-08-02 (approval_audit_log #6, #7, #8).
 
-    This is DURABLE, not CONSEQUENTIAL (#16789): it records the decision and
+    This is DURABLE, not CONSEQUENTIAL: it records the decision and
     enacts approvals. It does NOT stop a proposal recurring -- the producer does
     not read decisions at all, which is Unit D. A rejection here is honest and
     permanent; it is simply not yet an input to next month's report.
 
-    NOT one-shot (#16815): a partial sitting leaves the rest open, and a later
+    NOT one-shot: a partial sitting leaves the rest open, and a later
     call decides the remainder. Verified by the Unit B gate's two-sitting rung.
 
     self-eval only. belief/governance take --ids and keep --approve/--reject;
@@ -1747,7 +1747,7 @@ def decide(ref: str, *, approve_titles=None, reject_titles=None,
     # exactly right -- it is how audit #6/#7/#8 preserve the three decisions the
     # tool ate on 2026-08-02. But a TYPO is not an attempt that failed; auditing it
     # dilutes the one trail that makes those losses visible, and it breaks the
-    # lazy-path-side-effect-free rule (#16815) that the anti-fatigue design rests
+    # lazy-path-side-effect-free rule that the anti-fatigue design rests
     # on. Malformed input is refused here, before anything is written.
     surface, raw = _parse_ref(ref)
     if surface != SURFACE_SELF_EVAL:
@@ -1924,7 +1924,7 @@ def _post_enact(db_path: str, ref: str, action: str, out: Dict[str, Any], *,
     return the (enriched) result. Recording is BEST-EFFORT: an audit/comment
     failure NEVER changes the enact outcome (the surface must never raise). The
     audit row is written for EVERY attempt (success or backend-error) so the
-    trail is complete; the comment is recorded whenever Drew supplied one.
+    trail is complete; the comment is recorded whenever the owner supplied one.
 
     The enriched result gains `audit_id` (+ `comment_id` and `reversible_note`
     when present) so the caller / Face renders the safety trail."""
@@ -1960,7 +1960,7 @@ def _gov_decide(db_path: str, ids: Sequence[int], *, status: str,
                 reason: str) -> Dict[str, Any]:
     """Mark governance_proposals rows approved/rejected (soft status flip, never
     delete). The held write's RE-ATTEMPT is the writer's responsibility — this
-    surface only records Drew's decision. Returns a count receipt. Never raises
+    surface only records the owner's decision. Returns a count receipt. Never raises
     out of the dispatcher (the caller wraps in try/except)."""
     if _GOV is None:
         return _err("governance module not available")
@@ -1995,7 +1995,7 @@ def reject(ref: str, *, titles: Optional[Sequence[str]] = None,
 
     D4: a ``comment`` is recorded as a high-trust signal (linked, decision=
     'rejected') and an audit row is written. ``reason`` (the structured rejection
-    reason fed to the backend) and ``comment`` (Drew's free-text training signal)
+    reason fed to the backend) and ``comment`` (the owner's free-text training signal)
     are distinct; when only ``comment`` is given it also seeds ``reason``.
     """
     db_path = resolve_db(db)
@@ -2188,11 +2188,11 @@ def render(items: List[Dict[str, Any]], *,
 #   * ref-regex validation BEFORE any backend call (APPROVAL_REF_RE, already
 #     defined in this module) — a malformed/injection ref refuses, even with
 #     --confirm;
-#   * local-FS locality guard (the auth model, #6105) on ANY DB access — a
+#   * local-FS locality guard (the auth model) on ANY DB access — a
 #     UNC/network/synced-cloud brain is not a sound auth boundary;
 #   * confirm-gate on the ENACT paths (--approve/--reject): an explicit
 #     --confirm flag OR an interactive y/N; a bare enact under --json or a piped
-#     stdin WITHOUT --confirm is refused (no silent enact, #6055).
+#     stdin WITHOUT --confirm is refused (no silent enact).
 # Read paths (--show, the default list) stay open (read-only aggregation), but
 # still pass the locality guard. Refusals exit 3 (distinct from failure->1) so a
 # caller tells 'blocked by policy' from 'failed', matching the package CLI.
@@ -2213,7 +2213,7 @@ _CLI_NETWORK_FSTYPES: Tuple[str, ...] = (
 
 
 def _cli_locality_refusal(db: Optional[str]) -> Optional[Dict[str, Any]]:
-    """Self-contained local-FS locality guard (the auth model, #6105). Returns
+    """Self-contained local-FS locality guard (the auth model). Returns
     None when the resolved DB path is a sound LOCAL auth boundary, else a typed
     ``non_local_db`` refusal dict. Never raises (any ambiguity -> a clean
     refusal is the fail-closed default, but an unresolvable probe degrades to

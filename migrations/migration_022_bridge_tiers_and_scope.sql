@@ -4,13 +4,13 @@
 -- table rebuild, because SQLite cannot ALTER a CHECK constraint (requires rebuild).
 --
 -- Changes:
---   1. remote_tier CHECK extended: + 'eddie-windows', 'milamber-wsl' (dual-brain tiers).
+--   1. remote_tier CHECK extended: + 'eddie-windows', 'twin-wsl' (dual-brain tiers).
 --   2. NEW column bridge_scope ('shared'|'personal'|'work-only'|'isolated', default 'shared')
 --      for context-aware filtering at recall time.
 --   3. PURGES the 293 legacy bridges (200 self-referential after centralization made the
 --      'global' tier path == the main brain's own home; 93 project_local whose targets were
 --      absorbed into the main brain in Phase 2). We do NOT copy old rows — fresh discovery
---      repopulates. (Council #1, May 28 2026; memory #4830.)
+--      repopulates. (The first council, May 28 2026.)
 --   4. Recreates the two indexes + the UNIQUE constraint.
 --
 -- Migration-Topology Rule (Council #1): relocating a tier's physical DB is a topology change;
@@ -26,7 +26,7 @@ CREATE TABLE cross_tier_bridges_new (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     local_memory_id INTEGER NOT NULL REFERENCES memories(id),
     remote_tier TEXT NOT NULL CHECK(remote_tier IN (
-        'project_local', 'global', 'eddie-windows', 'milamber-wsl'
+        'project_local', 'global', 'eddie-windows', 'twin-wsl'
     )),
     remote_db_path TEXT NOT NULL,
     remote_memory_id INTEGER NOT NULL,

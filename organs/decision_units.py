@@ -3,8 +3,8 @@
 """decision_units.py — G1, THE DECISION LEDGER. Ruler: VL-LIFECYCLE-v2.0.
 
 THE GOVERNING PRINCIPLE
-    The brain may only tell Drew what it can prove from its own records, and may
-    only ask him for decisions he alone can make.
+    The brain may only tell the owner what it can prove from its own records, and may
+    only ask them for decisions they alone can make.
 
 THE TEST EVERY STATE HERE PASSES (VAEL's executable form, applied by name)
     Name the row that would look different if this state were false. Name the
@@ -13,11 +13,11 @@ THE TEST EVERY STATE HERE PASSES (VAEL's executable form, applied by name)
 
   open        <- the ABSENCE of a decision_events row. An absence cannot be
                  written by the thing that wants it. PASSES.
-  approved    <- self_eval_reports.drew_approved.approved[] or an
+  approved    <- self_eval_reports.owner_approved.approved[] or an
                  approval_audit_log approve row with outcome_status='ok'.
-                 Written by drew_review / the CLI dispatch. PASSES.
-  declined    <- drew_approved.rejected[] or an audit reject row, outcome ok.
-                 Written by drew_review / the CLI dispatch. PASSES.
+                 Written by owner_review / the CLI dispatch. PASSES.
+  declined    <- owner_approved.rejected[] or an audit reject row, outcome ok.
+                 Written by owner_review / the CLI dispatch. PASSES.
   enacted     <- self_eval_enacted_proposals.status='enacted' with a non-null
                  enacted_memory_id. Written by enact_approved. PASSES.
   discarded   <- an approval_audit_log row with outcome_status='error' naming
@@ -578,7 +578,7 @@ class OpenReportSet:
 
     R21. `ids` is the SET every self-eval offer surface names, and every count of
     those reports is `len(ids)` -- so no surface can agree on cardinality while
-    naming a different report. "A count cannot see a swap" (#13744): measured
+    naming a different report. "A count cannot see a swap": measured
     2026-09-02 on one database, five surfaces returned 3 / 3 / 4 / 2 / 5 with a
     set-difference of [1,2,3,5,6], and four of the five were counts.
     """
@@ -752,7 +752,7 @@ def unified_open_count(db: Optional[str] = None) -> CountResult:
     """THE ONE COUNT FUNCTION (R10). Every surface delegates here.
 
     THE ALARM UNIT vs THE DECISION UNIT -- deliberately different subjects:
-      * the DECISION unit is (report, proposal): that is what Drew decides, and
+      * the DECISION unit is (report, proposal): that is what the owner decides, and
         what the ledger keys on;
       * the ALARM unit is the report, matching the long-standing L5-D batching
         contract (one nightly 148-proposal belief batch increments the banner by
@@ -779,7 +779,7 @@ def unified_open_count(db: Optional[str] = None) -> CountResult:
         # needs neither migration 030 nor `v_decision_unit_state`, so both reads
         # were always available on the legacy branch.
         #
-        # THIS IS THE BRANCH THAT EXECUTES ON DREW'S MACHINE. `ledger_present`
+        # THIS IS THE BRANCH THAT EXECUTES ON THE OWNER'S MACHINE. `ledger_present`
         # is False on the installed brain (65 tables, `decision_units` ABSENT),
         # so `source == 'legacy'` on 100% of live sessions. MEASURED on a
         # snapshot of the live brain armed with one pending `edge_proposals`
@@ -984,24 +984,24 @@ def admissible_proposals(
 def _derive_status(unit_count: int, open_count: int, enacted_count: int,
                    admissible_count: int, approved_unenacted: int) -> str:
     """Project derived state onto the STORED column's existing vocabulary
-    ('pending' | 'drew_reviewed' | 'enacted'). The CHECK is not widened, so the
+    ('pending' | 'owner_reviewed' | 'enacted'). The CHECK is not widened, so the
     projection must land inside it -- R9.
 
       * no units, but the report HOLDS PROPOSALS -> 'pending'. R20.
-      * no units and no proposals -> 'drew_reviewed' (nothing was ever decidable)
+      * no units and no proposals -> 'owner_reviewed' (nothing was ever decidable)
       * any open unit           -> 'pending'
       * none open, but some unit APPROVED and not yet enacted
-                                -> 'drew_reviewed'   R26'
+                                -> 'owner_reviewed'   R26'
       * none open, none approved-unenacted, >=1 enacted -> 'enacted'
-      * none open, none enacted -> 'drew_reviewed'
+      * none open, none enacted -> 'owner_reviewed'
 
     R20 -- WHY `proposal_count` IS A REQUIRED ARGUMENT, MEASURED.
-    The previous body was `if unit_count == 0: return "drew_reviewed"` while the
+    The previous body was `if unit_count == 0: return "owner_reviewed"` while the
     docstring three lines above it read: *"The row that would look different if
     this were false is `proposed_enhancements` / `proposed_deprecations` being
     non-empty."* The docstring NAMED the discriminator and the code branched on
     `unit_count` alone. On 2026-09-02 report #8 -- born by the production entry
-    point with four proposals and zero units -- derived as `drew_reviewed`, a
+    point with four proposals and zero units -- derived as `owner_reviewed`, a
     DECIDED state. The whole plan is to move the read side onto derived state, so
     that projection makes a report holding four undecided proposals INVISIBLE
     rather than merely miscounted: the migration built to stop decisions being
@@ -1022,7 +1022,7 @@ def _derive_status(unit_count: int, open_count: int, enacted_count: int,
     """
     if unit_count == 0:
         # THE DISCRIMINATOR THE OLD DOCSTRING NAMED AND THE OLD CODE IGNORED.
-        return "pending" if admissible_count > 0 else "drew_reviewed"
+        return "pending" if admissible_count > 0 else "owner_reviewed"
     if admissible_count > unit_count:
         # R25 -- PARTIAL BIRTH. `unit_count == 0` is the ALL-OR-NOTHING case of a
         # more general one: a report can hold SOME units and still hold a
@@ -1054,8 +1054,8 @@ def _derive_status(unit_count: int, open_count: int, enacted_count: int,
         # reports carry an approved-unenacted unit, so this changes no
         # historical answer. It stops the FORWARD path -- an enactment run
         # that blocks or defers one proposal -- from reaching 'enacted' early.
-        return "drew_reviewed"
-    return "enacted" if enacted_count > 0 else "drew_reviewed"
+        return "owner_reviewed"
+    return "enacted" if enacted_count > 0 else "owner_reviewed"
 
 
 def approved_unenacted_counts(conn: sqlite3.Connection,
@@ -1066,7 +1066,7 @@ def approved_unenacted_counts(conn: sqlite3.Connection,
     shipping tree carried THREE independent spellings of the finished-predicate
     -- this module's `_derive_status`, and `monthly_self_eval._project_report_
     status` in BOTH its ledger and its no-ledger branch -- and a fourth site
-    (`drew_review`) writes the stored column from one of them. Every spelling
+    (`owner_review`) writes the stored column from one of them. Every spelling
     that can consult the ledger now consults this function, so the question has
     one place to be answered instead of three places to disagree.
 
@@ -1077,7 +1077,7 @@ def approved_unenacted_counts(conn: sqlite3.Connection,
     -- it lets a report reach 'enacted'. Depending only on what the caller has
     already checked removes that failure mode instead of handling it.
 
-    IT TAKES THE CALLER'S CONNECTION ON PURPOSE. `monthly_self_eval.drew_review`
+    IT TAKES THE CALLER'S CONNECTION ON PURPOSE. `monthly_self_eval.owner_review`
     calls this from inside its own open transaction, where the approval events
     it has just written are not yet committed. A function that opened its own
     read-only connection would not see them and would answer about the world as
@@ -1276,7 +1276,7 @@ def attention_signal(db: Optional[str] = None, *,
 
     A count cannot see a swap: close one unit and open another between two reads
     and the cardinality is invariant while the world changed. That exact lesson
-    is already in the brain (#13744, self-caught 2026-08-10) and the live
+    is already in the brain (self-caught 2026-08-10) and the live
     `should_ping` re-committed it as `changed = (total != last)`.
 
     THIS FUNCTION HAS NO WRITE PATH AT ALL. It opens the database read-only, so
@@ -1356,8 +1356,8 @@ def attention_signal(db: Optional[str] = None, *,
         # and is NOT hidden -- the conservative direction, and the one R13 names.
         #
         # AND THE BOUND IS PRESENTABILITY, NOT WALL-CLOCK ARRIVAL. A snooze
-        # silences what it was GRANTED OVER, and Drew can only have granted it
-        # over what the surface could show him. Measured on the real row: the
+        # silences what it was GRANTED OVER, and the owner can only have granted it
+        # over what the surface could show them. Measured on the real row: the
         # live global snooze was set 2026-09-01 14:27:35, at which moment NO
         # report was stored 'pending' (report #7 arrived at 22:21, eight hours
         # later) and no ledger existed. Report #5's three August-eaten decisions
@@ -1829,7 +1829,7 @@ def create_units_for_report(conn: sqlite3.Connection, report_id: int,
         created += cur.rowcount if cur.rowcount and cur.rowcount > 0 else 0
         # Attention rows are seeded here for the same reason units are: a unit
         # whose attention row appears only when `migrate()` is next run has a
-        # first_seen_at that lies about when Drew was first shown it.
+        # first_seen_at that lies about when the owner was first shown it.
         if _table_exists(conn, "unit_attention"):
             conn.execute(
                 "INSERT OR IGNORE INTO unit_attention (unit_key, surface, first_seen_at) "
@@ -1854,12 +1854,12 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
 
     THE THREE WAYS REPORT #5 COULD BE CORRUPTED BY A *CORRECT* MIGRATION, AND HOW
     EACH IS REFUSED HERE (VAEL R4):
-      (i)   backfill from drew_approved alone -> "#5: Drew approved one thing",
+      (i)   backfill from owner_approved alone -> "#5: the owner approved one thing",
             and the loss is erased. REFUSED: approval_audit_log is read FIRST and
-            drew_approved only fills gaps, so the three dropped commands survive
+            owner_approved only fills gaps, so the three dropped commands survive
             as their own events.
       (ii)  backfill from the audit log and MERGE the four titles into the
-            report -> "#5: Drew approved four things", asserting something that
+            report -> "#5: the owner approved four things", asserting something that
             never happened. REFUSED: each audit row becomes its OWN event with
             its own outcome; three are `discarded`, and nothing merges them.
       (iii) key the unit on (metric, work) -> report #4's successful
@@ -1867,7 +1867,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
             one. REFUSED: units are keyed on (report, proposal); the (metric,
             work) pair is stored as `suppression_key`, non-unique, never an
             identity.
-    And fourth, mechanically: drew_approved has at least two incompatible shapes
+    And fourth, mechanically: owner_approved has at least two incompatible shapes
     across the seven rows. Report #2 is {"empty_report_dismissed": ...} with no
     `approved` key and report #7 is NULL. Both are handled EXPLICITLY below and
     the first is reported as a LOUD SKIP -- R8.
@@ -1896,7 +1896,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
 
         reports = conn.execute(
             "SELECT id, month, status, created_at, proposed_enhancements, "
-            "       proposed_deprecations, drew_approved "
+            "       proposed_deprecations, owner_approved "
             "  FROM self_eval_reports ORDER BY id").fetchall()
 
         # ---- 1. UNITS -------------------------------------------------------
@@ -2025,7 +2025,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                                 add_event(uid, "approved", a["created_at"],
                                           "approval_audit_log", aid)
                     elif "already reviewed" in oj:
-                        # THE 2026-08-02 LOSS, PRESERVED. Drew decided; the
+                        # THE 2026-08-02 LOSS, PRESERVED. The owner decided; the
                         # per-report status gate discarded it into a log nobody
                         # reads. The unit stays OPEN.
                         add_event(uid, "discarded", a["created_at"],
@@ -2072,19 +2072,19 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                                                  else "self_eval_reports.created_at "
                                                       "(enacted_at was NULL)")})
 
-        # ---- 4. drew_approved, LAST and GAP-FILLING ONLY ---------------------
+        # ---- 4. owner_approved, LAST and GAP-FILLING ONLY ---------------------
         for r in reports:
             rid = int(r["id"])
-            raw = r["drew_approved"]
+            raw = r["owner_approved"]
             if raw is None:
-                res.notes.append(f"report #{rid}: drew_approved is NULL — no review "
+                res.notes.append(f"report #{rid}: owner_approved is NULL — no review "
                                  f"recorded (not an error)")
                 continue
             try:
                 data = json.loads(raw)
             except (ValueError, json.JSONDecodeError) as e:
                 res.loud_skips.append({
-                    "report_id": rid, "reason_code": "malformed_drew_approved_json",
+                    "report_id": rid, "reason_code": "malformed_owner_approved_json",
                     "reason": f"{type(e).__name__}: {e}"})
                 continue
             if not isinstance(data, dict) or "approved" not in data:
@@ -2092,7 +2092,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                 # report #2, and in this codebase it raises inside a swallow.
                 # Here it is reported in the migration's output instead.
                 res.loud_skips.append({
-                    "report_id": rid, "reason_code": "drew_approved_missing_approved_key",
+                    "report_id": rid, "reason_code": "owner_approved_missing_approved_key",
                     "reason": (f"shape is {sorted(data) if isinstance(data, dict) else type(data).__name__}"
                                f" — no 'approved' key; this row records a hand-written "
                                f"dismissal, not a review, and NO decision is inferred from it")})
@@ -2103,7 +2103,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                 if uid is None:
                     add_exception("self_eval_reports", rid, f"self-eval:{rid}",
                                   "approved_title_not_a_proposal",
-                                  f"{title!r} in drew_approved.approved is not a "
+                                  f"{title!r} in owner_approved.approved is not a "
                                   f"proposal on report #{rid}")
                     continue
                 already = conn.execute(
@@ -2112,14 +2112,14 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                 if not already:
                     add_event(uid, "approved",
                               str(data.get("reviewed_at") or r["created_at"]),
-                              "drew_approved", rid)
+                              "owner_approved", rid)
             for entry in (data.get("rejected") or []):
                 title = entry.get("title") if isinstance(entry, dict) else entry
                 uid = units_by_rt.get((rid, str(title)))
                 if uid is None:
                     add_exception("self_eval_reports", rid, f"self-eval:{rid}",
                                   "rejected_title_not_a_proposal",
-                                  f"{title!r} in drew_approved.rejected is not a "
+                                  f"{title!r} in owner_approved.rejected is not a "
                                   f"proposal on report #{rid}")
                     continue
                 already = conn.execute(
@@ -2128,7 +2128,7 @@ def migrate(db: Optional[str] = None, *, dry_run: bool = True,
                 if not already:
                     add_event(uid, "declined",
                               str(data.get("reviewed_at") or r["created_at"]),
-                              "drew_approved", rid)
+                              "owner_approved", rid)
 
         # ---- 5. ATTENTION SEED ----------------------------------------------
         # first_seen_at is the REPORT's creation instant, not migration time:

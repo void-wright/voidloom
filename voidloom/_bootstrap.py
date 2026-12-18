@@ -5,7 +5,7 @@ already laid down here?* — WITHOUT importing a single heavy dependency. It is 
 first thing a fresh install runs, and it must succeed on a bare host that has no
 torch, no models, and maybe not even the DB yet.
 
-Hard rules (plan #6042):
+Hard rules (from the plan):
   * **Cannot import torch / an embedder / claude_memory.** Everything here is Python
     stdlib + best-effort subprocess to ``nvidia-smi``. (We deliberately do NOT
     ``import claude_memory`` — even though importing it happens to be torch-free
@@ -17,7 +17,7 @@ Hard rules (plan #6042):
   * **Deterministic + fail-graceful.** Every probe degrades to a safe default;
     the function always returns a dict and never raises.
 
-Tier semantics (matches the two-tier embedding doctrine, engine #4258):
+Tier semantics (matches the two-tier embedding doctrine in the engine):
   * ``gpu``   — a CUDA GPU is visible AND torch is importable would be possible.
                 Bootstrap reports the GPU facts; it does not *load* torch.
   * ``cpu``   — no CUDA GPU visible (laptop / teammate handoff tier).

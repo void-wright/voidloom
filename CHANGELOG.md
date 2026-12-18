@@ -6,6 +6,50 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-18
+
+A cleanup release: nothing a new install lays or builds names the system's first owner or persona, cites a private
+memory number, or keeps a machine path in its run records.
+
+### Changed (breaking)
+
+- **migration_049: the owner's columns and values read `owner_*`.** `dream_log.owner_flagged_interesting`,
+  `council_sessions.owner_input`, `arcane_manifests.owner_addendum`, `self_eval_reports.owner_approved`, the status
+  value `owner_reviewed`, the evidence value `owner_approved`, and the bridge tier `twin-wsl`. An older brain is
+  upgraded in place before any migration file runs, so no file reads as unapplied and re-runs: one `BEGIN IMMEDIATE`,
+  `ALTER TABLE ... RENAME COLUMN`, exact schema-text edits, the stored values mapped, every row of the touched tables
+  hashed before and after, whole-database checks, recorded in `schema_migrations`, read back on a new connection.
+  It discovers the old handle from the brain itself and aborts with nothing changed if it finds more than one; the
+  migrator then runs no migration file and says why. `marks.rollback_049(db, handle, persona)` is the reverse edit;
+  the release keeps no copy of the old names, so the caller passes them. Doctor reports it under `brain_label`.
+- **The legacy aliases are gone.** `monthly_self_eval.drew_review`, `surface_pending_for_drew`,
+  `arcane_manifest.add_drew_voice`, `council.add_drew_input`, the result keys `drew_flagged` and `drew_interest_ratio`,
+  and the reason code `malformed_drew_approved_json` (now `malformed_owner_approved_json`). Use the `owner_` names.
+- **Legacy council and lens slugs come from the brain, not the code.** A brain that stored the first installation's
+  speaker or lens slugs names them in its own `legacy_aliases.json` beside its database
+  (`{"speakers": {...}, "lenses": {...}}`); without that file every slug reads as it is. migrations 047 and 048 read
+  the old labels and names from the brain's own schema text; `rollback_048` takes the persona and handle.
+- **The blank seed carries migration_049.** The migration files' comments name nobody.
+
+### Fixed
+
+- **Run records keep no machine path.** `sleep_loop_runs.config_snapshot`, `dream_batches.config_snapshot` and
+  `map_generation_log.output_path` write the brain's folder as `<brain>` and the home folder as `~` (new
+  `organs/row_paths.py`).
+- **A playbook candidate keeps the outside mark.** `dream_pipeline._emit_playbook` counts its project's outside-marked
+  procedures as parents too, so a candidate drawn from a pattern that held outside text is marked (9 of 9 derived
+  writers now carry the mark on the planted case).
+- **The cognitive map renders an empty brain.** Its staleness rings drew a share of nothing and raised; they now draw
+  nothing and the legend reads `n/a`.
+- **Laid files carry no memory citations or home paths.** Comments and docstrings that cited private memory numbers
+  or named the owner were rewritten; the twin's database path is built from parts; the leak gate's path rule covers a
+  WSL-mounted user folder on any drive letter. The laid README names the copyright holder through NOTICE.
+
+### Not in this release (carried)
+
+- The model cache gains a key per database path (item 5).
+- A plain store with source ids keeps the outside mark but not the importance cap (item 6).
+
 ## [1.2.1] — 2026-11-26
 
 ### Added

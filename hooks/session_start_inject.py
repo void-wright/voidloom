@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SessionStart hook — the GUARANTEE layer (Council #4819).
+"""SessionStart hook — the GUARANTEE layer (a council ruling).
 
 Wired into Claude Code's settings.json hooks.SessionStart. It emits a SINGLE
 JSON envelope with a DUAL output:
@@ -9,8 +9,8 @@ JSON envelope with a DUAL output:
       2. THAT a Voidloom memory brain exists + HOW to use it (recall/store)
       3. A few priming memories so context starts warm
   * systemMessage -> the Voidloom BANNER, which Claude Code prints to the
-    USER's TERMINAL. (Root cause #6022: the old plain-stdout banner reached
-    only the model context and NEVER the terminal; the HARD gate #168 confirmed
+    USER's TERMINAL. (Root cause: the old plain-stdout banner reached
+    only the model context and NEVER the terminal; a HARD gate confirmed
     systemMessage carries ANSI truecolor + multi-line + Unicode to the screen.)
 
 This is the "force-load your context so you become you every time" mechanism —
@@ -155,7 +155,8 @@ def _twin_db_path(rtier: str) -> str:
         return str(Path(wh) / ".claude" / "memory" / "claude_memory.db")
     win_user = os.environ.get("WIN_USER") or os.environ.get("USERNAME")
     if win_user:
-        return f"/mnt/c/Users/{win_user}/.claude/memory/claude_memory.db"
+        # the C: drive's user folder as WSL mounts it, built from parts like the WIN_HOME branch above
+        return str(Path("/mnt") / "c" / "Users" / win_user / ".claude" / "memory" / "claude_memory.db")
     return ""
 
 
@@ -169,13 +170,13 @@ def _twin_db_path(rtier: str) -> str:
 def emit_envelope(preamble: str, banner: Optional[str] = None) -> None:
     """The ONE hardened writer for the SessionStart hook.
 
-    Emits a SINGLE JSON object on stdout with a DUAL output (Council #4819,
-    visibility fix #6022):
+    Emits a SINGLE JSON object on stdout with a DUAL output (the council ruling
+    and its visibility fix):
       * hookSpecificOutput.additionalContext  -> the persona/brain PREAMBLE,
         injected into the MODEL's context (so the session becomes itself).
       * systemMessage                          -> the Voidloom BANNER, which
-        Claude Code prints to the USER's TERMINAL (the channel the HARD gate
-        #168 confirmed carries ANSI truecolor + multi-line + Unicode). The old
+        Claude Code prints to the USER's TERMINAL (the channel a HARD gate
+        confirmed carries ANSI truecolor + multi-line + Unicode). The old
         plain-stdout banner reached only the model context, never the terminal.
 
     The banner is included ONLY when it is a non-empty string; if banner
@@ -219,8 +220,8 @@ def _banner_color_mode() -> str:
     SGR sequences against 0 today).
 
     systemMessage is the ONE channel whose contract guarantees the escape
-    sequences reach Drew's terminal -- ANSI + multiline + Unicode survival was
-    hard-gated and confirmed (#168, #6162). We cannot DETECT the user's terminal
+    sequences reach the owner's terminal -- ANSI + multiline + Unicode survival was
+    hard-gated and confirmed. We cannot DETECT the user's terminal
     from inside a non-TTY process, so on this channel we CHOOSE, which is exactly
     what force_mode exists for. VOIDLOOM_COLOR overrides for a terminal that
     cannot take it.

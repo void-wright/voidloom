@@ -227,10 +227,10 @@ def test_corpus_presence():
     check(r["classification"] == "BROAD", "only over-common hit -> BROAD (not SCOREABLE)")
     check(r["scoreable_terms"] == [], "BROAD has no distinctive terms")
 
-    # The #3952 OR-of-everything anti-pattern: a single over-common term must NOT
+    # The OR-of-everything anti-pattern: a single over-common term must NOT
     # make the query measurable.
     r = corpus_presence.classify_query(conn, "commonword", total)
-    check(r["classification"] == "BROAD", "lone over-common term -> BROAD (the #3952 trap caught)")
+    check(r["classification"] == "BROAD", "lone over-common term -> BROAD (the OR-of-everything trap caught)")
 
     # Summary denominators are honest
     results = corpus_presence.classify_queries(conn, [

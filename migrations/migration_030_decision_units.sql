@@ -10,7 +10,7 @@
 -- `NOT NULL REFERENCES self_eval_reports(id)` across 9 live rows and carries its own
 -- overlapping status vocabulary ('pending','enacted','failed','deferred'). Rollback
 -- would stop being a DROP TABLE and become a forensic reconstruction OF THE VERY
--- RECORD that proves Drew's decisions were eaten. So: derived state is computed
+-- RECORD that proves the owner's decisions were eaten. So: derived state is computed
 -- ALONGSIDE the stored column (see v_report_derived_state) and the two are asserted
 -- to agree by decision_units.assert_status_agreement().
 --
@@ -37,7 +37,7 @@
 -- "Activate L3-C7-cross-tier-bridges" was approved on report #4 (2026-07-01,
 -- succeeded) and again on report #5 (2026-08-02, discarded). A (metric, work)
 -- identity MERGES those two and the success absorbs the failure — and that pair
--- is the only durable proof the tool ate Drew's decisions. The model's dedup
+-- is the only durable proof the tool ate the owner's decisions. The model's dedup
 -- would BE the loss.
 CREATE TABLE IF NOT EXISTS decision_units (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,15 +64,15 @@ CREATE INDEX IF NOT EXISTS idx_dunit_surface     ON decision_units(surface);
 -- The four outcomes, each with the row that would look different if it were false
 -- (VAEL's executable form of the governing principle) and the code path that
 -- writes that row -- confirmed in every case NOT to be the path that decides:
---   approved  <- self_eval_reports.drew_approved.approved[] / an audit approve row
---                with outcome_status='ok'   [writer: drew_review / the CLI dispatch]
---   declined  <- drew_approved.rejected[]   / an audit reject row, outcome ok
---                                            [writer: drew_review / CLI dispatch]
+--   approved  <- self_eval_reports.owner_approved.approved[] / an audit approve row
+--                with outcome_status='ok'   [writer: owner_review / the CLI dispatch]
+--   declined  <- owner_approved.rejected[]   / an audit reject row, outcome ok
+--                                            [writer: owner_review / CLI dispatch]
 --   enacted   <- self_eval_enacted_proposals.status='enacted' AND a non-null
 --                enacted_memory_id pointing at a real memories row
 --                                            [writer: enact_approved]
 --   discarded <- an approval_audit_log row with outcome_status='error' whose
---                outcome_json names "already reviewed" -- i.e. Drew decided and
+--                outcome_json names "already reviewed" -- i.e. the owner decided and
 --                the system dropped it       [writer: write_audit, from the CLI]
 -- No closure state (verified/refuted/stale/wont-do) appears here: those are G3
 -- and are deliberately OUT of this round's scope.
@@ -84,14 +84,14 @@ CREATE TABLE IF NOT EXISTS decision_events (
     decided_at      TEXT    NOT NULL,
     -- (applied history: every live writer passes the actor since 2026-10-26, derived from
     -- VOIDLOOM_ACTOR / the OS user, or 'policy:auto'; this default is no longer reached)
-    actor           TEXT    NOT NULL DEFAULT 'drew',
+    actor           TEXT    NOT NULL DEFAULT 'owner',
     -- WHICH record proves this event. The migration NEVER merges two records into
     -- one event: report #5's four commands stay four events precisely because each
     -- carries its own approval_audit_log rowid.
     evidence_source TEXT    NOT NULL
                     CHECK (evidence_source IN ('approval_audit_log',
                                                'self_eval_enacted_proposals',
-                                               'drew_approved', 'live')),
+                                               'owner_approved', 'live')),
     evidence_rowid  INTEGER DEFAULT NULL,
     detail_json     TEXT    DEFAULT NULL,
     recorded_at     TEXT    NOT NULL DEFAULT (datetime('now')),
@@ -262,7 +262,7 @@ SELECT
                       AS declined_count,
     (SELECT COUNT(*) FROM decision_events e WHERE e.unit_id = u.id AND e.outcome = 'enacted')
                       AS enacted_count,
-    -- A DISCARDED event is Drew deciding and the system dropping it. It is
+    -- A DISCARDED event is the owner deciding and the system dropping it. It is
     -- recorded, and it deliberately does NOT close the unit: the decision still
     -- has to be made, and the pair (decided, still open) is the proof.
     (SELECT COUNT(*) FROM decision_events e WHERE e.unit_id = u.id AND e.outcome = 'discarded')

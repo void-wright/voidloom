@@ -39,8 +39,8 @@ Contract (mirrors the sibling organs exactly):
   * Stamps provenance: ``rerank_info["diversity"]`` (capped_from/capped_to/
     mmr_dropped/placement) + a per-result ``diversity_rank``.
 
-THE BUILD-NOW-DORMANT LANE ARCHITECTURE (Drew's scale-by-construction call)
---------------------------------------------------------------------------
+THE BUILD-NOW-DORMANT LANE ARCHITECTURE (the owner's scale-by-construction call)
+--------------------------------------------------------------------------------
 The genuine "don't recode later" need is the *lane-pluggable fusion
 architecture*, NOT a sparse index over ~5.9K rows (dead VRAM today). So this
 module ALSO defines, fully tested but inert at the current corpus size:

@@ -11,20 +11,20 @@ touching the canonical engine.
 > server.
 
 Licensed under the Apache License, Version 2.0 — see [`../LICENSE`](../LICENSE)
-and [`../NOTICE`](../NOTICE). Copyright 2026 Andrew Grainger d/b/a Voidwright.
+and [`../NOTICE`](../NOTICE), which name the copyright holder.
 
 > **One engine. One facade.** Deleting the `voidloom/` package leaves
 > `claude_memory.py` byte-for-byte untouched. Clean rollback by construction.
 
 ## Why it exists (design spine — council-ruled)
 
-| Decision | What it means | Ref |
-|---|---|---|
-| **Facade, not fork** | Imports `claude_memory` and calls its `cmd_*` entry points. Never shells out, never duplicates engine logic. | #6042, #6047 |
-| **Lazy heavy imports** | `bootstrap` / `agent-context` / `doctor` (happy path) are **stdlib-pure** — no torch/jina. Heavy modules load only inside `recall` / `store`. This is what lets *install* differ from *onboard*. | #6042 |
-| **Self-describing** | `voidloom agent-context` emits a compact (~960-token) machine-readable manifest so a fresh LLM discovers the toolkit. Modeled on Cloudflare's `cf agent-context`. | #6044, #1399 |
-| **Locality-as-auth** | Ungated locally **because** gated on the local filesystem. The local-FS guard *is* the auth model — core behaviour, not deferred security. | #6105 |
-| **Structured envelopes** | Every verb emits `{status: ok|error|refused, code, data}`. Assert on `status` + `code`, never on substring error text. | #6042 |
+| Decision | What it means |
+|---|---|
+| **Facade, not fork** | Imports `claude_memory` and calls its `cmd_*` entry points. Never shells out, never duplicates engine logic. |
+| **Lazy heavy imports** | `bootstrap` / `agent-context` / `doctor` (happy path) are **stdlib-pure** — no torch/jina. Heavy modules load only inside `recall` / `store`. This is what lets *install* differ from *onboard*. |
+| **Self-describing** | `voidloom agent-context` emits a compact (~960-token) machine-readable manifest so a fresh LLM discovers the toolkit. Modeled on Cloudflare's `cf agent-context`. |
+| **Locality-as-auth** | Ungated locally **because** gated on the local filesystem. The local-FS guard *is* the auth model — core behaviour, not deferred security. |
+| **Structured envelopes** | Every verb emits `{status: ok|error|refused, code, data}`. Assert on `status` + `code`, never on substring error text. |
 
 ## Install (no pip required — runs in place)
 
@@ -281,5 +281,5 @@ voidloom/
 
 ## Licence
 
-Apache License, Version 2.0 — see [`../LICENSE`](../LICENSE) and [`../NOTICE`](../NOTICE).
-Copyright 2026 Andrew Grainger d/b/a Voidwright.
+Apache License, Version 2.0 — see [`../LICENSE`](../LICENSE) and [`../NOTICE`](../NOTICE), which name the
+copyright holder.

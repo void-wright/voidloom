@@ -28,7 +28,7 @@ Profiles
 The template config file ships with three profiles:
 
 - ``desktop``  — Qwen3-Embedding-0.6B on GPU, WSL2 cron, full power (Tier 1, a desktop)
-- ``laptop``   — Nomic v1.5 on CPU, systemd-only cron, portable (Tier 2, Drew's laptop)
+- ``laptop``   — Nomic v1.5 on CPU, systemd-only cron, portable (Tier 2, the owner's laptop)
 - ``teammate`` — Nomic v1.5 on CPU, no cron, blank persona (Tier 3, teammates)
 
 The active profile is selected via ``WIZARD_PROFILE`` env var or the
@@ -36,8 +36,8 @@ The active profile is selected via ``WIZARD_PROFILE`` env var or the
 overridden on top of a profile.
 
 Design references:
-  - Memory #4032 (brain power tiers)
-  - Memory #3674 (WSL2 HYBRID cron pattern)
+  - The brain power tiers
+  - The WSL2 hybrid cron pattern
   - The install lock chooses a brain's tier (organs/embedder_lock.py); these fields only report a default
 """
 

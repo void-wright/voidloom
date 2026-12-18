@@ -51,7 +51,7 @@ letter.)*
 | **e) Not now** | Nothing. The brain simply does not think overnight | — | — |
 | **f) Other** (a model on your own computer, or another tool) | Usually nothing, since a model on your own computer needs no sign-in | — | — |
 
-`~` means **your home folder** (for example `/home/yourname`). `~/.voidloom/thinker/` is
+`~` means **your home folder** (on Linux, the folder under `/home` named after your account). `~/.voidloom/thinker/` is
 created by the installer (or by `voidloom thinker login`) with permissions that only you can open.
 
 ### Get the program first

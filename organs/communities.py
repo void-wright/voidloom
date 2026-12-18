@@ -5,7 +5,7 @@ Auto-group memories into real *themes* for the cognitive map. The existing
 ``cognitive_map.py`` clusters by metadata (kind / project / tag GROUP BY) -- a
 structural view. This organ adds the COMPLEMENTARY view: graph-topology
 communities mined from the *settled* temporal-edge graph. The council ruling
-(memory #5829) is explicit: Leiden **AUGMENTS, never replaces** the GROUP BY
+is explicit: Leiden **AUGMENTS, never replaces** the GROUP BY
 clustering -- "the best dashboard panel is where the two lenses disagree".
 
 E was SPLIT into E-COMM + E-PRED (fusing them lets the safe half smuggle the

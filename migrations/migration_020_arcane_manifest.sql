@@ -9,13 +9,13 @@
 -- Schema version: 3.12-L4-arcane-manifest
 --
 -- Design notes:
---   - manifest_content holds the full prose narrative (MILAMBER's synthesis).
+--   - manifest_content holds the full prose narrative (the synthesizer's synthesis).
 --   - sections holds per-speaker JSON so individual voices can be re-read.
 --   - council_session_id is OPTIONAL — the manifest MAY be generated
 --     outside a formal council session (e.g., first ever manifest).
 --   - manifest_memory_id links the final manifest to its memory record
 --     so recall can surface it.
---   - drew_addendum is Drew's optional closing voice (Round 3 equivalent).
+--   - owner_addendum is the owner's optional closing voice (Round 3 equivalent).
 --   - data_snapshot stores the JSON of gathered quarter data so the
 --     manifest is self-documenting (what data was available at generation).
 
@@ -37,14 +37,14 @@ CREATE TABLE IF NOT EXISTS arcane_manifests (
     -- Optional link to the memory storing this manifest
     manifest_memory_id INTEGER DEFAULT NULL,
 
-    -- The full prose document (MILAMBER's final synthesis)
+    -- The full prose document (the synthesizer's final synthesis)
     manifest_content TEXT NOT NULL,
 
     -- Per-speaker sections: JSON array of {speaker, section_title, section_content}
     sections TEXT NOT NULL,
 
-    -- Drew's optional closing voice
-    drew_addendum TEXT DEFAULT NULL,
+    -- The owner's optional closing voice
+    owner_addendum TEXT DEFAULT NULL,
 
     -- Word count of manifest_content (for tracking narrative growth)
     word_count INTEGER DEFAULT 0,
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS arcane_manifests (
 
     -- Lifecycle
     status TEXT NOT NULL DEFAULT 'draft'
-        CHECK(status IN ('draft', 'final', 'drew_reviewed')),
+        CHECK(status IN ('draft', 'final', 'owner_reviewed')),
 
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     finalized_at TEXT DEFAULT NULL

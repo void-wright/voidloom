@@ -6,7 +6,7 @@
 -- (C2 Kind Taxonomy bumps to 2.1; C4 Temporal Edges to 2.2)
 --
 -- Depends on: memories table (base schema), migration_001_fts5.sql (schema 2.0)
--- Phase 0 design: memory #3914 (temporal edges design), #3816 (bitemporal pattern)
+-- Phase 0 design: the temporal edges design and the bitemporal pattern
 
 -- The memory_edges table stores typed directed edges between memories.
 -- Each edge has bitemporal validity:

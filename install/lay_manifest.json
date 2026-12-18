@@ -7,29 +7,29 @@
   ],
   "counts": {
    "by_component": {
-    "core": 561,
+    "core": 565,
     "council": 6,
     "forge": 12
    },
    "by_platform": {
-    "all": 516,
+    "all": 520,
     "posix": 60,
     "windows": 3
    },
    "by_root": {
-    "brain": 264,
+    "brain": 267,
     "home": 2,
-    "null": 294,
+    "null": 295,
     "skills": 19
    }
   },
-  "derived_at_head": "6becbd0",
+  "derived_at_head": "a17babb",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
-  "entries": 579,
+  "entries": 583,
   "not_laid": {
    "declared": {
     "voidloom/tests/": {
-     "count": 283,
+     "count": 284,
      "reason": "the package's test suite is a CHECKOUT surface: it derives its population from `git ls-files` and skips or refuses outside a checkout, so it is run from the package, never from a laid brain; and its gate files necessarily carry the needles and planted faults they gate. Runtime self-tests live in organs/."
     }
    },
@@ -46,7 +46,7 @@
     "install.sh",
     "uninstall.sh"
    ],
-   "total": 294
+   "total": 295
   },
   "platforms": [
    "all",
@@ -137,13 +137,13 @@
    "src": ".github/workflows/leak-gate.yml"
   },
   {
-   "bytes": 6296,
+   "bytes": 6281,
    "component": "core",
    "dst": ".github/workflows/mac-cpu-route.yml",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "8b8b7319fc8d4ab2153957e5e33679481f760f8939d5ba117e72e3f2142c5a5b",
+   "sha256": "d1cdfeb8f276764ecfd5488683b026ae30b713a30c41fc7b1887c461afca9ba7",
    "src": ".github/workflows/mac-cpu-route.yml"
   },
   {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 66966,
+   "bytes": 70288,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "71b36a2c12a33fd21ee0617fb0ba2a38378f61b9b3120f8e747bd1c1e96e71ad",
+   "sha256": "7ce23bab598d72d9446905f89dd4b9e9a9ac0a7c61fc406c7157d1fa980611da",
    "src": "CHANGELOG.md"
   },
   {
@@ -187,13 +187,13 @@
    "src": "CODE_OF_CONDUCT.md"
   },
   {
-   "bytes": 3169,
+   "bytes": 3214,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "579e078c655fa2e8257fa6deddcec057438560caf6e34358605bbec7b760dfa3",
+   "sha256": "c9d538f6b50c90f55d8d653664ffbcc1433dfe1a6255f6c4c89aadd15385319f",
    "src": "COMPAT.json"
   },
   {
@@ -217,13 +217,13 @@
    "src": "LICENSE"
   },
   {
-   "bytes": 5325,
+   "bytes": 4997,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "188a38f39abd6f7102cee552c67a40dedbe6f303e0c4b5e097d01840d60f9a6d",
+   "sha256": "ca2c20a248f36267fe5816fe08aa5484cbf69cf3d3c1f3bf26e4aa4697e9b623",
    "src": "NOTICE"
   },
   {
@@ -247,13 +247,13 @@
    "src": "SECURITY.md"
   },
   {
-   "bytes": 37930,
+   "bytes": 37867,
    "component": "core",
    "dst": "capability/detect.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "2ae313a71674c0b3bc8de896a8fbe2856e6c40d09fd5473bfd8d8a8d97aa6a6f",
+   "sha256": "3a24c572a73c868b563c6a72c52056d674b246e8ebb50300c36d150a4697be87",
    "src": "capability/detect.py"
   },
   {
@@ -277,13 +277,13 @@
    "src": "cron/_config_dir.sh"
   },
   {
-   "bytes": 28070,
+   "bytes": 28048,
    "component": "core",
    "dst": "cron/platform-detection.sh",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "1b642e53ab039a3bf6aaed431886bfdfa6b2ae880feedff3ab655046ed5ba192",
+   "sha256": "7d987f5dc678eb87588b1298f2c459611051801d14e43786b42c9749e76850d7",
    "src": "cron/platform-detection.sh"
   },
   {
@@ -297,73 +297,73 @@
    "src": "cron/setup-anti-recency-cron.sh"
   },
   {
-   "bytes": 1741,
+   "bytes": 1726,
    "component": "core",
    "dst": "cron/setup-arcane-manifest-cron.sh",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "2b1958443374cecc1207ea85d4d2a86f8e6a8b5ea6f69d8472289c1a4502aadd",
+   "sha256": "547966ab75de2601df9b008f7f5ff07d23f361995db2d01f261418966a078a7b",
    "src": "cron/setup-arcane-manifest-cron.sh"
   },
   {
-   "bytes": 3676,
+   "bytes": 3661,
    "component": "core",
    "dst": "cron/setup-counterfactual-revisit-cron.sh",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "f5474b3c5d528a93cc664f44a2b2aab137ed98a64ceeace591da258612e6e1be",
+   "sha256": "36841245bbfdf6e1ad1a240d6bb97af1ec96f586412871f2ce37b12c05fe234f",
    "src": "cron/setup-counterfactual-revisit-cron.sh"
   },
   {
-   "bytes": 4241,
+   "bytes": 4226,
    "component": "core",
    "dst": "cron/setup-dreaming-cron.sh",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "a8b8ffb4eaa5d94ddd790718095f48238bd4d999e70cb2f6f4d217574ed19cab",
+   "sha256": "d0f3ba511cd8bf275ac7e22775eb816821d7eebb3f65a2aed4f36ed2e7cd1aff",
    "src": "cron/setup-dreaming-cron.sh"
   },
   {
-   "bytes": 2919,
+   "bytes": 2904,
    "component": "core",
    "dst": "cron/setup-gap-mapping-cron.sh",
    "exec": true,
    "platform": "posix",
    "root": "brain",
-   "sha256": "1ff7cbd4c5ca5d959a0f12004f50ea5023ea2b71fee0935d86aa93055da70fb6",
+   "sha256": "1828baec302c0eb97af98e117f023293bd0f8216696d7362412381c6d97b9a2a",
    "src": "cron/setup-gap-mapping-cron.sh"
   },
   {
-   "bytes": 2933,
+   "bytes": 2918,
    "component": "core",
    "dst": "cron/setup-self-eval-cron.sh",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "d5c001bfcc97f37ad71e35202ce25f9e2b4c0f51ba3ac564ae987325e61685cc",
+   "sha256": "02f3d36a36e0091473f9bc068501891cc56fa02e65c67385b404a5b833535421",
    "src": "cron/setup-self-eval-cron.sh"
   },
   {
-   "bytes": 2841,
+   "bytes": 2826,
    "component": "core",
    "dst": "cron/setup-skill-graduation-cron.sh",
    "exec": true,
    "platform": "posix",
    "root": "brain",
-   "sha256": "5472320f0fc870e41953fb0bea2daa383f2ee22a1e3780bbaab1d3a9ffd72143",
+   "sha256": "1701e3505006ab07e077de550d60051364763584270b1aa31dbcaa1e4fc903a9",
    "src": "cron/setup-skill-graduation-cron.sh"
   },
   {
-   "bytes": 3447,
+   "bytes": 3432,
    "component": "core",
    "dst": "cron/setup-sleep-loop-cron.sh",
    "exec": true,
    "platform": "posix",
    "root": "brain",
-   "sha256": "61e56e682c75508edafd3e849da51a5303b16a450b15d579b4596aecd2070b48",
+   "sha256": "35212eb1eb94d0da4758f52461814f8deee40b3f3a0100d481902301a4159f85",
    "src": "cron/setup-sleep-loop-cron.sh"
   },
   {
@@ -397,13 +397,13 @@
    "src": "cron/wizard-library-affect-probe.service"
   },
   {
-   "bytes": 834,
+   "bytes": 819,
    "component": "core",
    "dst": "cron/wizard-library-affect-probe.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "56ed179930f9380f5be0f3b7ff804eb01cb4a2cabf53f3c579e804204f17ac52",
+   "sha256": "a44a376533a36aa0c2704a2550579e5da2ec478d6f22367e15e54cf51e8fbdfe",
    "src": "cron/wizard-library-affect-probe.timer"
   },
   {
@@ -417,13 +417,13 @@
    "src": "cron/wizard-library-anti-recency.service"
   },
   {
-   "bytes": 544,
+   "bytes": 529,
    "component": "core",
    "dst": "cron/wizard-library-anti-recency.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "485057fd217bafb9b9daa70e57bbda5e19639ce7cae23bb06a828f4f3c1f5bfd",
+   "sha256": "2653d7de7f77d2aaf00eb8106278a2ea1526fccc210991a6394bf05730329f4d",
    "src": "cron/wizard-library-anti-recency.timer"
   },
   {
@@ -437,13 +437,13 @@
    "src": "cron/wizard-library-arcane-manifest.service"
   },
   {
-   "bytes": 652,
+   "bytes": 637,
    "component": "core",
    "dst": "cron/wizard-library-arcane-manifest.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "c3b4fc99e4ee6dec600821531526c8750090f2d4e387d4aab63f534849f53fa6",
+   "sha256": "a2567b8e292657de46de36ba7efb8a10d4e465e7eebf25f238d6650053568304",
    "src": "cron/wizard-library-arcane-manifest.timer"
   },
   {
@@ -477,13 +477,13 @@
    "src": "cron/wizard-library-cognitive-map.service"
   },
   {
-   "bytes": 477,
+   "bytes": 462,
    "component": "core",
    "dst": "cron/wizard-library-cognitive-map.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "aa27f1e2cc6dbd2f156785bf8e98826f4d093165fd1b5a103f38355958d68f02",
+   "sha256": "1b99e6b198d807fc69d3c847e8c89b6454d98285792fb4643fee1c52327f1e32",
    "src": "cron/wizard-library-cognitive-map.timer"
   },
   {
@@ -497,13 +497,13 @@
    "src": "cron/wizard-library-counterfactual-revisit.service"
   },
   {
-   "bytes": 658,
+   "bytes": 643,
    "component": "core",
    "dst": "cron/wizard-library-counterfactual-revisit.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "98792cf8d1171920bd49d03bb8f523b4fc4a84599d6d537fcc4f0b267e4abac0",
+   "sha256": "f7e547cef1dfa4070af3c96b68f630536ad65f17597fad3a3913b80d540aa3e3",
    "src": "cron/wizard-library-counterfactual-revisit.timer"
   },
   {
@@ -527,23 +527,23 @@
    "src": "cron/wizard-library-dream-daytime.timer"
   },
   {
-   "bytes": 1838,
+   "bytes": 1836,
    "component": "core",
    "dst": "cron/wizard-library-dreaming.service",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "b161c4195d66700d51e4745c52e2104ea1004c3ea75222a7cb76f817fcf1f561",
+   "sha256": "210e097dba25a1178713596216ee21f8d123a0307ff1a24bf3308a1d5039e51b",
    "src": "cron/wizard-library-dreaming.service"
   },
   {
-   "bytes": 422,
+   "bytes": 407,
    "component": "core",
    "dst": "cron/wizard-library-dreaming.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "a97b9976bb52752667a314a47ed8e6c50407f688e1bd6ed99f230a8344d5826f",
+   "sha256": "d56a3f206614324c6f10d59c92dd4bdacae662b422f651753f292a0f6f577d3e",
    "src": "cron/wizard-library-dreaming.timer"
   },
   {
@@ -577,13 +577,13 @@
    "src": "cron/wizard-library-gap-mapping.service"
   },
   {
-   "bytes": 379,
+   "bytes": 364,
    "component": "core",
    "dst": "cron/wizard-library-gap-mapping.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "dfe50d13827946cdb6ef52c9bcea9b39810a37a297275e293ab207adaab13c1d",
+   "sha256": "eadd17feb687207babcbd270fcd4144df05331dc41765a52fd0ddb2f990e8f4e",
    "src": "cron/wizard-library-gap-mapping.timer"
   },
   {
@@ -597,13 +597,13 @@
    "src": "cron/wizard-library-gap-research.service"
   },
   {
-   "bytes": 490,
+   "bytes": 475,
    "component": "core",
    "dst": "cron/wizard-library-gap-research.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "15ad54633c52eae1c1dcdae9b3035e096203574d3a0220eb4d035a983c8d3aab",
+   "sha256": "60c70efc5628d089d03588e71ae67913c92d18920fafeb09fa00b8ac2e58ee7e",
    "src": "cron/wizard-library-gap-research.timer"
   },
   {
@@ -657,13 +657,13 @@
    "src": "cron/wizard-library-pre-cognitive.service"
   },
   {
-   "bytes": 910,
+   "bytes": 895,
    "component": "core",
    "dst": "cron/wizard-library-pre-cognitive.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "19cd056236209fb472e61c7b420a0f699a8b987a26a1e4ae49dc69fea1718a71",
+   "sha256": "f22361d895bd2f1c0b136010dbc334811ee427fa8101930362dd40174bd50f4a",
    "src": "cron/wizard-library-pre-cognitive.timer"
   },
   {
@@ -677,13 +677,13 @@
    "src": "cron/wizard-library-self-eval.service"
   },
   {
-   "bytes": 386,
+   "bytes": 371,
    "component": "core",
    "dst": "cron/wizard-library-self-eval.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "82bc2f78cf6dbefbff2db827ec7e89e250c24f74000dd223575244a2b3c6bee5",
+   "sha256": "a1918ec843630f33035599a944a6824c066f0761e186ffc5b57b6a75b03a9d1c",
    "src": "cron/wizard-library-self-eval.timer"
   },
   {
@@ -697,13 +697,13 @@
    "src": "cron/wizard-library-skill-graduation.service"
   },
   {
-   "bytes": 387,
+   "bytes": 372,
    "component": "core",
    "dst": "cron/wizard-library-skill-graduation.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "c73f555d2f56ca5a1d754a0e64f0492e4d0b8da193829df8170a5aae1140da30",
+   "sha256": "df71e646bbab7f41fcbe7453c08910eb4e72eef360f22f7d917cd643baa94e3e",
    "src": "cron/wizard-library-skill-graduation.timer"
   },
   {
@@ -717,13 +717,13 @@
    "src": "cron/wizard-library-sleep-loop.service"
   },
   {
-   "bytes": 371,
+   "bytes": 356,
    "component": "core",
    "dst": "cron/wizard-library-sleep-loop.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "cd4b3032c7e98185b050fed6e16e643afa1b91ee2d68764712181a4f44dd9421",
+   "sha256": "641ee0f7ee764c9cb6a8864e5f8d0c5b2d9af3f14f58d6a4a2be03548cb99e0e",
    "src": "cron/wizard-library-sleep-loop.timer"
   },
   {
@@ -737,13 +737,13 @@
    "src": "cron/wizard-library-whisper-digest.service"
   },
   {
-   "bytes": 375,
+   "bytes": 360,
    "component": "core",
    "dst": "cron/wizard-library-whisper-digest.timer",
    "exec": false,
    "platform": "posix",
    "root": "brain",
-   "sha256": "8c13e65d6e5b42ffd6f12390df97442d85f3c85cce8bec1759d947ff9d7f202d",
+   "sha256": "bd0697288bdaafd3a3c5ad50da6d48504e4a4dd9e1e948e70c108f1f902e46ee",
    "src": "cron/wizard-library-whisper-digest.timer"
   },
   {
@@ -763,7 +763,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7c84a368b69f5980cc5cd63faad50b756592ce8dace21352857c2021b40f965b",
+   "sha256": "4b4c6dd69e761538f2448378f5e04fdc7262fb32489091d5813c5a6a1fa413d1",
    "src": "docs/FIRST_NIGHT.md"
   },
   {
@@ -793,27 +793,27 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9515252b94808db640bb687ad45503739b03f3321ce1afd8abb109d3c3bdb100",
+   "sha256": "44fcb4383c13039152028a8c19b722515aba480eed2d66eff2b701dacd6e804b",
    "src": "docs/LAYOUT.md"
   },
   {
-   "bytes": 57944,
+   "bytes": 57934,
    "component": "core",
    "dst": "docs/ONBOARDING_GUIDE.md",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "1d874da2fc948b57a2da5883874000729cb9a851282ef318160c62dda5d45159",
+   "sha256": "1eacb20018d731d99375058ce7ca5bc030704b53db224a1abce7a38a43c2b0a2",
    "src": "docs/ONBOARDING_GUIDE.md"
   },
   {
-   "bytes": 32164,
+   "bytes": 32195,
    "component": "core",
    "dst": "docs/OVERNIGHT_THINKER_SETUP.md",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "520a6cb49c7aa880c4bfd5d2135047e47528b2fbde110c385c89e48efbb32f15",
+   "sha256": "a13b9c6016b7daf53556ec0289ef7a85716be7b7a5fe73e72a37822236ad24e4",
    "src": "docs/OVERNIGHT_THINKER_SETUP.md"
   },
   {
@@ -843,7 +843,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "5e0528d471e6ac9721ade1865ec2b877a5639478c2af7abfd28be2fa5ed09f94",
+   "sha256": "02f030f64af73d0a7c1cb779df776f331db978419c132e9c84922d9b369f1ea0",
    "src": "docs/RESTORE_MANIFEST.md"
   },
   {
@@ -867,33 +867,33 @@
    "src": "docs/gates/GATE_v1.md"
   },
   {
-   "bytes": 24929,
+   "bytes": 25042,
    "component": "core",
    "dst": "hooks/session_start_inject.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "18c5c41e34d952d65691915a97c01a4e027b3fde4b04f1dd148643038ad4b899",
+   "sha256": "26a6e2b1771d682f875e9ca6601a1a0676220adb963cfc07462184f6fa9fb749",
    "src": "hooks/session_start_inject.py"
   },
   {
-   "bytes": 19424,
+   "bytes": 19442,
    "component": "core",
    "dst": "hooks/voidloom_notify.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "610f1b134d66565e85d0687d0caa6226858cd67421cb302fdb256142a93ca57a",
+   "sha256": "c7c2b2c1ec19b78b5862be80e9cf83b895c87cb473e59f10eb021bf43e1243f9",
    "src": "hooks/voidloom_notify.py"
   },
   {
-   "bytes": 7027,
+   "bytes": 7046,
    "component": "core",
    "dst": "hooks/voidloom_precompact.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "da67266abbf2ac5e93ef1087272fed49ec09aa116e1b2ea516a9c85ad99eed10",
+   "sha256": "61811bd821f87ffcfbf46624028d7d43b05151a5fe3df41496e3c59f09810a6c",
    "src": "hooks/voidloom_precompact.py"
   },
   {
@@ -927,13 +927,13 @@
    "src": "install/CLAUDE.md.template"
   },
   {
-   "bytes": 29267,
+   "bytes": 29282,
    "component": "core",
    "dst": "install/accelerator_plan.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0eb1bd2d25e01e0cd70675db307b178f39d771b0592cc17a361578df1b9c66e3",
+   "sha256": "dc82e78896828ef772342be64d9a4d23bfd5a1e8c2a7bcf0889f68a0537e3c8d",
    "src": "install/accelerator_plan.py"
   },
   {
@@ -947,13 +947,13 @@
    "src": "install/brain_is_new.py"
   },
   {
-   "bytes": 14591,
+   "bytes": 14557,
    "component": "core",
    "dst": "install/cron_roster.json",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "212dbb7c34d14485adaf1b56c2afe9cf730a901730db603735ce6c8f8e36a11e",
+   "sha256": "636b3fec41c226a2faee93807a0343ad7efb6199b2e4061c883768e96b11d8eb",
    "src": "install/cron_roster.json"
   },
   {
@@ -967,13 +967,13 @@
    "src": "install/cron_roster.py"
   },
   {
-   "bytes": 102683,
+   "bytes": 102660,
    "component": "core",
    "dst": "install/env_file.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "cb0fe029b977aa641f57880ea423d26ca1bf51edfdee902f8a2f3ec4ed7476a9",
+   "sha256": "4ce8a01338fc8cc500d4bfea8e090b260831812e2d8e8b87a897edebcd1e0cc4",
    "src": "install/env_file.py"
   },
   {
@@ -1067,23 +1067,23 @@
    "src": "install/lay_manifest.json"
   },
   {
-   "bytes": 4601,
+   "bytes": 4604,
    "component": "core",
    "dst": "install/merge_config.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "8fbef13d93358b0f48f84754f5329a3b17f0936f8c9a8eca8cb7b91fc073409c",
+   "sha256": "a13c7312dc19c29c7b5cf0e01bbe5929b6ced5f419d38705c64e6c4525e8c834",
    "src": "install/merge_config.py"
   },
   {
-   "bytes": 15888,
+   "bytes": 15893,
    "component": "core",
    "dst": "install/preflight.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "878d5abbb01219e360bf1d1ba1422c8451e6598afc8b8b13fad11fda96464e2a",
+   "sha256": "5a46a349e4dece18035bff0bd5dd2cbb2cb5ccd763de03816364796f0eeabc2a",
    "src": "install/preflight.py"
   },
   {
@@ -1107,23 +1107,23 @@
    "src": "install/requirements.txt"
   },
   {
-   "bytes": 70003,
+   "bytes": 69987,
    "component": "core",
    "dst": "install/self_check.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f483c051efda2fec6b41bf2470d432668958c495f5c5c04e01b2f0280451b0d7",
+   "sha256": "9efe509ec57df9fb8c5644555026cf53bb4cbeff87f5664d4a4a8b67c9296f71",
    "src": "install/self_check.py"
   },
   {
-   "bytes": 46112,
+   "bytes": 46049,
    "component": "core",
    "dst": "install/tier1_probe.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "19ace7b49506b4f818b398f9d7ac8d62d8b10d1550faef3519a0aa1ce86ae740",
+   "sha256": "5a3aed96c95231499a5c0d8d73892976c6b43d7d5c5dbf561604a92a1f7eed0f",
    "src": "install/tier1_probe.py"
   },
   {
@@ -1147,43 +1147,43 @@
    "src": "install/wire_persona.sh"
   },
   {
-   "bytes": 34523,
+   "bytes": 34514,
    "component": "core",
    "dst": "install/write_set.json",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c43f58b72163f466694aeedbe4ccf296d590eb2ae11870f5ba7c624bb2464567",
+   "sha256": "a07fdb74b5b49bb05a3477506f35927c6b7479e07111f7d2e041f8a9b463c0ee",
    "src": "install/write_set.json"
   },
   {
-   "bytes": 6083,
+   "bytes": 6078,
    "component": "core",
    "dst": "migrations/migration_001_fts5.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b68aac91ded15661cd238ef4cfaa0b1053557976b0936a06ff17602fc8c01ea8",
+   "sha256": "023c2f16506c40e3c262b75286d21ecd0340369c1035c570f1c8475d1b6cc5e1",
    "src": "migrations/migration_001_fts5.sql"
   },
   {
-   "bytes": 4472,
+   "bytes": 4463,
    "component": "core",
    "dst": "migrations/migration_002_kind_taxonomy.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "2b74e2b261d61b8b16d43844b7314c8978050d4d2165b57616efc12e98db0a37",
+   "sha256": "a6d3babb09f6ac5b62a30117a23a245416055b2bf37bc0afe1749fd743da7a34",
    "src": "migrations/migration_002_kind_taxonomy.sql"
   },
   {
-   "bytes": 2956,
+   "bytes": 2944,
    "component": "core",
    "dst": "migrations/migration_003_temporal_edges.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "5675b4ba6fd309ff5e546187ea90a765fb2d8d13267ffca9ea1fe33c519d7c1a",
+   "sha256": "9f4e5d30a05e6e9a32387c9c47461ac06d490dcd2b0e438c90ef748295ec9a3a",
    "src": "migrations/migration_003_temporal_edges.sql"
   },
   {
@@ -1217,33 +1217,33 @@
    "src": "migrations/migration_006_persona_lenses.sql"
   },
   {
-   "bytes": 2537,
+   "bytes": 2531,
    "component": "core",
    "dst": "migrations/migration_007_skill_graduation.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f523ca6e21330c7cb71b38ae54a9dfc8162b709a6eb9f2534b835e6a62c6c7aa",
+   "sha256": "ef15d147ded663eedace919d1445c5016c5117fc6d2e293de0d9d6099e308bae",
    "src": "migrations/migration_007_skill_graduation.sql"
   },
   {
-   "bytes": 2246,
+   "bytes": 2242,
    "component": "core",
    "dst": "migrations/migration_008_anti_recency.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "8da1942d6907e262f29be43fe97efa2d012fe59a002af2c075d705cc1c8e1c9e",
+   "sha256": "60583c968886f2ba8f780b2b1d036cf930eec4fd5441ef8a2b4c56d59cca9603",
    "src": "migrations/migration_008_anti_recency.sql"
   },
   {
-   "bytes": 2667,
+   "bytes": 2672,
    "component": "core",
    "dst": "migrations/migration_009_whisper_network.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "750eaeb5b29b1f098889e768a03778760ca3851c3090da8564c71bc655f9ab38",
+   "sha256": "235206247e7cba8e0e077893ef3636a797ec34266b4bf3284de1c1cdbc25041b",
    "src": "migrations/migration_009_whisper_network.sql"
   },
   {
@@ -1287,23 +1287,23 @@
    "src": "migrations/migration_013_embedding_upgrade.sql"
   },
   {
-   "bytes": 3386,
+   "bytes": 3378,
    "component": "core",
    "dst": "migrations/migration_014_calibration_memory.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "961e40c9e7b42e8e91e18fda48a72b2325c01e454b06e8b22834186dacaf61c1",
+   "sha256": "d5b85066e43278e85e5ac4d2e4f41929371695bec5d70437d189a4a857126b1c",
    "src": "migrations/migration_014_calibration_memory.sql"
   },
   {
-   "bytes": 4401,
+   "bytes": 4406,
    "component": "core",
    "dst": "migrations/migration_015_gap_mapping.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "4e2242e95bbe1161c44f795f9cd93a5b0cccc934873f5569d239d21270dbf2ff",
+   "sha256": "b65a58851b58e11ac7477580645c4d6a0741628b7f801352cdec7eb4064ecdd8",
    "src": "migrations/migration_015_gap_mapping.sql"
   },
   {
@@ -1317,73 +1317,73 @@
    "src": "migrations/migration_016_pre_cognitive_recall.sql"
   },
   {
-   "bytes": 3650,
+   "bytes": 3648,
    "component": "core",
    "dst": "migrations/migration_017_dreaming.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a1226943cbb9df721b651015f10123fbfac2ec2374febdeb8a62eab41315d956",
+   "sha256": "f004f517832bb7c2711713abc01468bdf0c71366366c99dba9c6e96f13886961",
    "src": "migrations/migration_017_dreaming.sql"
   },
   {
-   "bytes": 3589,
+   "bytes": 3620,
    "component": "core",
    "dst": "migrations/migration_018_council.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c372e6728cae7645464cffd92226f84f3b8f8470072a76c2382bf3d19aae6307",
+   "sha256": "41dd28aa5ea693ea3728d93ba83bc55dca168bfa08e6ca7e01d014f6bb4c6d06",
    "src": "migrations/migration_018_council.sql"
   },
   {
-   "bytes": 4967,
+   "bytes": 4972,
    "component": "core",
    "dst": "migrations/migration_019_counterfactual.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0a50fe4b9faa41893dd064aadc6a71788980347ff8ba2710075a0ce1713c85ca",
+   "sha256": "dd67a51c1df00dde1d8ff12c424d851168e1e3c7e4e0f902718ba148dc9e4f02",
    "src": "migrations/migration_019_counterfactual.sql"
   },
   {
-   "bytes": 3136,
+   "bytes": 3163,
    "component": "core",
    "dst": "migrations/migration_020_arcane_manifest.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9398382734373b88c36fe7cfc5679762ed55356d35c7407b4dd5070d0f3ad271",
+   "sha256": "1631826006c7b2a3099374b2d4b0f11817bb3cdfae0aaf29ef42bee487255e59",
    "src": "migrations/migration_020_arcane_manifest.sql"
   },
   {
-   "bytes": 3358,
+   "bytes": 3362,
    "component": "core",
    "dst": "migrations/migration_021_self_eval.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "dc09c70fd47ec59c4fce621f3325cf6a9a6eb9ed66f48527293c400f744aac8a",
+   "sha256": "217b8b0d041c7dd8764cae2dfdd98ddf8b6636446bee847dde149fdaaf2ea752",
    "src": "migrations/migration_021_self_eval.sql"
   },
   {
-   "bytes": 2751,
+   "bytes": 2736,
    "component": "core",
    "dst": "migrations/migration_022_bridge_tiers_and_scope.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0c5f89fb075a8ee9fa493bb40db3d8020d125bc13e5051f46e6b210bbbee1d29",
+   "sha256": "fd00701078fa6a1d19b386e061917ef7c5ce7a9f6f96d35e009d0ac2ebe9a254",
    "src": "migrations/migration_022_bridge_tiers_and_scope.sql"
   },
   {
-   "bytes": 8227,
+   "bytes": 8230,
    "component": "core",
    "dst": "migrations/migration_023_belief_engine.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9b5b9f99030b8772f225fc54f1e393250406b9fcc85f40ac641ba7e44b9a2645",
+   "sha256": "3c0a69b25161071bd2aa5de9e427bbdc8e196fb7e04e84df54baa073030913a0",
    "src": "migrations/migration_023_belief_engine.sql"
   },
   {
@@ -1397,53 +1397,53 @@
    "src": "migrations/migration_024_diversity.sql"
   },
   {
-   "bytes": 10131,
+   "bytes": 10167,
    "component": "core",
    "dst": "migrations/migration_027_dream_pipeline.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "e2b05e5f10da071851fa7232760629645ecc52eb358bc12e11dc2bd262fdab49",
+   "sha256": "445a7a57869d96c10deac65bb0adfd54b4710ece269778bb6d024d26a35a2811",
    "src": "migrations/migration_027_dream_pipeline.sql"
   },
   {
-   "bytes": 3872,
+   "bytes": 3863,
    "component": "core",
    "dst": "migrations/migration_028_communities.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7a73b1db4994577425a2073ee90568e30b9fbfa7464d0cf9c29023c5695c9fb0",
+   "sha256": "d7e2f5cedd5894043d679409ef1aacf203e841f207768033eaa5c8c2627b1c1d",
    "src": "migrations/migration_028_communities.sql"
   },
   {
-   "bytes": 3825,
+   "bytes": 3833,
    "component": "core",
    "dst": "migrations/migration_029_warden_untrusted_source.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "fbad88fd3bda6d2dfcb16b5803b21e165fb25784ee2fabe48c703ba0229e934b",
+   "sha256": "268f45ca53a7b4fe2bc08b18b9e8f38fa13be8abd200bbd6d3a300b2012e0c3c",
    "src": "migrations/migration_029_warden_untrusted_source.sql"
   },
   {
-   "bytes": 17133,
+   "bytes": 17159,
    "component": "core",
    "dst": "migrations/migration_030_decision_units.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "ab89cc5dfda02ae1a9ab4a4a8730505238fd8e2f8e138aa34594fa188b17543f",
+   "sha256": "241fbcabfa6acd4aecd47f6d0364d333363866e32b3cb700951c571c09890eb7",
    "src": "migrations/migration_030_decision_units.sql"
   },
   {
-   "bytes": 1125,
+   "bytes": 1139,
    "component": "core",
    "dst": "migrations/migration_031_qwen_tier.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "20b58f3b4ac5ef13155f31b747ba71233bb506672b94d4503db93f5e071aa9b5",
+   "sha256": "995f2e4cbf3f309a33d1ea4ad57294a9f1be3e7a1ad63aa9adf9aaa4f5f15dd4",
    "src": "migrations/migration_031_qwen_tier.sql"
   },
   {
@@ -1457,13 +1457,13 @@
    "src": "migrations/migration_032_governance_proposals.sql"
   },
   {
-   "bytes": 4316,
+   "bytes": 4334,
    "component": "core",
    "dst": "migrations/migration_033_embedding_provenance.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f9630e0be519044adf121f5f432a6bad252379498fe294ce290e51a853358254",
+   "sha256": "712511a2571d3870294a8f771804229138238be6264c8ccd12f2220e49fbead8",
    "src": "migrations/migration_033_embedding_provenance.sql"
   },
   {
@@ -1567,6 +1567,16 @@
    "src": "migrations/migration_048_persona_schema_text.sql"
   },
   {
+   "bytes": 2266,
+   "component": "core",
+   "dst": "migrations/migration_049_owner_identifiers.sql",
+   "exec": false,
+   "platform": "all",
+   "root": "brain",
+   "sha256": "773ffb4c46946f52c9ce7a5d55729e05af271c3e693d38cc8cf35634ffe78566",
+   "src": "migrations/migration_049_owner_identifiers.sql"
+  },
+  {
    "bytes": 2640,
    "component": "core",
    "dst": "migrations/schema.sql",
@@ -1577,13 +1587,13 @@
    "src": "migrations/schema.sql"
   },
   {
-   "bytes": 13843,
+   "bytes": 13828,
    "component": "core",
    "dst": "organs/_self_aware.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "ab00d3aa6e9eecccd86e7cb5f214c7f31a17e88aa3fc67e02785208ee9494119",
+   "sha256": "980296d0e2b4a392b2547fe03a7ab9e1e9c82779117536bfb17513255cd8fa0d",
    "src": "organs/_self_aware.py"
   },
   {
@@ -1597,33 +1607,33 @@
    "src": "organs/access_event.py"
   },
   {
-   "bytes": 30948,
+   "bytes": 30994,
    "component": "core",
    "dst": "organs/affect_lighthouse.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9a20023c7b3d80a410f2dc4d96b852a0d40b0ef78c9737e2043e3380ea51d576",
+   "sha256": "0c182a22c6796c4ccfc903caf30f7f01b733f8a85ad86ee1bcd60f148058b6a5",
    "src": "organs/affect_lighthouse.py"
   },
   {
-   "bytes": 34389,
+   "bytes": 34375,
    "component": "core",
    "dst": "organs/affect_probe_scan.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "445156d34066b10cc353f1b4e23112048db66ea6b1e82cd1f2c1110815359b3e",
+   "sha256": "531a64082c2bce878242fc5b663a2a20561fdd9e86f46cd6ae5272b3ea52ffb8",
    "src": "organs/affect_probe_scan.py"
   },
   {
-   "bytes": 53126,
+   "bytes": 53131,
    "component": "core",
    "dst": "organs/anti_recency.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f9dd51d2f2abf47924385bc0a6588db86a295887bf697c1aac564d86cbeee690",
+   "sha256": "0fc90aab56af8e38064f642639941503f060a4aa819f40b6f0cee65b889a2c82",
    "src": "organs/anti_recency.py"
   },
   {
@@ -1637,43 +1647,43 @@
    "src": "organs/approvals_policy.py"
   },
   {
-   "bytes": 73047,
+   "bytes": 72652,
    "component": "core",
    "dst": "organs/arcane_manifest.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "36b72c7960887f2000e447bd8d27335829589d90b7b83f5e807afc114c541d9f",
+   "sha256": "24b5d5f94f563bee7cf0d22a954627d7ed324cb366b51d9601002e5c87842996",
    "src": "organs/arcane_manifest.py"
   },
   {
-   "bytes": 34460,
+   "bytes": 34475,
    "component": "core",
    "dst": "organs/assayer.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "5be30586333f215e9c26bc68ee23fe54baea1ce31299fdbbec4739544a064b67",
+   "sha256": "fb268f740c1a902e2871d0fd0bb20556249d6c96b5440b7155f337b6dfd45360",
    "src": "organs/assayer.py"
   },
   {
-   "bytes": 19439,
+   "bytes": 19431,
    "component": "core",
    "dst": "organs/belief_cli.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b9cd462cb7127977cce1587deaf1d4d8bdea96cd873ca15fbf3b65ab65758af2",
+   "sha256": "880413bd32ed0e312094f90c9123131f0239893beef9087e1feef642e3061f54",
    "src": "organs/belief_cli.py"
   },
   {
-   "bytes": 74746,
+   "bytes": 74751,
    "component": "core",
    "dst": "organs/belief_engine.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "184081621bdb0191fa1f6a7a374c61032ebcedc043e52e52de450dcd6a789cb5",
+   "sha256": "7405a5b004b0f7113e2e24d98ea5899f4bf5462966967906a7587571274992c9",
    "src": "organs/belief_engine.py"
   },
   {
@@ -1687,23 +1697,23 @@
    "src": "organs/brain_clock.py"
   },
   {
-   "bytes": 47528,
+   "bytes": 47475,
    "component": "core",
    "dst": "organs/calibration_memory.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c619e8c1ad72f77cc2e0b2f6c9ae61e8057cf6425563aa6c757ae3d0fddff852",
+   "sha256": "d68282a92d746ad5f1dfa68595b19e64dbb2cb3bce3b28da51cf6f9e39bb34a6",
    "src": "organs/calibration_memory.py"
   },
   {
-   "bytes": 234673,
+   "bytes": 234629,
    "component": "core",
    "dst": "organs/claude_memory.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "eede8ef986c01770f08f3335043d602c2a4f1e7ad07195111fc00d9dfac7a038",
+   "sha256": "e47c5e5508425dd0ac3a6ae7e88fbc572dd3a8b1d94e6beff0310ade06edf5db",
    "src": "organs/claude_memory.py"
   },
   {
@@ -1717,73 +1727,73 @@
    "src": "organs/claude_memory_lite.py"
   },
   {
-   "bytes": 41154,
+   "bytes": 41875,
    "component": "core",
    "dst": "organs/cognitive_map.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "408555005a815e0913c7c0594014641061a8ba8cc6e1c2c18a9a1d2e6882aab5",
+   "sha256": "788b307062d11ea3ff3746aa027b7c5171bb0007fa3c0d67e8f30e570ad3e9a3",
    "src": "organs/cognitive_map.py"
   },
   {
-   "bytes": 50878,
+   "bytes": 50863,
    "component": "core",
    "dst": "organs/communities.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "31a89f75a2b564032db13b9b15e24c5a486e336fa4c089482ae66707ffb39516",
+   "sha256": "0df750a264e74dc5905738ac150be9f619fd98d3f93b9813db8fee99454ba6d1",
    "src": "organs/communities.py"
   },
   {
-   "bytes": 50336,
+   "bytes": 50888,
    "component": "core",
    "dst": "organs/council.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9a6758b48c1b6826bf7a04ac59888a653ce7b42dcd0447dc9188bb45ceb68ff6",
+   "sha256": "4d7d0a40781bf5d934c29c5e374b43544183374001900975055d9c08191d3166",
    "src": "organs/council.py"
   },
   {
-   "bytes": 74520,
+   "bytes": 74521,
    "component": "core",
    "dst": "organs/counterfactual_memory.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c9b131c65d629c0ec6c77baabb7d277036cbc737383ececbfc4c0735274f6b10",
+   "sha256": "d9058413eb94ff14995f34d8d7f784c41019a795f931103708d707fc12a0c83b",
    "src": "organs/counterfactual_memory.py"
   },
   {
-   "bytes": 121199,
+   "bytes": 121254,
    "component": "core",
    "dst": "organs/decision_units.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c133b3d99fc4de0fd69e4e93c24807371d1c3d7abc3087d20817ab333f673c3e",
+   "sha256": "0c71c72be628355c31d7aa686518a178051668c1480999adcb9b2b1d4f1023cb",
    "src": "organs/decision_units.py"
   },
   {
-   "bytes": 64023,
+   "bytes": 64027,
    "component": "core",
    "dst": "organs/dream_ledger.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "79a2c6c60585f1b7c05ff59dba0a6813bcb2e0c06e8ff0aeba7a507e0a021c7b",
+   "sha256": "725b656f10266792f942e9cb6bdf1036dc6db1bce356bc5ef1276502163414bf",
    "src": "organs/dream_ledger.py"
   },
   {
-   "bytes": 130426,
+   "bytes": 131535,
    "component": "core",
    "dst": "organs/dream_pipeline.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0df9bc047ebfb67e873d20c7b50a978d93d8dc9abb0196181e0cfc23cee96fb8",
+   "sha256": "f3f67ad09290fdffc4ae0aa1223e6bffc9d843b8fd8de5f1823496b2bdb1d7a7",
    "src": "organs/dream_pipeline.py"
   },
   {
@@ -1797,33 +1807,33 @@
    "src": "organs/dry_plan.py"
   },
   {
-   "bytes": 20330,
+   "bytes": 20342,
    "component": "core",
    "dst": "organs/embed_backfill.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7f83d78d92914736a26083dea54a29246673204fd9619e50f81290034e6f6c0d",
+   "sha256": "f71c3f4412aae139dddde20d44deaabfb873581e10b650c5cbd2a163bb975f95",
    "src": "organs/embed_backfill.py"
   },
   {
-   "bytes": 10765,
+   "bytes": 10770,
    "component": "core",
    "dst": "organs/embed_resolver.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "41961c7562f8cee4416aedcfc305cf3eb0b4047a061759632fe686426a438ca4",
+   "sha256": "f9b5d17d53c7e31774c1678064ddcb1b8501162ff8065542ef7a4d51c8b4bf31",
    "src": "organs/embed_resolver.py"
   },
   {
-   "bytes": 77149,
+   "bytes": 77155,
    "component": "core",
    "dst": "organs/embedder_lock.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "2a93d619968760da5a6f0a045d7899e4979aff0faa137b2120f00ed33d194d9f",
+   "sha256": "49211d3b2702ad646ffa0a913d7facedd902325d5f68872f9193e738b5871370",
    "src": "organs/embedder_lock.py"
   },
   {
@@ -1837,13 +1847,13 @@
    "src": "organs/embedders.lock.json"
   },
   {
-   "bytes": 74170,
+   "bytes": 74144,
    "component": "core",
    "dst": "organs/embedding_upgrade.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "8f2fa268d5bd46a20a614858692392cf4071a291cdc529f5f3a27dac8427a7c7",
+   "sha256": "d1c3ccf776fe3a660ef258d559c6f5f812f72d449919f436b233d9b1de011558",
    "src": "organs/embedding_upgrade.py"
   },
   {
@@ -1857,64 +1867,74 @@
    "src": "organs/engine_pin.py"
   },
   {
-   "bytes": 110757,
+   "bytes": 110726,
    "component": "core",
    "dst": "organs/gap_mapping.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "26227fca1f35764273811a6236413a40d9b8b093668c3d4835cd61f8b86bb5e2",
+   "sha256": "46c0671f257cfba72da8c59f4d9f673db2434c5a2078ea042f7d19192f817972",
    "src": "organs/gap_mapping.py"
   },
   {
-   "bytes": 46951,
+   "bytes": 46982,
    "component": "core",
    "dst": "organs/governance.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "3e147b993863aabb45befb02264f6f8128e46f937db16edeb28650d26ad8ce81",
+   "sha256": "15da6b1cfa376f7fa99765f762993048212e61f62de0bbb70a282b6e10257ff7",
    "src": "organs/governance.py"
   },
   {
-   "bytes": 61054,
+   "bytes": 61086,
    "component": "core",
    "dst": "organs/gpu_guard.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "cf4f73e60743669dff661e2db20f35ed23caa6e44aaa468e6ed552175d6f0964",
+   "sha256": "3cad74ff18d9cdb4e809b214a095932bcf6cbb9ba76673c7531d49b02d81a366",
    "src": "organs/gpu_guard.py"
   },
   {
-   "bytes": 88234,
+   "bytes": 88212,
    "component": "core",
    "dst": "organs/hybrid_retrieval.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "861a735be09fa5f86b5a01d3af75fe6a22d5f13cc498227c9943891f05a852e4",
+   "sha256": "44739f9fc177b2891fe52b6c610e2e2c9cb238445cb737f6fb94c876fe6babe2",
    "src": "organs/hybrid_retrieval.py"
   },
   {
-   "bytes": 31197,
+   "bytes": 31196,
    "component": "core",
    "dst": "organs/kind_taxonomy.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b8383f161da3487b7e51f8dac2ec2397a6cf20f41128575118d8849e06730b13",
+   "sha256": "ab3f2b53c57c26981ed3e5ad455d78f45eea21f10b91623544ad809e10c13ff3",
    "src": "organs/kind_taxonomy.py"
   },
   {
-   "bytes": 6171,
+   "bytes": 6167,
    "component": "core",
    "dst": "organs/least_privilege.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "79a34a1ddd9ced50821697e00604419f1248d70ab6b6493cda1e06e89640aab3",
+   "sha256": "804f61802669cd74876cbf9999725796b9d96299e52d5a2f979557c8942af243",
    "src": "organs/least_privilege.py"
+  },
+  {
+   "bytes": 2684,
+   "component": "core",
+   "dst": "organs/legacy_aliases.py",
+   "exec": false,
+   "platform": "all",
+   "root": "brain",
+   "sha256": "1e5e52668d360a15fae3616ac0b1682c9cbe7b6d4aca076c2f9fb0b38f38b94f",
+   "src": "organs/legacy_aliases.py"
   },
   {
    "bytes": 21668,
@@ -1927,43 +1947,43 @@
    "src": "organs/mark_admin.py"
   },
   {
-   "bytes": 82879,
+   "bytes": 104846,
    "component": "core",
    "dst": "organs/marks.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7d7f002aec85afd20c78d0ea5f21f6f858fc25872c1f0af8d3368e2f24dcdbd0",
+   "sha256": "b7f5f6d713e7fde61c139a75340634cdac12a1fce776231b05b318a421225668",
    "src": "organs/marks.py"
   },
   {
-   "bytes": 107928,
+   "bytes": 108413,
    "component": "core",
    "dst": "organs/memory_dreaming.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "916036661478226c5449448aa8f953659a41d9062c0034105d0c0cf61507f7a0",
+   "sha256": "58c09a7bfaa1450ed95127bf54b2c7bd400dd9f8df93aa0da4c4342001cb92b6",
    "src": "organs/memory_dreaming.py"
   },
   {
-   "bytes": 145911,
+   "bytes": 145920,
    "component": "core",
    "dst": "organs/memory_write.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "d3eb30da3d420b73e24794bd334fdef333efce34dd9b45127c4e7ba76b489fd0",
+   "sha256": "f47c57da11a0e8462807f56c77d2b17ff92db7a8672f30e0de17131266b37ca2",
    "src": "organs/memory_write.py"
   },
   {
-   "bytes": 8995,
+   "bytes": 9000,
    "component": "core",
    "dst": "organs/model_fetch.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "faf76bcf1a2b2418a3b5854267d8d2ac34df6c908382d2e0acc98ed77b63560e",
+   "sha256": "671cdc29c92a0e318297e4a85881481302b81e3f520b39d0b740e2857fe2ac92",
    "src": "organs/model_fetch.py"
   },
   {
@@ -1977,23 +1997,23 @@
    "src": "organs/model_garden.py"
   },
   {
-   "bytes": 205996,
+   "bytes": 205610,
    "component": "core",
    "dst": "organs/monthly_self_eval.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "6b5b7dab4db82e1a10fdbfaec525856cafd0cee529e11ac8847679f325b0cfa1",
+   "sha256": "43d8d359723f6e7850250cb9d78aea22e674860eb1f6e88799153508e2da3c1a",
    "src": "organs/monthly_self_eval.py"
   },
   {
-   "bytes": 32360,
+   "bytes": 32362,
    "component": "core",
    "dst": "organs/organ_run_log.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "2e233ec6bcf133f4743486d9e59055dd1211bef3dc7082858f2c718997d2a72a",
+   "sha256": "56afdc8a03914337ee5bcb3e0b69b332b0afb80fa244581b8179dc559802f99e",
    "src": "organs/organ_run_log.py"
   },
   {
@@ -2007,33 +2027,33 @@
    "src": "organs/organ_yield_sentinel.py"
   },
   {
-   "bytes": 40348,
+   "bytes": 40756,
    "component": "core",
    "dst": "organs/persona_lenses.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "67f41a305c7dce12cc465927676bc1600b8fe54b5e7b191ef4558e02c48a13fe",
+   "sha256": "aa84afc10bc111fc0f4bde3e06b428a9b2c64dd1ea51a3d5ddc66c8f68920946",
    "src": "organs/persona_lenses.py"
   },
   {
-   "bytes": 19953,
+   "bytes": 19947,
    "component": "core",
    "dst": "organs/ppr_recall.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c6c0f448cc86288a87c57052384ede08b2f173280dfbb0d6a7b4c5ac4b9231c6",
+   "sha256": "eba48b3896adf6afae475f0f17673766af9018546b6be2d263cb0e634b78fe0e",
    "src": "organs/ppr_recall.py"
   },
   {
-   "bytes": 55897,
+   "bytes": 55874,
    "component": "core",
    "dst": "organs/pre_cognitive_recall.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "6e153606128afd65c488714d9a1f16621d29cb354ea403116a96cc7fe6e057e7",
+   "sha256": "f515233102ae98cc6edcc650e8bbfcea1edc4f740fa4d352fe2224f5a5c169ba",
    "src": "organs/pre_cognitive_recall.py"
   },
   {
@@ -2047,13 +2067,13 @@
    "src": "organs/precognitive_cache_refresh.py"
   },
   {
-   "bytes": 39766,
+   "bytes": 39755,
    "component": "core",
    "dst": "organs/procedural_memory.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "8051d607795e3a29f219c6dba406276e8a755c0f1e9a5532633e602545a6a6dd",
+   "sha256": "a092cb19db607742f723b577915feafa3b13cfe704d6b46616f9aff291fc9cc0",
    "src": "organs/procedural_memory.py"
   },
   {
@@ -2093,37 +2113,47 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "4dd9624f5a835cfa4738fbd23e4b2f817b21abaefdc2d3b57aaee8bf85a7709b",
+   "sha256": "fd24abc64ec4fb835208147a96ceef3d7cd7b9596074829067dff77fe355a4f3",
    "src": "organs/recall_channels.py"
   },
   {
-   "bytes": 46776,
+   "bytes": 46787,
    "component": "core",
    "dst": "organs/recall_diversity.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "734e8e98cc0b784f00c31bd8ea125c5e5cf70fb29f63f7c4e1af7a543db88fe0",
+   "sha256": "e6d592ce69db399eca4b79bc685eb8d3ba8ace4d2657356f652322626cada477",
    "src": "organs/recall_diversity.py"
   },
   {
-   "bytes": 24993,
+   "bytes": 24995,
    "component": "core",
    "dst": "organs/recall_explain.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "5233e64ff0e86183cf53a28464653e88cc60601e65cc007d296aeba75fb735a3",
+   "sha256": "4e72c3ea9fd7f6618db2c00673c49149fc40210db27823bb59ca895899c17796",
    "src": "organs/recall_explain.py"
   },
   {
-   "bytes": 29229,
+   "bytes": 3166,
+   "component": "core",
+   "dst": "organs/row_paths.py",
+   "exec": false,
+   "platform": "all",
+   "root": "brain",
+   "sha256": "a93b532c731fdfbd634fa9dcaaec296e1422fcd5ccc6879d40bf83fe3610e337",
+   "src": "organs/row_paths.py"
+  },
+  {
+   "bytes": 31367,
    "component": "core",
    "dst": "organs/schema_migrator.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f26c4c806b4d179b484b4345e92f106a72a2d8bbf9d28262b6e5355edc485a9b",
+   "sha256": "0b0eb90ff183738c9d5202f2e84f6c185c73c1367cad2aacb35bb33e7aebcc7f",
    "src": "organs/schema_migrator.py"
   },
   {
@@ -2137,53 +2167,53 @@
    "src": "organs/seed_loader.py"
   },
   {
-   "bytes": 55980,
+   "bytes": 55970,
    "component": "core",
    "dst": "organs/skill_graduation.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "6055189b366df4ab531e931421dae120dfa10cf79a44d77e41e2d0600c0a530c",
+   "sha256": "adf26de01bbd20f65408f0b7f77b68f7e82a3487033df52e7c65dc1c6ef5c2ae",
    "src": "organs/skill_graduation.py"
   },
   {
-   "bytes": 116078,
+   "bytes": 116498,
    "component": "core",
    "dst": "organs/sleep_loop.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f2746c3f2bc7fc09f0615bf271913d484f92da05868adaa3dbeb7c7af81f5c24",
+   "sha256": "e43f0f3872dfb95ed7ac34bb673713a484219efae256b0df2f9556629f7556bb",
    "src": "organs/sleep_loop.py"
   },
   {
-   "bytes": 107944,
+   "bytes": 107923,
    "component": "core",
    "dst": "organs/temporal_edges.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b946bcb472bc3deec4358d35245cd4128f050f8751247d4feee0082ca2caee93",
+   "sha256": "2658389d48ec68065e9fc25e51deb8b78b818aaf9f1f1e1863fefb00d73469ca",
    "src": "organs/temporal_edges.py"
   },
   {
-   "bytes": 22495,
+   "bytes": 22484,
    "component": "core",
    "dst": "organs/temporal_rerank.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "46da7426f99653254b020af32dd9a9717c5ec76f0632e7f51bff55197256e54e",
+   "sha256": "f501de70c94e2cf70c1b7be35b76ef810b78e07320f35912814fa54ac5895c2d",
    "src": "organs/temporal_rerank.py"
   },
   {
-   "bytes": 297015,
+   "bytes": 296869,
    "component": "core",
    "dst": "organs/thinker.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "2a024ad4fe640c9d4c664867cea578c5eb2855704325e791db6d5282ea792000",
+   "sha256": "4ca21eaaa1b26a86ea418c76d5c6d3a2dded0337ea6670f3d322f067cdd58328",
    "src": "organs/thinker.py"
   },
   {
@@ -2197,13 +2227,13 @@
    "src": "organs/thinker_get.py"
   },
   {
-   "bytes": 29573,
+   "bytes": 29507,
    "component": "core",
    "dst": "organs/thinkers.json",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9e7667bcc743ab8797d52ac139c579ff13821c8c9fdb331539806487857a36d2",
+   "sha256": "a61e134ef3e14c5dffe7f8d1fb1fb5cec3309027aaa202dcabdf7c0c3b0382a6",
    "src": "organs/thinkers.json"
   },
   {
@@ -2217,13 +2247,13 @@
    "src": "organs/tier_set.py"
   },
   {
-   "bytes": 29910,
+   "bytes": 29916,
    "component": "core",
    "dst": "organs/trust_tier.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "479bd98b62e1731f716aa8d3e4950723c63eb9321c2a1f08599db71efda0887c",
+   "sha256": "176912a25ac9314142d7e6153199bf5be6d1c6a29baa2bb734a2e27d2e1b1c73",
    "src": "organs/trust_tier.py"
   },
   {
@@ -2237,33 +2267,33 @@
    "src": "organs/trust_tier_cli.py"
   },
   {
-   "bytes": 37317,
+   "bytes": 37351,
    "component": "core",
    "dst": "organs/void_render.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "09187627e039a1e7965ae1baed12026b52be8a59cf3c26868112baf10be70558",
+   "sha256": "3beb8edada608925a748452e90fb5061bef8daac1759de18497dbdb6c3b12970",
    "src": "organs/void_render.py"
   },
   {
-   "bytes": 120989,
+   "bytes": 121022,
    "component": "core",
    "dst": "organs/voidloom_approvals.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c87431d899d1fb834e0c96a48edff55d650598d5a1efb23a60b2dea2455f0db8",
+   "sha256": "c78b4198c7d4a85cc81699df6b68d234c3510727b928a71ac9901d002b569d9d",
    "src": "organs/voidloom_approvals.py"
   },
   {
-   "bytes": 104239,
+   "bytes": 104353,
    "component": "core",
    "dst": "organs/voidloom_banner.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c7d9b35fc7ec1d0d890a00dc5be6c23c2cf1b1b0aa95c5543a3aed0927219811",
+   "sha256": "ffaae15a8f81be33eaf6833e8d38b55e86c4a79f9e33d1e50aae726295b6bcb3",
    "src": "organs/voidloom_banner.py"
   },
   {
@@ -2277,13 +2307,13 @@
    "src": "organs/voidloom_canary.py"
   },
   {
-   "bytes": 82954,
+   "bytes": 82966,
    "component": "core",
    "dst": "organs/voidloom_device.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c8ffb2a57440fca26aeb65b4441a53676cce6889513bae2324d4d68e56be09da",
+   "sha256": "d36b4886db3433d3afeec86ce87be17c76036640dc4cfc2fc31aa110d0141186",
    "src": "organs/voidloom_device.py"
   },
   {
@@ -2307,13 +2337,13 @@
    "src": "organs/voidloom_heartbeat.py"
   },
   {
-   "bytes": 421184,
+   "bytes": 421190,
    "component": "core",
    "dst": "organs/voidloom_hooks_status.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "feb039892ed6f5f8e1e6581cbb39ee2554008f4ee46177fd524de1a0740281bc",
+   "sha256": "03319cd953a1b91f3fe12d342183efcf03086ffc7edb681279304938a67dc910",
    "src": "organs/voidloom_hooks_status.py"
   },
   {
@@ -2327,13 +2357,13 @@
    "src": "organs/voidloom_instructions.py"
   },
   {
-   "bytes": 22175,
+   "bytes": 22180,
    "component": "core",
    "dst": "organs/voidloom_manifest.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "78dd44bf3c819e45fae0e134033e45d4286ea9f3ec96cb03259e17b57308f045",
+   "sha256": "fd31dafad55c52194381be996a52fa9b2c8945fa484942c74c01d81816441d08",
    "src": "organs/voidloom_manifest.py"
   },
   {
@@ -2347,13 +2377,13 @@
    "src": "organs/voidloom_persona.py"
   },
   {
-   "bytes": 163876,
+   "bytes": 164000,
    "component": "core",
    "dst": "organs/voidloom_preamble.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "5ef140869e0c2a0f96f43cba000fc9fa3fb6b3675de1f80082c46ac2a1b3d724",
+   "sha256": "8a42c86de67b6ba1916805e5b1784cb72595de06842db0582a0ad275434e4422",
    "src": "organs/voidloom_preamble.py"
   },
   {
@@ -2363,7 +2393,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "7f95236e04497abc45c9afe072ea3f59f44f9332ef132002647d3967d7321ff7",
+   "sha256": "b36fbe3db5f35007eb339615b665e3df9b2ebec50cdd72aaef50b9f1b2af8ecc",
    "src": "organs/warden.py"
   },
   {
@@ -2377,33 +2407,33 @@
    "src": "organs/website_memory.py"
   },
   {
-   "bytes": 45655,
+   "bytes": 45661,
    "component": "core",
    "dst": "organs/whisper_network.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "2df4f873681f466282cae0ede7b22fa95b454384ab6466ddef616042b13c2b79",
+   "sha256": "9ef8edb3ccb51101d067004b56b162fca271ab3df0b2095720012f8968192a57",
    "src": "organs/whisper_network.py"
   },
   {
-   "bytes": 43143,
+   "bytes": 43126,
    "component": "core",
    "dst": "organs/wizard_config.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b41f3696865a214a39f3fa967e34f1f839d7f4d67f3653d6ffa85a4fd0a233be",
+   "sha256": "f4d556f83d44e1d414fe30330b2deea04a790b4823e32ebbc864319283e14ddf",
    "src": "organs/wizard_config.py"
   },
   {
-   "bytes": 4635,
+   "bytes": 4618,
    "component": "core",
    "dst": "organs/wizard_paths.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "56f9a0a72042f0e9cce18b856d9bff8ab4d5926342ff0650738792bce2b4512f",
+   "sha256": "2685c90443b4ea9755fcc143dc7497b2d6a43027639d4e8ebb9775e7021741f6",
    "src": "organs/wizard_paths.py"
   },
   {
@@ -2623,7 +2653,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "785798c3d92d601ccfc8b1027bf89e07b3442086145f6dbc01d26e3c5f94ece6",
+   "sha256": "656ed955d8097a1afb29b19038f30e796d05b5ef10905393ba21dc1b18453ba7",
    "src": "seed/claude_memory_blank.db"
   },
   {
@@ -2677,23 +2707,23 @@
    "src": "tools/build_embedder_catalogue.py"
   },
   {
-   "bytes": 23302,
+   "bytes": 23260,
    "component": "core",
    "dst": "tools/build_manifest.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "ecb59dc20cd105f3da3a39c9354b8e2b2f4a280107aa8bddcfe43ff229ccbb00",
+   "sha256": "4cddcad2b7686d856b3b9a2e58224899a231c20dc4eeb6433495edefa0b09dc4",
    "src": "tools/build_manifest.py"
   },
   {
-   "bytes": 3990,
+   "bytes": 3993,
    "component": "core",
    "dst": "tools/cross_platform_audit.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a9a9306b7de01aa6462df27f5d060bc60bea1078e05f20959fb0809fe6d57343",
+   "sha256": "6366535b31ea5f89f19f2c0b3032464b7fd9f35a814f5903c2c48da90c00276b",
    "src": "tools/cross_platform_audit.py"
   },
   {
@@ -2737,13 +2767,13 @@
    "src": "tools/git-hooks/pre-push"
   },
   {
-   "bytes": 44906,
+   "bytes": 44910,
    "component": "core",
    "dst": "tools/gpu_pin_gate.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c329794bee05d7f9c33b7f6253d16042aa334a4d0bafef9314fbba71c229667a",
+   "sha256": "d12f50a060c7800bc7377b42a6374049a8d121d37fccdd481867aa23c220f95d",
    "src": "tools/gpu_pin_gate.py"
   },
   {
@@ -2777,23 +2807,23 @@
    "src": "tools/harness/compare_recall.py"
   },
   {
-   "bytes": 14697,
+   "bytes": 14716,
    "component": "core",
    "dst": "tools/harness/corpus_presence.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "378f9b94bfb12f275281c10b9aa50cbf575c7322a64935755146cc9c565cc8d9",
+   "sha256": "2482bf32a76cd5a1fad15ac702325fc9d7bd3c3e2866a95031f816af898e70ff",
    "src": "tools/harness/corpus_presence.py"
   },
   {
-   "bytes": 1642,
+   "bytes": 1643,
    "component": "core",
    "dst": "tools/harness/eval_queries.txt",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0bfaf4689322185c5761b2d5b8de7c38dd55e87cc39e05d35a74e33776dea856",
+   "sha256": "fbc6cf4fb99da2b8fe1fcd23b5d96e42523e3ab730484e6df74ebc158e638eba",
    "src": "tools/harness/eval_queries.txt"
   },
   {
@@ -2817,13 +2847,13 @@
    "src": "tools/harness/must_retrieve.json"
   },
   {
-   "bytes": 6918,
+   "bytes": 6942,
    "component": "core",
    "dst": "tools/harness/no_regression_analysis.md",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "e100f1bbd4e2c9a28512069fbb5945cd34df2ac6a6769887c4b10b845799cdbf",
+   "sha256": "d8dd4212c622cb79744715e507fdc2278802e9fae92c687727249f73b9c78eed",
    "src": "tools/harness/no_regression_analysis.md"
   },
   {
@@ -2837,53 +2867,53 @@
    "src": "tools/harness/run_gate.sh"
   },
   {
-   "bytes": 17074,
+   "bytes": 17079,
    "component": "core",
    "dst": "tools/harness/test_harness.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "bb171866b5a5f1ffdf25557092f9f3689908380e494532e77ef81d1e3dbd5fac",
+   "sha256": "e794b0033a63dcfaea784b132f7516f679d6cecaccaf457f9a79b806be8cfb82",
    "src": "tools/harness/test_harness.py"
   },
   {
-   "bytes": 15091,
+   "bytes": 15144,
    "component": "core",
    "dst": "tools/leak_gate.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "c5aae0965ffa23e79db95d7725fbea2e5ff2c05c7ae3ce27bc27bfe65d04b474",
+   "sha256": "6da6d60672be6d935435584cbf45b49ed0b0ebccdac07783474516e2dc8a15e1",
    "src": "tools/leak_gate.py"
   },
   {
-   "bytes": 27217,
+   "bytes": 27149,
    "component": "core",
    "dst": "tools/pii_gate.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "e36321c4c7ee28740cb43c2008dae6881ba4585370a193431f3b6d85386c2f5b",
+   "sha256": "2bc41b9e615cf2cc5e4af04095442a64730bca03bd78c6fcf72d988edd2a26ec",
    "src": "tools/pii_gate.py"
   },
   {
-   "bytes": 8923,
+   "bytes": 8916,
    "component": "core",
    "dst": "tools/release_check.py",
    "exec": true,
    "platform": "all",
    "root": "brain",
-   "sha256": "c100a51e03cfd409087146b37d89161922f23de6f2b922727033f47970236ab6",
+   "sha256": "398fa2b30641904fe4445d2eadbb3c4a120f6a1bc11ec377f8a5763226f8d340",
    "src": "tools/release_check.py"
   },
   {
-   "bytes": 10778,
+   "bytes": 10771,
    "component": "core",
    "dst": "tools/token_doctor.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "4db1a76ccd8ae4067fe227fac066207e96b6907cbc931ebf36a0b05883d177a2",
+   "sha256": "daa32e1e692b4ea7b9df6f44df4e35673f8438a64f7fde8d4a73235fbccf8426",
    "src": "tools/token_doctor.py"
   },
   {
@@ -2897,23 +2927,23 @@
    "src": "uninstall.sh"
   },
   {
-   "bytes": 16490,
+   "bytes": 16394,
    "component": "core",
    "dst": "voidloom/README.md",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "89b14c5e5495c16e23a916d95b715f11290bc5885bc78c0085feb969bfb5cdfb",
+   "sha256": "7d8ba893a65a1bd885f139be782e9a3c6400bf14f2ba04c93f0c0753271001db",
    "src": "voidloom/README.md"
   },
   {
-   "bytes": 1835,
+   "bytes": 1779,
    "component": "core",
    "dst": "voidloom/__init__.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "3321a43691450fba8e864cac8e47e277023a4beb169be9d77531fcdc91556bd8",
+   "sha256": "0b403c11a5d91ce2241acb168095ece09b39113123dc14cf6f851d341d69c655",
    "src": "voidloom/__init__.py"
   },
   {
@@ -2927,23 +2957,23 @@
    "src": "voidloom/__main__.py"
   },
   {
-   "bytes": 26951,
+   "bytes": 26936,
    "component": "core",
    "dst": "voidloom/_agent_context.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "3d11a4ef076cfe23a27875f37d826b2bd0a06bda47e56f4e4fe51bac93828869",
+   "sha256": "a9eba909332b40159bf44fd58998157e908ebeeb6c640f1604ecf7eb95d2988a",
    "src": "voidloom/_agent_context.py"
   },
   {
-   "bytes": 43572,
+   "bytes": 43599,
    "component": "core",
    "dst": "voidloom/_approvals_faces.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "be442b62098db58a6383907cc91b8f786dd9b468e372cf29f66a2d6242b60e42",
+   "sha256": "a71e42ff7823d7a932dcee642d0d4274f5676d2fe530358ff17ff26836b5a9dd",
    "src": "voidloom/_approvals_faces.py"
   },
   {
@@ -2957,13 +2987,13 @@
    "src": "voidloom/_batch.py"
   },
   {
-   "bytes": 22957,
+   "bytes": 22960,
    "component": "core",
    "dst": "voidloom/_bootstrap.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "05a066e5115d8c5ac403831680fcf07b01b7f0385a052a700f0eda79a3406ca2",
+   "sha256": "694d6dd433948973de2e2497a34afc16182ef12052913dcb40184b919f78ec30",
    "src": "voidloom/_bootstrap.py"
   },
   {
@@ -2977,13 +3007,13 @@
    "src": "voidloom/_facade.py"
   },
   {
-   "bytes": 11714,
+   "bytes": 11732,
    "component": "core",
    "dst": "voidloom/_guard.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "1ce5fd6ba82d8da716b84d1f5a5e79511495c9d44cff9f9ee71d74d8b0705574",
+   "sha256": "b5c6d67572f6ec896dd94dbc2d971cefdf3a4da1357b0f3cc0ffdc806125f754",
    "src": "voidloom/_guard.py"
   },
   {
@@ -2997,13 +3027,13 @@
    "src": "voidloom/_paths.py"
   },
   {
-   "bytes": 211264,
+   "bytes": 211299,
    "component": "core",
    "dst": "voidloom/cli.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "07d2b3ea9817c42257165ce2813a94a74a4bd4e39fb8df4ffadf0254cfcf153d",
+   "sha256": "9f2c4c8f73da0ca9e86df476415d6f4b2c16163127f89432945fef45bb786226",
    "src": "voidloom/cli.py"
   },
   {
@@ -3297,13 +3327,13 @@
    "src": "voidloom/tests/test_approvals_faces.py"
   },
   {
-   "bytes": 24423,
+   "bytes": 24426,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "a45907a3d24bfd79fa07286e7f6e343680d73399cf676f5ebbf54afab6f5fb38",
+   "sha256": "70789957f5fe43c6350677b74b613d6c16eeb9fe3678ff5726bf5b7523322695",
    "src": "voidloom/tests/test_approvals_policy_d26.py"
   },
   {
@@ -3317,13 +3347,13 @@
    "src": "voidloom/tests/test_approvals_verdict_is_derived.py"
   },
   {
-   "bytes": 11989,
+   "bytes": 11990,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "3afd9bee28aa813edae81eb5306af27f8446f40334e95a9d7bec083adbe8990f",
+   "sha256": "cefb1c436dcd1ffb10cdd7770219ba5bbb58afa4bc85d1a317f3fac6254ea966",
    "src": "voidloom/tests/test_arcane_manifest_r3.py"
   },
   {
@@ -4077,23 +4107,23 @@
    "src": "voidloom/tests/test_garden_loads_from_the_local_cache.py"
   },
   {
-   "bytes": 24267,
+   "bytes": 24903,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "82246f9f4c18361b17bfeb283c6f64d3f096a970099b918796956a975a35fca0",
+   "sha256": "feb6e9283a1012343d0db50388610f48aa5657bb1a0c7480ca7141ea88941ab4",
    "src": "voidloom/tests/test_generic_naming_r1.py"
   },
   {
-   "bytes": 9644,
+   "bytes": 10528,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "441cc0f36796410da950eaf969b74fe32457d1645731196304bf0521fcfda330",
+   "sha256": "d0fce241e0aa7ba94b826398922190cd83eab9b0c4df14e075707cdea34f546c",
    "src": "voidloom/tests/test_generic_personas.py"
   },
   {
@@ -4137,13 +4167,13 @@
    "src": "voidloom/tests/test_hard_delete_leaves_nothing.py"
   },
   {
-   "bytes": 15130,
+   "bytes": 15132,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "906aff96d2fbf9d27ed23164177acf6d2b780040b6ccb81905f976822ac538fc",
+   "sha256": "756e9c9d696292fcdbb90afcb6addee71f0552a410a546c08b7a3a37833e95e7",
    "src": "voidloom/tests/test_hard_delete_touches_only_copies.py"
   },
   {
@@ -4627,23 +4657,23 @@
    "src": "voidloom/tests/test_models_present_is_this_brains.py"
   },
   {
-   "bytes": 27220,
+   "bytes": 27458,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "e15ca3cf14490d91348155236815faa79e165622cb57b0045af3765860cae935",
+   "sha256": "02f1c73bd976d307021e59f4e5ba3fec3155c218e5d8bb8a4f85672e2fdae346",
    "src": "voidloom/tests/test_names_confined.py"
   },
   {
-   "bytes": 14432,
+   "bytes": 15295,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "ac5230a0513975d278c934aa994c8a9b4d48b5b6841cccd70ada135cf933d002",
+   "sha256": "5b8c361192ff69d82529e795581ba633bfc6f262e2ac0af7dea0d1c4409c698a",
    "src": "voidloom/tests/test_names_edges.py"
   },
   {
@@ -4947,14 +4977,24 @@
    "src": "voidloom/tests/test_refusals_name_the_way_out.py"
   },
   {
-   "bytes": 20143,
+   "bytes": 20715,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "4d8adc3459be4b29246e5e0efc8fc79556d7c3577a80f409ae969ec93b2efab8",
+   "sha256": "f34eb70765a3a401a168d8b4e14569f91cff6e66f4d4b60c6292957e6078cbaf",
    "src": "voidloom/tests/test_release_121.py"
+  },
+  {
+   "bytes": 10906,
+   "component": "core",
+   "dst": null,
+   "exec": false,
+   "platform": "all",
+   "root": null,
+   "sha256": "cc8c29d23a93ddf04fe8abd9ee922bfe18e2551bf57454d3c567024978050a6e",
+   "src": "voidloom/tests/test_release_130.py"
   },
   {
    "bytes": 2414,

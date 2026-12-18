@@ -4,7 +4,7 @@ catalogue pin, bounded to the files the pin names.
 
     python3 organs/model_fetch.py --db <brain>/claude_memory.db [--json] [--plan] [--no-fetch]
 
-Drew's ruling (2026-09-20, Amendment 8): *"everything that matters to get the full
+The owner's ruling (2026-09-20, Amendment 8): *"everything that matters to get the full
 memory system officially working is considered part of the install."* Until this
 verb existed the install stopped at `init`: it wrote a lock naming
 exact bytes, reported rc 0, and the customer's FIRST `store` then downloaded 4.4 GB

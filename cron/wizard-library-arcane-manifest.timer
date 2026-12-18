@@ -2,7 +2,7 @@
 Description=Wizard Library Arcane Manifest Timer — quarterly on 1st of quarter month, 9:00 AM local time
 
 [Timer]
-# WSL2 HYBRID cron pattern (memory #3674):
+# WSL2 HYBRID cron pattern:
 # Quarterly: runs at 9:00 AM local time on the 1st of January, April, July, October.
 # This is AFTER the counterfactual revisit cron (8:00 AM) so the manifest
 # can reference any counterfactual insights from the prior quarter's final check.

@@ -27,7 +27,7 @@ Public API
     Reciprocal Rank Fusion. Parameter-free combination of N ranked lists,
     robust to score-scale mismatches. ``k=15`` is the production sweet spot
     for corpora <10K docs (per Cormack 2009 + Microsoft Bing defaults +
-    Phase 0 memory #3812).
+    the Phase 0 design).
 
 ``reranker_gate(confirm=True) -> dict``
     THE reranker switch (handoff round 1, owner ruling 2026-10-14): the reranker runs ONLY when a non-CPU
@@ -69,8 +69,8 @@ connection + transaction lifetime (matches the existing
 ``claude_memory.py`` pattern — every cmd_* opens, uses, and closes its
 own connection).
 
-Phase 0 design memories: #3911 (canonical), #3812 (pattern), #3925
-(invisible enrichment), #3919 (ACE-loop discipline 9.8/10 HARD).
+Phase 0 design: the canonical plan, the RRF pattern, invisible enrichment,
+and the ACE-loop discipline (9.8/10 HARD).
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ _RERANKER_MAX_LENGTH = 512  # tokens per (query, passage) pair; model handles tr
 # RRF k-parameter. For corpora <10K docs, k=15 is the production sweet spot
 # (Cormack 2009 reciprocal rank fusion paper; Microsoft Bing internal default).
 # The textbook k=60 is tuned for TREC-scale (millions of docs); applying it to
-# our ~4K corpus dilutes the signal. Phase 0 memory #3812 codifies this.
+# our ~4K corpus dilutes the signal. The Phase 0 design codifies this.
 _RRF_K = 15
 
 # Stage budgets. Each stage oversamples to feed the next:
@@ -209,7 +209,7 @@ _RERANK_BATCH_SIZE = 16  # cross-encoder batch size on cuda:0; tuned empirically
 
 # L5-C1 reranker backend selector. Qwen is canonical; whether ANY reranker runs is reranker_gate()'s decision.
 # 'qwen' -> the Qwen/Qwen3-Reranker-0.6B causal-LM adapter (qwen_reranker.py) —
-#           the DEFAULT as of the 2026-06-11 SOAK decision (Drew). It FALLS BACK
+#           the DEFAULT as of the 2026-06-11 SOAK decision (the owner). It FALLS BACK
 #           to bge on ANY failure (OOM, load, score) so the swap can never break
 #           recall. Running Qwen as the everyday reranker accrues lived-in data
 #           (latency, fallback frequency, ranking feel) to decide whether Qwen
@@ -507,7 +507,7 @@ def _sanitize_fts_query(query: str) -> str:
 
         "bge-reranker-v2-m3"        → '"bge-reranker-v2-m3"'
         "sqlite-vec library"        → '"sqlite-vec" library'
-        "memory #3868"              → 'memory 3868'
+        "item #42"                  → 'item 42'
         "what's 9.8/10?"            → '"9.8" 10'
         "claude_memory.py recall"   → '"claude_memory.py" recall'
         "Phase 8 deprecation"       → 'Phase 8 deprecation'
@@ -960,7 +960,7 @@ def reranker_score(
 
 
 def _active_embedding_table(conn: sqlite3.Connection) -> Optional[str]:
-    """Resolve the active vec table (two-tier embedding, Council #4258).
+    """Resolve the active vec table (two-tier embedding, a council ruling).
 
     The install lock first, metadata only for a brain with no lock (embed_resolver);
     None when neither can be read.
@@ -1560,7 +1560,7 @@ def unit_test_sanitize_fts_query() -> Dict[str, Any]:
             "and and or or not not near near",
         ),
         # --- non-special chars (no transformation expected beyond hash strip) ---
-        ("memory #3868", "memory 3868"),
+        ("item #42", "item 42"),
         ("Phase 8 deprecation", "Phase 8 deprecation"),
         # --- embedded quotes stripped, hyphenated still wrapped ---
         (

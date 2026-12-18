@@ -109,7 +109,7 @@ def manifest_check() -> dict:
     # rule pointed at a manifest. I re-committed it myself one cut earlier by
     # regenerating BEFORE staging, and this check called that tree CLEAN.
     #
-    # git ls-files is the delivery population (#7976: a CURATED list, never a
+    # git ls-files is the delivery population (a CURATED list, never a
     # glob). If git is unavailable the population is UNKNOWN -- reported as such,
     # never silently treated as empty.
     unlisted, population = [], None

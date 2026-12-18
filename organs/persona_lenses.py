@@ -50,7 +50,7 @@ Public API
     Self-contained unit tests (25 tests).
 
 Phase 0 design: Wizard Library Level 3 persona-specific recall lenses.
-References: memories #3914 (canonical design), #3930 (L2-C1 hybrid retrieval).
+References: the canonical design and the L2-C1 hybrid retrieval design.
 """
 
 from __future__ import annotations
@@ -425,24 +425,31 @@ def update_profile(conn: sqlite3.Connection, slug: str, **fields) -> bool:
 # Generic lens names, and the names they replaced (2026-10-14)
 # ============================================================
 # The starter lenses are named for their ROLE (ruling vl_generic_persona_names_ruling). Before 2026-10-14 they
-# carried one owner's persona names, and brains seeded then STORE those slugs. Both spellings resolve, in both
-# directions, so no stored row is ever renamed or migrated: get_profile() falls back to the other spelling,
-# seed_default_profiles() treats a stored legacy row as the default already present, and a weights file keyed by a
-# legacy slug still applies. This map is the only place the legacy names are needed.
-LEGACY_LENS_SLUGS = {
-    "kael": "ingester",
-    "lyra": "researcher",
-    "cassian": "site-maintainer",
-    "wren": "hub-maintainer",
-    "milamber": "curator",
-}
-_LEGACY_OF = {v: k for k, v in LEGACY_LENS_SLUGS.items()}
+# carried one owner's persona names, and brains seeded then STORE those slugs. Such a brain names them in its own
+# legacy_aliases.json ("lenses"); the product spells none of them. Both spellings resolve, in both directions, so no
+# stored row is ever renamed or migrated: get_profile() falls back to the other spelling, seed_default_profiles()
+# treats a stored legacy row as the default already present, and a weights file keyed by a legacy slug still applies.
+GENERIC_LENS_SLUGS = ("ingester", "researcher", "site-maintainer", "hub-maintainer", "curator")
+
+
+def legacy_lens_slugs() -> Dict[str, str]:
+    """{old slug: generic slug} this brain stored before 2026-10-14 ({} on a fresh install)."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import legacy_aliases as _la  # type: ignore
+        return _la.load("lenses", GENERIC_LENS_SLUGS)
+    except Exception:
+        return {}
 DEFAULT_LENS = "curator"     # recall's lens when neither --persona nor WIZARD_PERSONA names one
 
 
 def lens_slug_aliases(slug: str) -> List[str]:
     """`slug` first, then its other spelling (generic <-> legacy), if any."""
-    other = LEGACY_LENS_SLUGS.get(slug) or _LEGACY_OF.get(slug)
+    legacy = legacy_lens_slugs()
+    other = legacy.get(slug) or {v: k for k, v in legacy.items()}.get(slug)
     return [slug] + ([other] if other else [])
 
 
@@ -792,7 +799,7 @@ def seed_default_profiles(conn: sqlite3.Connection, weights_path: Optional[Path]
     wpath = Path(weights_path) if weights_path is not None else owner_weights_path(conn)
     owner, owner_err = load_owner_weights(wpath)
     # a weights file written before the generic names keys its lenses by the legacy slugs: they still apply
-    for legacy, generic in LEGACY_LENS_SLUGS.items():
+    for legacy, generic in legacy_lens_slugs().items():
         if legacy in owner and generic not in owner:
             owner[generic] = owner.pop(legacy)
     known = {p["slug"] for p in _DEFAULT_PROFILES}

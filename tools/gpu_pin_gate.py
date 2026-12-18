@@ -348,7 +348,7 @@ def py_pins(p: Path):
             call = n
         if call is not None and isinstance(call.func, (ast.Attribute, ast.Name)):
             fname = call.func.attr if isinstance(call.func, ast.Attribute) else call.func.id
-            # 3. os.environ.setdefault("CUDA_VISIBLE_DEVICES", "1")  -- #15708.
+            # 3. os.environ.setdefault("CUDA_VISIBLE_DEVICES", "1")  -- the pin rule.
             #    RECEIVER-AGNOSTIC since 2026-09-20: `env.setdefault(...)` on a
             #    dict copy of os.environ that is about to become a subprocess's
             #    environment is the same hazard, and the receiver-bound form let
@@ -364,7 +364,7 @@ def py_pins(p: Path):
                 hits.append((getattr(call, "lineno", 0),
                              (ast.unparse(call.func.value) if hasattr(ast, "unparse") else "<dict>")
                              + ".setdefault(" + repr(call.args[0].value) + ", " + repr(call.args[1].value)
-                             + ")   [FORBIDDEN by #15708; receiver-agnostic]"))
+                             + ")   [FORBIDDEN by the pin rule; receiver-agnostic]"))
             # 3b. os.putenv("CUDA_VISIBLE_DEVICES", "1") -- the libc door that
             #     bypasses os.environ entirely. Invisible to draft 4.
             if (fname == "putenv" and len(call.args) == 2
@@ -744,7 +744,7 @@ EXEMPT_RE = re.compile(r"gpu-pin-gate:\s*(\S.*?)\s*$")
 # JSON has no comments, so a site-local marker is impossible there -- and
 # voidloom_manifest.json is exactly the case that needs one: install.sh:515 says
 # "GENERATED here, never shipped", and it is .gitignored, so the curated packaging
-# list (#7976) cannot contain it. The walk sees it because the walk is
+# list cannot contain it. The walk sees it because the walk is
 # authoritative by design (a .git-less unpacked tarball must still be graded).
 #
 # The claim is therefore checked, not asserted: `git check-ignore` must confirm it,

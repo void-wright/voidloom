@@ -43,13 +43,12 @@ CLI interface
     python3 sleep_loop.py --unit-tests               # self-test
     python3 sleep_loop.py --status <db_path>         # recent runs
 
-Phase 0 design: memories #3913, #3915, #3817, #3921, #3922.
 """
 
 from __future__ import annotations
 
 import argparse
-# Portable cross-platform file locking (Council #4827): filelock on Unix+Windows+Mac,
+# Portable cross-platform file locking (a council ruling): filelock on Unix+Windows+Mac,
 # fcntl fallback on Unix if filelock unavailable.
 try:
     from filelock import FileLock as _FileLock, Timeout as _FLTimeout
@@ -380,7 +379,7 @@ _lock = None  # filelock.FileLock instance (cross-platform path)
 def _acquire_lock(lock_path: str) -> bool:
     """Acquire an exclusive lock. Returns True if acquired, False if already held.
 
-    Cross-platform (Council #4827): filelock primary, fcntl fallback on Unix.
+    Cross-platform (a council ruling): filelock primary, fcntl fallback on Unix.
     """
     global _lock_fd, _lock
     if _HAS_FILELOCK:
@@ -1496,6 +1495,19 @@ def lifecycle_columns_present(conn: sqlite3.Connection) -> bool:
     return {'stage_reached', 'stage_log'} <= _runs_columns(conn)
 
 
+def _portable(conn, value):
+    """Run-record values without the machine's folders (row_paths); unchanged if that module is not laid."""
+    try:
+        import sys as _sys
+        _here = str(Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import row_paths as _rp  # type: ignore
+        return _rp.portable_for(conn, value)
+    except ImportError:
+        return value
+
+
 def _start_run(conn: sqlite3.Connection, config: dict) -> int:
     """Insert a new run record (UTC, the brain's format) and return its ID."""
     cols = _runs_columns(conn)
@@ -1503,13 +1515,13 @@ def _start_run(conn: sqlite3.Connection, config: dict) -> int:
         cursor = conn.execute(
             """INSERT INTO sleep_loop_runs (started_at, config_snapshot, consolidation_mode, stage_reached)
                VALUES (?, ?, ?, 'start')""",
-            (_utc_stamp(), json.dumps(config), config.get('consolidation_mode', 'heuristic')),
+            (_utc_stamp(), json.dumps(_portable(conn, config)), config.get('consolidation_mode', 'heuristic')),
         )
     else:
         cursor = conn.execute(
             """INSERT INTO sleep_loop_runs (started_at, config_snapshot, consolidation_mode)
                VALUES (?, ?, ?)""",
-            (_utc_stamp(), json.dumps(config), config.get('consolidation_mode', 'heuristic')),
+            (_utc_stamp(), json.dumps(_portable(conn, config)), config.get('consolidation_mode', 'heuristic')),
         )
     conn.commit()
     return cursor.lastrowid

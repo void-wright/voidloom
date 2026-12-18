@@ -2,7 +2,7 @@
 # One query per line. Blank lines and lines starting with '#' are ignored.
 # EVERY query in this file MUST classify as SCOREABLE under corpus_presence.py
 # (>=1 distinctive term, df <= 60% of corpus). A VACUOUS or BROAD query re-commits
-# #3952 (silent dilution) and must not be added.
+# the silent-dilution flaw and must not be added.
 #
 # These queries are about Voidloom itself, so any brain that has loaded the seed
 # pack (seed/seed_pack.json) can score them. A maintainer evaluating their OWN

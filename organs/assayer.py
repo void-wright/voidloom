@@ -5,7 +5,7 @@ the brain's heuristics. The recall/promotion heuristics score a memory by use
 (``usage_count`` / ``access_count``), so a *fresh* dream output — ``usage_count
 == 0``, the dream pool is **all** fresh outputs — scores 0.0 / insufficient_data.
 The Assayer is a learned reward model that ranks the nightly dream DIGEST so the
-most worth-reading dreams float to the top of what Drew sees. It touches NOTHING
+most worth-reading dreams float to the top of what the owner sees. It touches NOTHING
 else: trust, promotion, self-eval scoring all keep their interpretable
 heuristics (the L5-I council CUT verdict HOLDS there).
 
@@ -35,7 +35,7 @@ THE FIVE DISCIPLINES (each is a fence, not a promise)
      dream_pipeline.py "G is EPISTEMIC only").
   3. WILD LANE: the digest reserves a slice for LOW-score, HIGH-divergence dreams
      that the Assayer can NOT cull (quality is orthogonal to surprise). A clever
-     mundane dream cannot starve a strange one out of Drew's view.
+     mundane dream cannot starve a strange one out of the owner's view.
   4. MODEL-GATED + GRACEFUL-ABSENT: the scorer is ``nvidia/Qwen3-Nemotron-8B-BRRM``
      (a dedicated Bradley-Terry reward model; OML license; INT4 ~5GB). It is
      OFF BY DEFAULT (``ASSAYER_ENABLED`` is falsy). With the flag off, or with no
@@ -49,7 +49,7 @@ THE FIVE DISCIPLINES (each is a fence, not a promise)
 FALSIFIABLE BAKE-OFF (try-and-retire)
 -------------------------------------
 ``run_bakeoff`` reuses ``monthly_self_eval._compute_dream_quality`` and asks: does
-the Assayer-sorted digest surface MORE ``drew_flagged_interesting`` dreams in its
+the Assayer-sorted digest surface MORE ``owner_flagged_interesting`` dreams in its
 top-K than the heuristic-sorted digest? Keep the Assayer if it clears the bar;
 retire it if not. Retire = delete THIS file + DROP the ``assayer_scores`` table.
 
@@ -557,7 +557,7 @@ def _augment_with_wild_pool(
     rows = conn.execute(
         """SELECT dl.id, dl.dream_type, dl.memory_a_id, dl.memory_b_id,
                   dl.cosine_distance, dl.dream_content, dl.dream_memory_id,
-                  dl.drew_flagged_interesting, dl.created_at
+                  dl.owner_flagged_interesting, dl.created_at
            FROM dream_log dl
            WHERE dl.is_meaningful = 1
              AND dl.created_at > ?
@@ -629,7 +629,7 @@ def run_bakeoff(
     top_k: int = 5,
     days: int = 60,
 ) -> Dict[str, Any]:
-    """Does the Assayer-sorted digest surface MORE ``drew_flagged_interesting``
+    """Does the Assayer-sorted digest surface MORE ``owner_flagged_interesting``
     dreams in its top-K than the heuristic-sorted digest?
 
     Reuses ``monthly_self_eval._compute_dream_quality`` (imported optionally) for
@@ -672,7 +672,7 @@ def run_bakeoff(
     rows = conn.execute(
         """SELECT dl.id, dl.dream_type, dl.memory_a_id, dl.memory_b_id,
                   dl.cosine_distance, dl.dream_content, dl.dream_memory_id,
-                  dl.drew_flagged_interesting, dl.created_at
+                  dl.owner_flagged_interesting, dl.created_at
            FROM dream_log dl
            WHERE dl.is_meaningful = 1
              AND dl.created_at > ?
@@ -695,7 +695,7 @@ def run_bakeoff(
         # No ground truth -> the bake-off cannot adjudicate. This is the expected
         # state on a fresh corpus; it is NOT a failure and NOT a PROMOTE.
         result["verdict"] = "insufficient_signal"
-        result["note"] = ("0 drew_flagged_interesting dreams in window; the "
+        result["note"] = ("0 owner_flagged_interesting dreams in window; the "
                            "bake-off needs owner-flagged ground truth to adjudicate. "
                            "Keep the heuristic floor as default; revisit after flags accrue.")
         result["heuristic_topk_flagged"] = 0
