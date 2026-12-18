@@ -523,9 +523,9 @@ class WhatShips(Case):
         b = Brain(self.tmp)
         pattern = re.compile(r"\b(?:drew\w*|%s)" % "|".join(re.escape(n) + r"[\w-]*" for n in LEGACY), re.I)
         objects = sorted(n for _t, n, s in b.all("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL") if pattern.search(s))
-        self.assertEqual(objects, ["cross_tier_bridges"])                # the twin's Windows tier, nothing else
+        self.assertEqual(objects, [])
         notice = " ".join((ROOT / "NOTICE").read_text(encoding="utf-8").split())
-        self.assertIn("(%d schema object)" % len(objects), notice)
+        self.assertIn("(%d schema objects)" % len(objects), notice)
         self.assertIn("test_names_confined.py", notice)
 
 

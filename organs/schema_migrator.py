@@ -438,32 +438,14 @@ def apply(db: str, mdir: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     """Apply every migration the package ships, idempotently."""
     mdir = mdir or migrations_dir()
     t0 = time.time()
-    # migration_049 BEFORE the files. The files create the renamed identifiers under their new names, and "already
-    # applied" is decided from the brain's columns: a brain that still carried an old column name would make its
-    # file look unapplied and run it again (four files destroy data when re-run). So the rename comes first, and a
-    # brain it cannot rename is left exactly as it was, with no file run.
+    # migration_049 first, so the files meet the names they spell. Its renamed columns are created with their tables,
+    # so no file reads as unapplied because of them; a brain it cannot edit (a damaged view, a CHECK value found
+    # twice) still gets every file, as before, and the step is tried once more after them.
     step_049: Dict[str, Any] = {"status": "skipped"}
     if pathlib.Path(mdir).resolve() == migrations_dir().resolve():
         try:
             import marks
             step_049 = marks.migrate_049(db)
-            if step_049.get("status") == "aborted":
-                c0 = sqlite3.connect(f"file:{pathlib.Path(db).resolve().as_posix()}?mode=ro", uri=True)
-                try:
-                    legacy = marks._legacy_049(c0)
-                finally:
-                    c0.close()
-                if legacy[0] or legacy[1] or legacy[2]:
-                    out = audit(db, mdir)
-                    out.update({"action": "apply", "ok": False, "migration_049": step_049, "files_seen": 0,
-                                "passes": 0, "statements_executed": 0, "statements_refused_as_present": 0,
-                                "skipped_already_applied": [], "migration_047": {"status": "skipped"},
-                                "migration_048": {"status": "skipped"},
-                                "files_with_errors": [{"file": marks.M049_FILE, "errors": [step_049.get("reason")]}],
-                                "reason": "migration_049 could not rename this brain's legacy identifiers, so no "
-                                          "migration file was run (each would have read as unapplied); nothing changed",
-                                "time_ms": int((time.time() - t0) * 1000)})
-                    return out
         except ImportError:
             pass
     conn = connect(db)
@@ -565,7 +547,7 @@ def apply(db: str, mdir: Optional[pathlib.Path] = None) -> Dict[str, Any]:
             import marks
             step_047 = marks.migrate_047(db)
             step_048 = marks.migrate_048(db)
-            if step_049.get("status") in ("absent", "already", "skipped"):
+            if step_049.get("status") in ("absent", "already", "skipped", "aborted"):
                 step_049 = marks.migrate_049(db)     # a brain the files just built: recorded, nothing to rename
         except ImportError:
             pass

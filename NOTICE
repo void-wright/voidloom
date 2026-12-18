@@ -76,8 +76,9 @@ brain names the system's first owner or persona: the owner's columns and values
 read `owner_*`, and a new brain's rows are labelled `local` until its owner names
 it (`voidloom brain-label set NAME`). Older brains are upgraded in place by
 migration_049, which renames those identifiers and keeps every row. The one
-older label a new brain's schema still carries is the twin's Windows bridge tier
-in the CHECK of `cross_tier_bridges` (1 schema object). A brain that stored older
+older label a new brain's schema carries is none (0 schema objects):
+`cross_tier_bridges` takes any tier, so a twin writes its own label, and an older
+brain loses the tier CHECK in migration_049 with every row kept. A brain that stored older
 labels names them in its own `legacy_aliases.json`, beside its database, so they
 still read; the code spells none of them. A brain that held memories when
 migration_047 ran keeps, in metadata, the table text that step replaced: its

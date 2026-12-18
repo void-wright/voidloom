@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import sys
 import json
 import math
 import os
@@ -1610,7 +1611,10 @@ def migrate_048(db: Union[str, Path], *, edit: Optional[Any] = None) -> Dict[str
 
 def rollback_048(db: Union[str, Path], persona: Optional[str] = None, handle: Optional[str] = None) -> Dict[str, Any]:
     """Put the texts back as migration_048 found them. No copy of the old text is kept and the release spells no name,
-    so the caller passes the persona and the handle the texts held (lowercase)."""
+    so the caller passes the persona and the handle the texts held (lowercase), both of them."""
+    if not (persona and handle and re.fullmatch(r"[a-z0-9]{1,32}", persona) and re.fullmatch(r"[a-z]{1,32}", handle)):
+        return {"action": "rollback_048", "status": "refused", "code": "NAMES_REQUIRED",
+                "reason": "the undo needs both the persona and the handle the old texts held (lowercase words)"}
     return _edit_048(db, False, names=(persona, handle))
 
 
@@ -1634,7 +1638,12 @@ M049_FILE = "migration_049_owner_identifiers.sql"
 #: the role word every renamed identifier starts with
 ROLE_PREFIX = "owner"
 #: the generic word the cross-brain tier value takes in place of a persona's name
-TWIN_TIER = "twin-wsl"
+#: the cross-brain tier CHECK an older brain carries (it named the first persona's tier); migration_049 removes it, so a
+#: twin's own tier label (<label>-<platform>) is never refused and the schema names nobody. Rows keep their values.
+TIER_CHECK = re.compile(r"[ \t]*CHECK\s*\(\s*remote_tier\s+IN\s*\([^()]*\)\s*\)")
+LEGACY_TIER_CHECK = " CHECK(remote_tier IN (\n        {tiers}\n    ))"
+FIXED_TIERS = ("project_local", "global")
+TIER_COLUMN_DEF = "remote_tier TEXT NOT NULL,"
 #: (table, the part of the column name after the legacy prefix): renamed to owner_<suffix>
 RENAME_COLUMNS = (("dream_log", "flagged_interesting"), ("council_sessions", "input"),
                   ("arcane_manifests", "addendum"), ("self_eval_reports", "approved"))
@@ -1667,7 +1676,6 @@ def _legacy_049(conn: sqlite3.Connection) -> Tuple[Optional[str], Optional[str],
             if m.group(1) != ROLE_PREFIX:
                 found.add(m.group(1))
     tiers = {m.group(1) for m in re.finditer(r"'([a-z0-9]{1,32})-wsl'", _table_sql(conn, TIER_TABLE) or "")}
-    tiers.discard(TWIN_TIER.split("-")[0])
     if len(found) > 1 or len(tiers) > 1:
         return None, None, ("the schema carries more than one legacy prefix (%d) or tier word (%d); this step renames "
                             "only a single one" % (len(found), len(tiers)))
@@ -1705,14 +1713,23 @@ def _plan_049(conn: sqlite3.Connection, handle: Optional[str], persona: Optional
     if persona:
         sql = _table_sql(conn, TIER_TABLE)
         if sql is not None:
-            ta, tb = (f"'{persona}-wsl'", f"'{TWIN_TIER}'") if forward else (f"'{TWIN_TIER}'", f"'{persona}-wsl'")
-            n_old, n_new = sql.count(ta), sql.count(tb)
-            if (n_old, n_new) == (1, 0):
-                pieces.setdefault(TIER_TABLE, []).append((ta, tb))
-            elif (n_old, n_new) != (0, 1):
-                return None, f"{TIER_TABLE}: the tier value is found {n_old} time(s) old and {n_new} new"
-            if TIER_COLUMN in _cols(conn, TIER_TABLE):
-                values.append((TIER_TABLE, TIER_COLUMN, ta.strip("'"), tb.strip("'")))
+            checks = TIER_CHECK.findall(sql)
+            if forward:
+                if len(checks) != 1 or f"'{persona}-wsl'" not in checks[0]:
+                    return None, f"{TIER_TABLE}: the tier CHECK naming the legacy tier is found {len(checks)} time(s)"
+                pieces.setdefault(TIER_TABLE, []).append((checks[0], ""))
+            elif not checks:
+                # the old CHECK's list, rebuilt from what this brain holds: the fixed tiers, every tier a row stores,
+                # and the persona's own tier. No label is spelled here, and no stored row is refused by it.
+                held = [r[0] for r in conn.execute(f'SELECT DISTINCT "{TIER_COLUMN}" FROM "{TIER_TABLE}" '
+                                                   f'ORDER BY 1') if isinstance(r[0], str)]
+                if any("'" in t for t in held):
+                    return None, f"{TIER_TABLE}: a stored tier cannot be written into a CHECK; it is not put back"
+                tiers = list(dict.fromkeys(list(FIXED_TIERS) + held + [f"{persona}-wsl"]))
+                back = LEGACY_TIER_CHECK.format(tiers=", ".join(f"'{t}'" for t in tiers))
+                if sql.count(TIER_COLUMN_DEF) != 1:
+                    return None, f"{TIER_TABLE}: the tier column is not found exactly once to put its CHECK back"
+                pieces.setdefault(TIER_TABLE, []).append((TIER_COLUMN_DEF, TIER_COLUMN_DEF[:-1] + back + ","))
     # rows only: skip a value no row holds, so a done brain plans nothing
     values = [v for v in values
               if conn.execute(f'SELECT 1 FROM "{v[0]}" WHERE "{v[1]}" = ? LIMIT 1', (v[2],)).fetchone()]
@@ -1733,6 +1750,44 @@ def _mapped_rows_hash(conn: sqlite3.Connection, table: str, mapping: Dict[int, D
     return h.hexdigest()
 
 
+def _remap_divergences(conn: sqlite3.Connection, smap: Dict[str, str]) -> Dict[str, Any]:
+    """decision_status_divergence keeps its own copy of a report's stored and derived status and a fingerprint over them
+    (decision_units.divergence_fingerprint, the amnesty key). When the status values move, a registered divergence that
+    named the old value moves too and its fingerprint is recomputed, so the registration still matches the same fact.
+    A row whose stored fingerprint does not recompute from its own facts (a stale registration) is left exactly as it
+    is. -> {"moved": n, "left": n} or {"wrong": why}; runs inside the caller's transaction."""
+    if _table_sql(conn, "decision_status_divergence") is None:
+        return {"moved": 0, "left": 0}
+    try:
+        try:
+            from . import decision_units as du  # type: ignore
+        except (ImportError, ValueError):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import decision_units as du  # type: ignore
+    except ImportError as e:
+        return {"wrong": f"decision_units could not be loaded to recompute divergence fingerprints ({e})"}
+    keys = list(smap)
+    q = ("SELECT report_id, stored_status, derived_status, unit_count, open_units, enacted_units, discarded_units, "
+         "open_titles, divergence_fingerprint FROM decision_status_divergence WHERE stored_status IN (%s) OR "
+         "derived_status IN (%s)" % (",".join("?" * len(keys)), ",".join("?" * len(keys))))
+    moved = left = 0
+    for rid, st, de, uc, ou, eu, du_, titles, fp in conn.execute(q, keys + keys).fetchall():
+        try:
+            tl = json.loads(titles) if titles else []
+        except ValueError:
+            left += 1
+            continue
+        if du.divergence_fingerprint(rid, st, de, uc, ou, eu, du_, tl) != fp:
+            left += 1
+            continue
+        st2, de2 = smap.get(st, st), smap.get(de, de)
+        fp2 = du.divergence_fingerprint(rid, st2, de2, uc, ou, eu, du_, tl)
+        conn.execute("UPDATE decision_status_divergence SET stored_status = ?, derived_status = ?, "
+                     "divergence_fingerprint = ? WHERE report_id = ?", (st2, de2, fp2, rid))
+        moved += 1
+    return {"moved": moved, "left": left}
+
+
 def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
               persona: Optional[str] = None) -> Dict[str, Any]:
     action = "migrate_049" if forward else "rollback_049"
@@ -1741,9 +1796,11 @@ def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
     if not os.access(str(db), os.W_OK) or not os.access(os.path.dirname(os.path.abspath(str(db))), os.W_OK):
         return {"action": action, "status": "aborted", "code": "READ_ONLY",
                 "reason": "the brain or its folder cannot be written; nothing was changed"}
-    if not forward and not (handle and _WORD.fullmatch(handle)) and not (persona and valid_label(persona)):
+    if not forward and not (handle and _WORD.fullmatch(handle)
+                            and (persona is None or re.fullmatch(r"[a-z0-9]{1,32}", persona))):
         return {"action": action, "status": "refused", "code": "NAMES_REQUIRED",
-                "reason": "an undo needs the prefix and the tier word to put back; this release keeps no copy of them"}
+                "reason": "an undo needs the old prefix (one lowercase word) and, to put the tier CHECK back, the old "
+                          "tier word; this release keeps no copy of them"}
     try:
         conn = sqlite3.connect(str(db), timeout=60.0, isolation_level=None)
     except sqlite3.Error as e:
@@ -1793,9 +1850,13 @@ def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
                 texts[table] = text
             for table, col, old, new in plan["values"]:
                 conn.execute(f'UPDATE "{table}" SET "{col}" = ? WHERE "{col}" = ?', (new, old))
+            a_, b_ = (handle, ROLE_PREFIX) if forward else (ROLE_PREFIX, handle)
+            registry = _remap_divergences(conn, {f"{a_}_reviewed": f"{b_}_reviewed"}) if handle else {"moved": 0}
             now = {t: _mapped_rows_hash(conn, t, {}) for t in tables}
             wrong = next((f"{t}: a stored row changed beyond the renamed values" for t in tables if now[t] != before[t]),
                          None)
+            if not wrong and registry.get("wrong"):
+                wrong = registry["wrong"]
             left = _legacy_049(conn)[0] if forward else None
             if not wrong and left:
                 wrong = "an identifier with the legacy prefix is still in the schema after the edit"
@@ -1824,6 +1885,7 @@ def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
         conn.close()
     out = {"action": action, "status": "applied" if forward else "ok", "tables": tables,
            "columns_renamed": len(plan["renames"]), "values_moved": len(plan["values"]),
+           "divergences_moved": registry.get("moved", 0), "divergences_left": registry.get("left", 0),
            "rows_hash": hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), "recorded": recorded}
     # Read back on a new connection: the text of every edited table, the columns, the checks, and every row that existed
     # inside the edit. On a difference the reverse edit is made, under the same lock discipline.
@@ -1847,15 +1909,16 @@ def _edit_049(db: Union[str, Path], forward: bool, handle: Optional[str] = None,
 
 
 def migrate_049(db: Union[str, Path]) -> Dict[str, Any]:
-    """migration_049: the four columns, the three CHECK values and the cross-brain tier value whose names began with the
-    first installation's handle or persona take the role word instead (owner_input, owner_addendum, owner_approved,
-    owner_flagged_interesting, owner_reviewed, owner_approved, twin-wsl), and the rows that hold an old value hold the new
-    one. The old prefix is read from this brain's own schema, never written here. Columns move by ALTER TABLE ... RENAME
+    """migration_049: the four columns and the three CHECK values whose names began with the first installation's handle
+    take the role word instead (owner_input, owner_addendum, owner_approved, owner_flagged_interesting, owner_reviewed,
+    owner_approved), and the rows that hold an old value hold the new one, registered divergences included (their
+    fingerprints recomputed). The cross-brain tier CHECK that named the first persona's tier is removed; tier rows keep
+    their values. The old prefix is read from this brain's own schema, never written here. Columns move by ALTER TABLE ... RENAME
     COLUMN (SQLite rewrites the index that names one); CHECK values by an exact schema-text edit, each matched once. One
     BEGIN IMMEDIATE transaction; every row of every touched table is hashed before (with the value mapping applied) and
     after, and must agree; whole-database checks before and after; read back on a new connection, and on a difference
-    the reverse edit is made. Recorded in schema_migrations. schema_migrator runs it BEFORE the migration files, because
-    the files now create these identifiers under their new names and a file whose columns a brain lacks would run again."""
+    the reverse edit is made. Recorded in schema_migrations. schema_migrator runs it first, and once more after the files
+    when it could not apply before them (a damaged view is healed by the files)."""
     return _edit_049(db, True)
 
 

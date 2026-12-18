@@ -4,7 +4,8 @@
 -- table rebuild, because SQLite cannot ALTER a CHECK constraint (requires rebuild).
 --
 -- Changes:
---   1. remote_tier CHECK extended: + 'eddie-windows', 'twin-wsl' (dual-brain tiers).
+--   1. remote_tier carries no CHECK: a twin's tier is its own label (<label>-<platform>), which no list written here
+--      can name in advance (since 1.3.0; an older brain's CHECK is removed by migration_049, its rows unchanged).
 --   2. NEW column bridge_scope ('shared'|'personal'|'work-only'|'isolated', default 'shared')
 --      for context-aware filtering at recall time.
 --   3. PURGES the 293 legacy bridges (200 self-referential after centralization made the
@@ -21,13 +22,11 @@
 
 BEGIN TRANSACTION;
 
--- New table with extended tier CHECK + bridge_scope.
+-- New table with an open tier + bridge_scope.
 CREATE TABLE cross_tier_bridges_new (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     local_memory_id INTEGER NOT NULL REFERENCES memories(id),
-    remote_tier TEXT NOT NULL CHECK(remote_tier IN (
-        'project_local', 'global', 'eddie-windows', 'twin-wsl'
-    )),
+    remote_tier TEXT NOT NULL,
     remote_db_path TEXT NOT NULL,
     remote_memory_id INTEGER NOT NULL,
     bridge_type TEXT NOT NULL CHECK(bridge_type IN (

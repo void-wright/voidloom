@@ -107,7 +107,7 @@ class Migration049(Case):
         self.assertEqual(got["skipped_already_applied"] and got["statements_executed"], 0, "a migration file re-ran")
         self.assertEqual(schema_hits(db), [])
         after = table_rows(db, TABLES)
-        mapped = json.loads(json.dumps(before).replace(OLD_HANDLE + "_", "owner_").replace(OLD_PERSONA + "-wsl", "twin-wsl"))
+        mapped = json.loads(json.dumps(before).replace(OLD_HANDLE + "_", "owner_"))     # tier values are kept
         self.assertEqual(json.loads(json.dumps(after)), mapped)           # same rows, values renamed, nothing else
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA integrity_check").fetchone()[0], "ok")
@@ -115,27 +115,80 @@ class Migration049(Case):
         c.close()
         self.assertEqual(marks.migrate_049(db)["status"], "already")
 
+    def test_a_twin_keeps_its_tier_rows_and_can_write_its_own_label(self):
+        db = older_brain(self.tmp)
+        self.assertEqual(marks.migrate_049(db)["status"], "applied")
+        c = sqlite3.connect(db)
+        self.assertEqual(c.execute("SELECT remote_tier FROM cross_tier_bridges").fetchall(), [(OLD_PERSONA + "-wsl",)])
+        self.assertNotIn("CHECK(remote_tier", c.execute("SELECT sql FROM sqlite_master WHERE name = "
+                                                       "'cross_tier_bridges'").fetchone()[0].replace(" ", ""))
+        mid = c.execute("SELECT id FROM memories LIMIT 1").fetchone()[0]
+        c.execute("INSERT INTO cross_tier_bridges (local_memory_id, remote_tier, remote_db_path, remote_memory_id, "
+                  "bridge_type) VALUES (?, 'mine-wsl', 'twin.db', 8, 'same_topic')", (mid,))
+        c.close()
+
+    def test_a_registered_divergence_moves_with_its_status(self):
+        import decision_units as du
+        db = older_brain(self.tmp)
+        c = sqlite3.connect(db)
+        rid = c.execute("SELECT id FROM self_eval_reports LIMIT 1").fetchone()[0]
+        old = OLD_HANDLE + "_reviewed"
+        fp = du.divergence_fingerprint(rid, old, "pending", 2, 1, 1, 0, ["a"])
+        c.execute("INSERT INTO decision_status_divergence (report_id, stored_status, derived_status, unit_count, "
+                  "open_units, enacted_units, discarded_units, open_titles, divergence_fingerprint, evidence) "
+                  "VALUES (?, ?, 'pending', 2, 1, 1, 0, '[\"a\"]', ?, 'test')", (rid, old, fp))
+        c.commit()
+        c.close()
+        got = marks.migrate_049(db)
+        self.assertEqual((got["status"], got["divergences_moved"]), ("applied", 1), got)
+        c = sqlite3.connect(db)
+        st, fp2 = c.execute("SELECT stored_status, divergence_fingerprint FROM decision_status_divergence").fetchone()
+        c.close()
+        self.assertEqual(st, "owner_reviewed")
+        self.assertEqual(fp2, du.divergence_fingerprint(rid, "owner_reviewed", "pending", 2, 1, 1, 0, ["a"]))
+
+    def test_a_brain_it_cannot_edit_first_still_gets_its_files_then_the_step(self):
+        """A view over a table a file recreates: the rename is refused until the file has run, and then it applies."""
+        db = older_brain(self.tmp)
+        c = sqlite3.connect(db)
+        c.execute("DROP TABLE map_generation_log")
+        c.execute("CREATE VIEW v_probe AS SELECT * FROM map_generation_log")
+        c.commit()
+        c.close()
+        self.assertEqual(marks.migrate_049(db)["status"], "aborted")
+        got = schema_migrator.apply(db)
+        self.assertEqual(got["migration_049"]["status"], "applied", got["migration_049"])
+        self.assertEqual(schema_hits(db), [])
+        c = sqlite3.connect(db)
+        self.assertIsNotNone(c.execute("SELECT 1 FROM sqlite_master WHERE name = 'map_generation_log'").fetchone())
+        c.close()
+
     def test_the_undo_needs_the_old_names_and_puts_them_back(self):
         db = older_brain(self.tmp)
         marks.migrate_049(db)
         self.assertEqual(marks.rollback_049(db, None)["code"], "NAMES_REQUIRED")
+        self.assertEqual(marks.rollback_049(db, "Upper", OLD_PERSONA)["code"], "NAMES_REQUIRED")
+        self.assertEqual(marks.rollback_048(db, OLD_PERSONA)["code"], "NAMES_REQUIRED")
         self.assertEqual(marks.rollback_049(db, OLD_HANDLE, OLD_PERSONA)["status"], "ok")
         c = sqlite3.connect(db)
         cols = {r[1] for r in c.execute("PRAGMA table_info(council_sessions)")}
         c.close()
         self.assertIn(OLD_HANDLE + "_input", cols)
 
-    def test_two_handles_are_an_abort_that_runs_no_migration_file(self):
+    def test_two_handles_are_an_abort_that_changes_nothing_of_its_own(self):
         db = older_brain(self.tmp)
         c = sqlite3.connect(db)
         c.execute(f"ALTER TABLE council_sessions RENAME COLUMN {OLD_HANDLE}_input TO someone_input")
         c.commit()
         c.close()
-        raw = Path(db).read_bytes()
-        got = schema_migrator.apply(db)
-        self.assertFalse(got["ok"])
-        self.assertEqual(got["statements_executed"], 0)
-        self.assertEqual(Path(db).read_bytes(), raw)
+        got = marks.migrate_049(db)
+        self.assertEqual((got["status"], got["code"]), ("aborted", "TEXT_NOT_MATCHED"))
+        out = schema_migrator.apply(db)                       # the files still run; the step stays pending
+        self.assertEqual(out["migration_049"]["status"], "aborted")
+        c = sqlite3.connect(db)
+        cols = {r[1] for r in c.execute("PRAGMA table_info(dream_log)")}
+        c.close()
+        self.assertIn(OLD_HANDLE + "_flagged_interesting", cols)
 
     def test_doctor_reads_it(self):
         db = older_brain(self.tmp)

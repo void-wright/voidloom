@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2026-12-18T15:16:24Z from the working tree whose HEAD was `a17babb`
+> Generated 2026-12-18T15:39:11Z from the working tree whose HEAD was `d7751eb`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,12 +14,12 @@
 |---|---|
 | files tracked | 583 |
 | files hashed | 583 |
-| total bytes | 12376829 |
+| total bytes | 12384648 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  85 files, 5064671 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  85 files, 5068222 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -43,7 +43,7 @@
 | `organs/counterfactual_memory.py` | 74521 | `d9058413eb94ff14` |
 | `organs/decision_units.py` | 121254 | `0c71c72be628355c` |
 | `organs/dream_ledger.py` | 64027 | `725b656f10266792` |
-| `organs/dream_pipeline.py` | 131535 | `f3f67ad09290fdff` |
+| `organs/dream_pipeline.py` | 131813 | `404cf0b8fcf9d2f2` |
 | `organs/dry_plan.py` | 1995 | `d6e1274adcc77603` |
 | `organs/embed_backfill.py` | 20342 | `f71c3f4412aae139` |
 | `organs/embed_resolver.py` | 10770 | `f9b5d17d53c7e317` |
@@ -59,7 +59,7 @@
 | `organs/least_privilege.py` | 6167 | `804f61802669cd74` |
 | `organs/legacy_aliases.py` | 2684 | `1e5e52668d360a15` |
 | `organs/mark_admin.py` | 21668 | `e19dee0327ab9345` |
-| `organs/marks.py` | 104846 | `b7f5f6d713e7fde6` |
+| `organs/marks.py` | 109304 | `cefbd4bde1305055` |
 | `organs/memory_dreaming.py` | 108413 | `58c09a7bfaa1450e` |
 | `organs/memory_write.py` | 145920 | `f47c57da11a0e846` |
 | `organs/model_fetch.py` | 9000 | `671cdc29c92a0e31` |
@@ -78,8 +78,8 @@
 | `organs/recall_channels.py` | 31168 | `fd24abc64ec4fb83` |
 | `organs/recall_diversity.py` | 46787 | `e6d592ce69db399e` |
 | `organs/recall_explain.py` | 24995 | `4e72c3ea9fd7f661` |
-| `organs/row_paths.py` | 3166 | `a93b532c731fdfbd` |
-| `organs/schema_migrator.py` | 31367 | `0b0eb90ff183738c` |
+| `organs/row_paths.py` | 3298 | `70dfe5b25dc88b6d` |
+| `organs/schema_migrator.py` | 30050 | `305020e028a750d0` |
 | `organs/seed_loader.py` | 21280 | `4c10283eb0dd2765` |
 | `organs/skill_graduation.py` | 55970 | `adf26de01bbd20f6` |
 | `organs/sleep_loop.py` | 116498 | `e43f0f3872dfb95e` |
@@ -109,7 +109,7 @@
 | `organs/wizard_config.py` | 43126 | `f4d556f83d44e1d4` |
 | `organs/wizard_paths.py` | 4618 | `2685c90443b4ea97` |
 
-### `voidloom` — The CLI facade  ·  297 files, 4073085 bytes
+### `voidloom` — The CLI facade  ·  297 files, 4076326 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -286,7 +286,7 @@
 | `voidloom/tests/test_migrations_042_045.py` | 12721 | `427326fce122e1d4` |
 | `voidloom/tests/test_missing_compute_card_reads_degraded.py` | 6975 | `cb9da9004849e328` |
 | `voidloom/tests/test_models_present_is_this_brains.py` | 9433 | `6b0e351cadd27c2b` |
-| `voidloom/tests/test_names_confined.py` | 27458 | `02f1c73bd976d307` |
+| `voidloom/tests/test_names_confined.py` | 27384 | `da6e0d273e61b8b8` |
 | `voidloom/tests/test_names_edges.py` | 15295 | `5b8c361192ff69d8` |
 | `voidloom/tests/test_no_test_file_is_gitignored.py` | 1809 | `7bd5fc023edd020e` |
 | `voidloom/tests/test_nothing_private_left_open.py` | 2630 | `d327239c96c22cfd` |
@@ -318,8 +318,8 @@
 | `voidloom/tests/test_recall_model_refusal.py` | 16383 | `f500425e134b3860` |
 | `voidloom/tests/test_recall_topk_after_placement.py` | 3824 | `b697d7b65e0fd52a` |
 | `voidloom/tests/test_refusals_name_the_way_out.py` | 37968 | `31098697867fea88` |
-| `voidloom/tests/test_release_121.py` | 20715 | `f34eb70765a3a401` |
-| `voidloom/tests/test_release_130.py` | 10906 | `cc8c29d23a93ddf0` |
+| `voidloom/tests/test_release_121.py` | 20715 | `868f7714867e6740` |
+| `voidloom/tests/test_release_130.py` | 14221 | `841ab66da58c0db6` |
 | `voidloom/tests/test_release_check_reads_its_own_row.py` | 2414 | `8586fe740f8700fa` |
 | `voidloom/tests/test_release_gates_execute.py` | 3803 | `e8ae84f6b38ab25e` |
 | `voidloom/tests/test_reranker_gate.py` | 27921 | `77c41f4d1b428239` |
@@ -411,7 +411,7 @@
 | `voidloom/voidloom` | 3353 | `3c657f4401579380` |
 | `voidloom/voidloom.cmd` | 2145 | `cbb49bf1a325035a` |
 
-### `migrations` — Schema + additive migrations  ·  43 files, 195454 bytes
+### `migrations` — Schema + additive migrations  ·  43 files, 195790 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -436,7 +436,7 @@
 | `migrations/migration_019_counterfactual.sql` | 4972 | `dd67a51c1df00dde` |
 | `migrations/migration_020_arcane_manifest.sql` | 3163 | `1631826006c7b2a3` |
 | `migrations/migration_021_self_eval.sql` | 3362 | `217b8b0d041c7dd8` |
-| `migrations/migration_022_bridge_tiers_and_scope.sql` | 2736 | `fd00701078fa6a1d` |
+| `migrations/migration_022_bridge_tiers_and_scope.sql` | 2783 | `26f0b0e5e9aa1896` |
 | `migrations/migration_023_belief_engine.sql` | 8230 | `3c0a69b25161071b` |
 | `migrations/migration_024_diversity.sql` | 2675 | `440d54771b1d5be4` |
 | `migrations/migration_027_dream_pipeline.sql` | 10167 | `445a7a57869d96c1` |
@@ -456,7 +456,7 @@
 | `migrations/migration_046_marks.sql` | 28124 | `92ca1c466d0e4488` |
 | `migrations/migration_047_brain_label.sql` | 1850 | `acead59c0af7f4ac` |
 | `migrations/migration_048_persona_schema_text.sql` | 2108 | `88f6d02aed62e553` |
-| `migrations/migration_049_owner_identifiers.sql` | 2266 | `773ffb4c46946f52` |
+| `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
 ### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1022614 bytes
@@ -477,7 +477,7 @@
 | `install/install_crons.sh` | 29886 | `083aef2869e64648` |
 | `install/install_persona_forge.sh` | 6387 | `fe9730cd877a6a74` |
 | `install/lay.py` | 17458 | `90cf7eb13d48e731` |
-| `install/lay_manifest.json` | 159862 | `8a84589e2edca902` |
+| `install/lay_manifest.json` | 159862 | `5431a122f8a5ea28` |
 | `install/merge_config.py` | 4604 | `a13c7312dc19c29c` |
 | `install/preflight.py` | 15893 | `5a46a349e4dece18` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -492,7 +492,7 @@
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `seed/claude_memory_blank.db` | 573440 | `656ed955d8097a1a` |
+| `seed/claude_memory_blank.db` | 573440 | `cb664ae580110910` |
 | `seed/seed_denylist.json` | 2086 | `df402528c4e6477b` |
 | `seed/seed_doctrine_queries.json` | 9963 | `fd82ba55ad934f7c` |
 | `seed/seed_pack.json` | 156515 | `49c30cd2cd813e3c` |
@@ -637,17 +637,17 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 512809 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 513500 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 70288 | `7ce23bab598d72d9` |
+| `CHANGELOG.md` | 70900 | `d83442233b74f077` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
-| `COMPAT.json` | 3214 | `c9d538f6b50c90f5` |
+| `COMPAT.json` | 3214 | `513aceb52378ecbb` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
-| `NOTICE` | 4997 | `ca2c20a248f36267` |
+| `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31704 | `14c1ff0bef32e20d` |
 | `SECURITY.md` | 3320 | `e5ee56ddf42bce19` |
 | `install.sh` | 363017 | `3e6816b94ee6869f` |

@@ -15,29 +15,35 @@ memory number, or keeps a machine path in its run records.
 
 - **migration_049: the owner's columns and values read `owner_*`.** `dream_log.owner_flagged_interesting`,
   `council_sessions.owner_input`, `arcane_manifests.owner_addendum`, `self_eval_reports.owner_approved`, the status
-  value `owner_reviewed`, the evidence value `owner_approved`, and the bridge tier `twin-wsl`. An older brain is
-  upgraded in place before any migration file runs, so no file reads as unapplied and re-runs: one `BEGIN IMMEDIATE`,
-  `ALTER TABLE ... RENAME COLUMN`, exact schema-text edits, the stored values mapped, every row of the touched tables
-  hashed before and after, whole-database checks, recorded in `schema_migrations`, read back on a new connection.
-  It discovers the old handle from the brain itself and aborts with nothing changed if it finds more than one; the
-  migrator then runs no migration file and says why. `marks.rollback_049(db, handle, persona)` is the reverse edit;
-  the release keeps no copy of the old names, so the caller passes them. Doctor reports it under `brain_label`.
+  value `owner_reviewed` and the evidence value `owner_approved`. A registered status divergence that named the old
+  value moves with it, its fingerprint recomputed, so its registration still matches. An older brain is upgraded in
+  place as the migrator's first step: one `BEGIN IMMEDIATE`, `ALTER TABLE ... RENAME COLUMN`, exact schema-text edits,
+  the stored values mapped, every row of the touched tables hashed before and after, whole-database checks, recorded
+  in `schema_migrations`, read back on a new connection. It discovers the old handle from the brain itself and aborts
+  with nothing changed if it finds more than one, or if the schema cannot be edited (a view over a missing table);
+  the migration files then run as before and the step is tried again after them, its status reported.
+  `marks.rollback_049(db, handle, persona)` is the reverse edit; the release keeps no copy of the old names, so the
+  caller passes them. Doctor reports it under `brain_label`.
+- **`cross_tier_bridges.remote_tier` takes any tier.** Its CHECK listed the first installation's tiers, so a twin
+  that writes its own label (`<label>-<platform>`) was refused. New brains are built without it; migration_049 removes
+  it from an older brain and keeps every tier row as it is.
 - **The legacy aliases are gone.** `monthly_self_eval.drew_review`, `surface_pending_for_drew`,
   `arcane_manifest.add_drew_voice`, `council.add_drew_input`, the result keys `drew_flagged` and `drew_interest_ratio`,
   and the reason code `malformed_drew_approved_json` (now `malformed_owner_approved_json`). Use the `owner_` names.
 - **Legacy council and lens slugs come from the brain, not the code.** A brain that stored the first installation's
   speaker or lens slugs names them in its own `legacy_aliases.json` beside its database
   (`{"speakers": {...}, "lenses": {...}}`); without that file every slug reads as it is. migrations 047 and 048 read
-  the old labels and names from the brain's own schema text; `rollback_048` takes the persona and handle.
+  the old labels and names from the brain's own schema text; `rollback_048` takes the persona and the handle, both
+  required. The landing step for an older brain writes this file before the upgrade runs.
 - **The blank seed carries migration_049.** The migration files' comments name nobody.
 
 ### Fixed
 
 - **Run records keep no machine path.** `sleep_loop_runs.config_snapshot`, `dream_batches.config_snapshot` and
-  `map_generation_log.output_path` write the brain's folder as `<brain>` and the home folder as `~` (new
-  `organs/row_paths.py`).
+  `map_generation_log.output_path` write the brain's folder as `<brain>` and the home folder as `~`, a whole folder
+  only (new `organs/row_paths.py`).
 - **A playbook candidate keeps the outside mark.** `dream_pipeline._emit_playbook` counts its project's outside-marked
-  procedures as parents too, so a candidate drawn from a pattern that held outside text is marked (9 of 9 derived
+  procedures (read by the marks rule) as parents too, so a candidate drawn from a pattern that held outside text is marked (9 of 9 derived
   writers now carry the mark on the planted case).
 - **The cognitive map renders an empty brain.** Its staleness rings drew a share of nothing and raised; they now draw
   nothing and the legend reads `n/a`.

@@ -6,14 +6,17 @@
 --     arcane_manifests.owner_addendum, self_eval_reports.owner_approved;
 --   * three CHECK values do the same: arcane_manifests.status and self_eval_reports.status 'owner_reviewed',
 --     decision_events.evidence_source 'owner_approved'; rows holding an old value hold the new one;
---   * cross_tier_bridges.remote_tier's value that named the first persona becomes the generic 'twin-wsl'.
+--   * cross_tier_bridges loses the remote_tier CHECK that named the first persona's tier; every stored tier value is
+--     kept as it is, so a twin that writes its own label (<label>-<platform>) keeps working;
+--   * decision_status_divergence rows that registered the old status value move with it, fingerprint recomputed (a
+--     registration whose fingerprint no longer matches its own facts is left as it is).
 -- The old prefix is READ FROM THE BRAIN'S OWN SCHEMA (the single lowercase word in front of those suffixes), never
 -- written in this package. A brain that never had these identifiers, or has them under the new names, is left as it is.
 --
--- HOW: schema_migrator.apply runs this step BEFORE the migration files, as marks.migrate_049. The files create these
--- identifiers under their new names since 1.3.0, and "already applied" is decided from the brain's columns: a brain
--- that still carried an old column name would make its file read as unapplied and run it again. So the rename comes
--- first, and when it cannot be made on a brain that has the old names, no file is run at all.
+-- HOW: schema_migrator.apply runs this step first, as marks.migrate_049, so the files then meet the names they spell.
+-- The renamed columns are created with their tables, so a file never reads as unapplied because of them; when the
+-- step cannot be made (a damaged view, a CHECK value found twice) the files still run as before and the step is tried
+-- once more after them, its status reported (pending until it applies).
 --   * columns move by ALTER TABLE ... RENAME COLUMN (SQLite rewrites the index that names one); CHECK values by an
 --     exact schema-text edit, each matched exactly once in its old form or (already done) its new form;
 --   * one BEGIN IMMEDIATE transaction; every row of every touched table is hashed before (with the value mapping

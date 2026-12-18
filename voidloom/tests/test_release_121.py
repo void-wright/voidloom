@@ -139,8 +139,8 @@ class Recorded047(Case):
 
 
 class NoPersonaInTheSchema(Case):
-    ALLOWED = {("table", "cross_tier_bridges"): 1}      # its CHECK names the twin's Windows tier; the WSL tier is generic
-    OLDER_ALLOWED = {("table", "cross_tier_bridges"): 2}    # as 1.2.x left it (049 renames the WSL tier, not 048)
+    ALLOWED = {}        # since 1.3.0 cross_tier_bridges carries no tier CHECK: a new brain's schema names nobody
+    OLDER_ALLOWED = {("table", "cross_tier_bridges"): 1}    # rollback_049 puts a tier CHECK back naming the persona's tier
 
     def test_the_seed_names_nobody(self):
         self.assertEqual(persona_census(SEED), {})

@@ -9,6 +9,7 @@ values back as paths; they are a record of what ran.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
@@ -43,8 +44,8 @@ def portable(value: Any, brain_folder: Optional[str] = None) -> Any:
     def one(v: Any) -> Any:
         if isinstance(v, str):
             for folder, token in roots:
-                if folder in v:
-                    v = v.replace(folder, token)
+                if folder in v:     # a whole folder only: a folder never rewrites a longer sibling's name
+                    v = re.sub(re.escape(folder) + r"(?=[/\\\"']|$)", lambda _m, t=token: t, v)
             return v
         if isinstance(v, dict):
             return {k: one(x) for k, x in v.items()}

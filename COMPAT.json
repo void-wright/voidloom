@@ -97,7 +97,7 @@
       "migration_048_persona_schema_text.sql",
       "migration_049_owner_identifiers.sql"
     ],
-    "schema_sha256": "6f49ab32eca76e3389674535b5a29eeb2d27bc41567aa080eab33aef6fee36d7"
+    "schema_sha256": "6a80e65cb38b4405caf2a032e5f28f817cd5c5d420e7a7c8fc763eee4bfcc513"
   },
   "version": "1.3.0"
 }

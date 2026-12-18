@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "a17babb",
+  "derived_at_head": "d7751eb",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 583,
   "not_laid": {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 70288,
+   "bytes": 70900,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "7ce23bab598d72d9446905f89dd4b9e9a9ac0a7c61fc406c7157d1fa980611da",
+   "sha256": "d83442233b74f077cc97843e2fd0db15e267e2d88062936baf0f0ebaf840162c",
    "src": "CHANGELOG.md"
   },
   {
@@ -193,7 +193,7 @@
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "c9d538f6b50c90f55d8d653664ffbcc1433dfe1a6255f6c4c89aadd15385319f",
+   "sha256": "513aceb52378ecbb083630f5c6e28d5803e4e7fa33b1e2629ed8b5f521ae1445",
    "src": "COMPAT.json"
   },
   {
@@ -217,13 +217,13 @@
    "src": "LICENSE"
   },
   {
-   "bytes": 4997,
+   "bytes": 5076,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "ca2c20a248f36267fe5816fe08aa5484cbf69cf3d3c1f3bf26e4aa4697e9b623",
+   "sha256": "62e8c13ba6352c7ed8124cd5d1843547cdb0da12afca81ee6d9ce4471e0102e9",
    "src": "NOTICE"
   },
   {
@@ -1367,13 +1367,13 @@
    "src": "migrations/migration_021_self_eval.sql"
   },
   {
-   "bytes": 2736,
+   "bytes": 2783,
    "component": "core",
    "dst": "migrations/migration_022_bridge_tiers_and_scope.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "fd00701078fa6a1d19b386e061917ef7c5ce7a9f6f96d35e009d0ac2ebe9a254",
+   "sha256": "26f0b0e5e9aa18963257269bcb54bdbc20739f69c6c353de75c8879138c69629",
    "src": "migrations/migration_022_bridge_tiers_and_scope.sql"
   },
   {
@@ -1567,13 +1567,13 @@
    "src": "migrations/migration_048_persona_schema_text.sql"
   },
   {
-   "bytes": 2266,
+   "bytes": 2555,
    "component": "core",
    "dst": "migrations/migration_049_owner_identifiers.sql",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "773ffb4c46946f52c9ce7a5d55729e05af271c3e693d38cc8cf35634ffe78566",
+   "sha256": "7349b97be700420da16fee9c38145ad04fdc8df6b1c11e70efa3054386e0c09c",
    "src": "migrations/migration_049_owner_identifiers.sql"
   },
   {
@@ -1787,13 +1787,13 @@
    "src": "organs/dream_ledger.py"
   },
   {
-   "bytes": 131535,
+   "bytes": 131813,
    "component": "core",
    "dst": "organs/dream_pipeline.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "f3f67ad09290fdffc4ae0aa1223e6bffc9d843b8fd8de5f1823496b2bdb1d7a7",
+   "sha256": "404cf0b8fcf9d2f2c68c5a7563f967ebc102813cfc91273c2afc3234d00f15a1",
    "src": "organs/dream_pipeline.py"
   },
   {
@@ -1947,13 +1947,13 @@
    "src": "organs/mark_admin.py"
   },
   {
-   "bytes": 104846,
+   "bytes": 109304,
    "component": "core",
    "dst": "organs/marks.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b7f5f6d713e7fde61c139a75340634cdac12a1fce776231b05b318a421225668",
+   "sha256": "cefbd4bde1305055165f549bee85cc3efe6ab7fdc509344c06bdf463643a311d",
    "src": "organs/marks.py"
   },
   {
@@ -2137,23 +2137,23 @@
    "src": "organs/recall_explain.py"
   },
   {
-   "bytes": 3166,
+   "bytes": 3298,
    "component": "core",
    "dst": "organs/row_paths.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a93b532c731fdfbd634fa9dcaaec296e1422fcd5ccc6879d40bf83fe3610e337",
+   "sha256": "70dfe5b25dc88b6d476d15cb57d717ea2fd60045b84af7480a6188deebff9436",
    "src": "organs/row_paths.py"
   },
   {
-   "bytes": 31367,
+   "bytes": 30050,
    "component": "core",
    "dst": "organs/schema_migrator.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0b0eb90ff183738c9d5202f2e84f6c185c73c1367cad2aacb35bb33e7aebcc7f",
+   "sha256": "305020e028a750d00429fbfd139b9662fa5be0dbc050735b6ffdc5c4e5fff582",
    "src": "organs/schema_migrator.py"
   },
   {
@@ -2653,7 +2653,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "656ed955d8097a1afb29b19038f30e796d05b5ef10905393ba21dc1b18453ba7",
+   "sha256": "cb664ae580110910027103ce7447651e346551f430b7d93ba577938958ca2d7e",
    "src": "seed/claude_memory_blank.db"
   },
   {
@@ -4657,13 +4657,13 @@
    "src": "voidloom/tests/test_models_present_is_this_brains.py"
   },
   {
-   "bytes": 27458,
+   "bytes": 27384,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "02f1c73bd976d307021e59f4e5ba3fec3155c218e5d8bb8a4f85672e2fdae346",
+   "sha256": "da6e0d273e61b8b86242efb68ddd0f2085a9d70bb39d14f2bbc647129a4f0694",
    "src": "voidloom/tests/test_names_confined.py"
   },
   {
@@ -4983,17 +4983,17 @@
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "f34eb70765a3a401a168d8b4e14569f91cff6e66f4d4b60c6292957e6078cbaf",
+   "sha256": "868f7714867e674061f6decd32776e238c77edefd223b41808a641ec454be10e",
    "src": "voidloom/tests/test_release_121.py"
   },
   {
-   "bytes": 10906,
+   "bytes": 14221,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "cc8c29d23a93ddf04fe8abd9ee922bfe18e2551bf57454d3c567024978050a6e",
+   "sha256": "841ab66da58c0db6d50b6d99fb71abbfb6f5ebf2dfd89f8d2939bdf6d6841051",
    "src": "voidloom/tests/test_release_130.py"
   },
   {

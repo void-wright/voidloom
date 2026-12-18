@@ -2228,9 +2228,13 @@ def _emit_playbook(conn, cfg, label, occ, evidence, note: Optional[Dict[str, Any
         # stood in the pattern it names (Voidstead R90, 8 of 9 -> 9 of 9). A project with none adds nothing.
         members = _playbook_members(conn, label)
         if "untrusted_source" in cols:
-            members += [r[0] for r in conn.execute(
+            cands = [r[0] for r in conn.execute(
                 "SELECT id FROM memories WHERE is_archived = 0 AND kind = 'procedural' AND source_project = ? "
-                "AND untrusted_source IS 1 ORDER BY id", (label,)) if r[0] not in members]
+                "AND (untrusted_source IS NOT 0 OR derived_from IS NOT NULL) ORDER BY id", (label,))
+                if r[0] not in members]
+            if cands:                   # marks' own read rule decides what reads as outside (odd values included)
+                got = marks.read_marks(conn, cands)
+                members += [i for i in cands if got[i].outside]
         row = {"content": content, "summary": summary, "category": "workflow_pattern", "importance": 0.45,
                "kind": "procedural", "source_project": "dream-pipeline", "source_context": "dream-synthesis",
                "derived_from": PLAYBOOK_DERIVED_FROM, "confidence": PLAYBOOK_BIRTH_CONFIDENCE}
