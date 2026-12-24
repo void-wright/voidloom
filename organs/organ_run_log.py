@@ -54,7 +54,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-__all__ = ["DeclaredUnit", "LedgerRow", "ProbeError",
+__all__ = ["DeclaredUnit", "LedgerRow", "ProbeError", "NoDeclaredUnits",
            "discover_declared_units", "observe", "ledger_report", "render_report"]
 
 # R5/C6 (class sweep, widened definition). Same shape as decision_units.py:69.
@@ -94,6 +94,12 @@ class ProbeError(RuntimeError):
     """The systemd probe could not answer. Raised, never swallowed: a ledger
     that reports health it did not measure is worse than one that reports
     nothing."""
+
+
+class NoDeclaredUnits(ProbeError):
+    """No unit file is declared in the unit directory, so there is nothing to
+    observe (for example, an install whose scheduler is not systemd). Still a
+    ProbeError, so callers that catch ProbeError are unchanged."""
 
 
 @dataclass
@@ -335,7 +341,7 @@ def discover_declared_units(unit_dir: str = DEFAULT_UNIT_DIR,
     now = now or datetime.now()
     files = sorted(Path(unit_dir).glob(pattern))
     if not files:
-        raise ProbeError(f"no unit files matched {pattern} in {unit_dir}; the "
+        raise NoDeclaredUnits(f"no unit files matched {pattern} in {unit_dir}; the "
                          f"declared set cannot be empty by accident")
     units: List[DeclaredUnit] = []
     for f in files:
@@ -619,8 +625,11 @@ def _main(argv: List[str]) -> int:
     if a.verb == "observe":
         try:
             print(json.dumps(observe(a.db, unit_dir=a.unit_dir), indent=2))
-        except ProbeError as e:
+        except NoDeclaredUnits as e:
             print(json.dumps({"status": "refused", "code": "NO_DECLARED_UNITS", "error": str(e)}))
+            return 2
+        except ProbeError as e:
+            print(json.dumps({"status": "refused", "code": "PROBE_FAILED", "error": str(e)}))
             return 2
         return 0
     rows = ledger_report(a.db)

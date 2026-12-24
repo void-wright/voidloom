@@ -6,11 +6,18 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.2] — 2026-12-24
+
+One fix, for a scheduler that runs `organ-run-log observe` on an install with no systemd timers.
+
 ### Fixed
 
 - **organ-run-log observe refuses in words when it has nothing to observe.** On an install that writes no systemd
   timers, `observe` raised an uncaught `ProbeError`: a traceback and exit 1, which a scheduler cannot tell from a
   crash. It now prints one JSON line, `{"status": "refused", "code": "NO_DECLARED_UNITS", "error": ...}`, and exits 2.
+  Any other probe failure (for example a brain without migration 030) refuses the same way with the code
+  `PROBE_FAILED`, so it is never reported as "nothing declared". Read the `code`, not only the exit status. A new
+  exception, `NoDeclaredUnits`, is a subclass of `ProbeError`, so code that catches `ProbeError` is unchanged.
 
 ## [1.3.1] — 2026-12-18
 

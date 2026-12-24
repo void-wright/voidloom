@@ -7,29 +7,29 @@
   ],
   "counts": {
    "by_component": {
-    "core": 565,
+    "core": 566,
     "council": 6,
     "forge": 12
    },
    "by_platform": {
-    "all": 520,
+    "all": 521,
     "posix": 60,
     "windows": 3
    },
    "by_root": {
     "brain": 267,
     "home": 2,
-    "null": 295,
+    "null": 296,
     "skills": 19
    }
   },
-  "derived_at_head": "4078afb",
+  "derived_at_head": "b8a9072",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
-  "entries": 583,
+  "entries": 584,
   "not_laid": {
    "declared": {
     "voidloom/tests/": {
-     "count": 284,
+     "count": 285,
      "reason": "the package's test suite is a CHECKOUT surface: it derives its population from `git ls-files` and skips or refuses outside a checkout, so it is run from the package, never from a laid brain; and its gate files necessarily carry the needles and planted faults they gate. Runtime self-tests live in organs/."
     }
    },
@@ -46,7 +46,7 @@
     "install.sh",
     "uninstall.sh"
    ],
-   "total": 295
+   "total": 296
   },
   "platforms": [
    "all",
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 71531,
+   "bytes": 72345,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "4efcd42be19fc0485beb29f189a8b3c2be791e9c84c019be51786129a59258bc",
+   "sha256": "fbeb5bc420639303ccf9f7ff277a23e725ca211aea0072b29dd9593dc8c8135c",
    "src": "CHANGELOG.md"
   },
   {
@@ -193,7 +193,7 @@
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "62396ad61742e88ee6a1d3bff8e948e46a91cc1030134f8ce0f725ac629607e1",
+   "sha256": "9d76980900d60c9e07f6e9658ae11c99db3c07b9ef3ee297241df92ed3c140c8",
    "src": "COMPAT.json"
   },
   {
@@ -793,7 +793,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "44fcb4383c13039152028a8c19b722515aba480eed2d66eff2b701dacd6e804b",
+   "sha256": "93d2a58716512607a81ebb9c8d6d5d5ddc03d26cc6d0942383b76ee849f493b6",
    "src": "docs/LAYOUT.md"
   },
   {
@@ -2007,13 +2007,13 @@
    "src": "organs/monthly_self_eval.py"
   },
   {
-   "bytes": 32362,
+   "bytes": 32967,
    "component": "core",
    "dst": "organs/organ_run_log.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "56afdc8a03914337ee5bcb3e0b69b332b0afb80fa244581b8179dc559802f99e",
+   "sha256": "443cd097028de99681273fb9249292bf914fea8fcd1cf1aad62249950eff441a",
    "src": "organs/organ_run_log.py"
   },
   {
@@ -2943,7 +2943,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "0e453e8fcc940c59715e63ae7652e2f26ac31066f0d5b72c1c4c00fd1919268c",
+   "sha256": "0fa437964a856d7426537272320adc2f4adc7c7ffc23fb3d12cc517b6f5002d8",
    "src": "voidloom/__init__.py"
   },
   {
@@ -2963,7 +2963,7 @@
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "b4b569e3c1199c24fe11241cc5f6f54371eaf2f681e603a6febdcaa75c0a20e4",
+   "sha256": "1c9036115d737dc5a05ae9c6870d6f0081562d604ade0fab9e5b5392b4ed8574",
    "src": "voidloom/_agent_context.py"
   },
   {
@@ -5055,6 +5055,16 @@
    "root": null,
    "sha256": "68ae69676126998dfd1afcd0485f49ef64ff86cd7df3b7822eaa02b58e435364",
    "src": "voidloom/tests/test_run_log_follows_the_writer.py"
+  },
+  {
+   "bytes": 3620,
+   "component": "core",
+   "dst": null,
+   "exec": false,
+   "platform": "all",
+   "root": null,
+   "sha256": "0665f7d90b7a3480cb17abf6b30696cfed093ca8522737ecb9970185a212fef8",
+   "src": "voidloom/tests/test_run_log_observe_refuses_cleanly.py"
   },
   {
    "bytes": 8188,

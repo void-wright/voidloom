@@ -24,7 +24,7 @@ Design spine (council-ruled):
 v0.1 verbs: bootstrap, recall, store, context, approvals, agent-context, doctor.
 """
 
-__version__ = "1.3.1"
+__version__ = "1.3.2"
 
 # NOTE: keep this module stdlib-pure. Importing ``voidloom`` must NEVER drag in
 # torch / sentence_transformers / claude_memory. Submodules are imported lazily

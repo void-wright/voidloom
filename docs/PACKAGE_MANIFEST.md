@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2026-12-18T17:02:23Z from the working tree whose HEAD was `4078afb`
+> Generated 2026-12-24T18:59:26Z from the working tree whose HEAD was `b8a9072`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -12,14 +12,14 @@
 
 | | |
 |---|---|
-| files tracked | 583 |
-| files hashed | 583 |
-| total bytes | 12385640 |
+| files tracked | 584 |
+| files hashed | 584 |
+| total bytes | 12391040 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  85 files, 5068435 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  85 files, 5069040 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -65,7 +65,7 @@
 | `organs/model_fetch.py` | 9000 | `671cdc29c92a0e31` |
 | `organs/model_garden.py` | 42154 | `a1278c6297f38640` |
 | `organs/monthly_self_eval.py` | 205610 | `43d8d359723f6e78` |
-| `organs/organ_run_log.py` | 32362 | `56afdc8a03914337` |
+| `organs/organ_run_log.py` | 32967 | `443cd097028de996` |
 | `organs/organ_yield_sentinel.py` | 53311 | `8e2ab17718c0ef40` |
 | `organs/persona_lenses.py` | 40756 | `aa84afc10bc111fc` |
 | `organs/ppr_recall.py` | 19947 | `eba48b3896adf6af` |
@@ -109,14 +109,14 @@
 | `organs/wizard_config.py` | 43126 | `f4d556f83d44e1d4` |
 | `organs/wizard_paths.py` | 4618 | `2685c90443b4ea97` |
 
-### `voidloom` — The CLI facade  ·  297 files, 4076477 bytes
+### `voidloom` — The CLI facade  ·  298 files, 4080097 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `voidloom/README.md` | 16399 | `ddd5c00402796148` |
-| `voidloom/__init__.py` | 1779 | `0e453e8fcc940c59` |
+| `voidloom/__init__.py` | 1779 | `0fa437964a856d74` |
 | `voidloom/__main__.py` | 188 | `37d219722ff5765c` |
-| `voidloom/_agent_context.py` | 26936 | `b4b569e3c1199c24` |
+| `voidloom/_agent_context.py` | 26936 | `1c9036115d737dc5` |
 | `voidloom/_approvals_faces.py` | 43599 | `a71e42ff7823d7a9` |
 | `voidloom/_batch.py` | 17565 | `a63f794d60549698` |
 | `voidloom/_bootstrap.py` | 22960 | `694d6dd433948973` |
@@ -326,6 +326,7 @@
 | `voidloom/tests/test_reranker_pin_at_load.py` | 13502 | `1c88778b7c175dc4` |
 | `voidloom/tests/test_run_ledger_settles_in_flight_runs.py` | 10364 | `0e4486be39b0300a` |
 | `voidloom/tests/test_run_log_follows_the_writer.py` | 4515 | `68ae69676126998d` |
+| `voidloom/tests/test_run_log_observe_refuses_cleanly.py` | 3620 | `0665f7d90b7a3480` |
 | `voidloom/tests/test_schema_migrator.py` | 8188 | `6aa0410c65f897ea` |
 | `voidloom/tests/test_search_set_foreign_stamps.py` | 9430 | `56e9d71dc5da5e88` |
 | `voidloom/tests/test_seed_anchor_delta.py` | 19453 | `6b97c55bff94c3ad` |
@@ -459,7 +460,7 @@
 | `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
-### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1022611 bytes
+### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1022883 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -477,7 +478,7 @@
 | `install/install_crons.sh` | 29886 | `083aef2869e64648` |
 | `install/install_persona_forge.sh` | 6387 | `fe9730cd877a6a74` |
 | `install/lay.py` | 17458 | `90cf7eb13d48e731` |
-| `install/lay_manifest.json` | 159862 | `7bb68fd63f4a085a` |
+| `install/lay_manifest.json` | 160134 | `77ab7209c84fc414` |
 | `install/merge_config.py` | 4604 | `a13c7312dc19c29c` |
 | `install/preflight.py` | 15893 | `5a46a349e4dece18` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -620,7 +621,7 @@
 | `tools/release_check.py` | 8916 | `398fa2b30641904f` |
 | `tools/token_doctor.py` | 10771 | `daa32e1e692b4ea7` |
 
-### `docs` — Documentation  ·  12 files, 231213 bytes
+### `docs` — Documentation  ·  12 files, 231302 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -628,23 +629,23 @@
 | `docs/FIRST_NIGHT.md` | 17175 | `4b4c6dd69e761538` |
 | `docs/GETTING_STARTED.md` | 19765 | `f22116939a3af066` |
 | `docs/INSTRUCTIONS.md` | 4513 | `dc86c655f4b97c83` |
-| `docs/LAYOUT.md` | 8372 | `44fcb4383c130391` |
+| `docs/LAYOUT.md` | 8372 | `93d2a58716512607` |
 | `docs/ONBOARDING_GUIDE.md` | 57934 | `1eacb20018d731d9` |
 | `docs/OVERNIGHT_THINKER_SETUP.md` | 32195 | `a13b9c6016b7daf5` |
-| `docs/PACKAGE_MANIFEST.md` | 44893 | (self -- not pinnable) |
+| `docs/PACKAGE_MANIFEST.md` | 44982 | (self -- not pinnable) |
 | `docs/PERSONA_FORGE.md` | 12359 | `ddff9923016d7145` |
 | `docs/RESTORE_MANIFEST.md` | 9212 | `02f030f64af73d0a` |
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 514131 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 514945 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 71531 | `4efcd42be19fc048` |
+| `CHANGELOG.md` | 72345 | `fbeb5bc420639303` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
-| `COMPAT.json` | 3214 | `62396ad61742e88e` |
+| `COMPAT.json` | 3214 | `9d76980900d60c9e` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |

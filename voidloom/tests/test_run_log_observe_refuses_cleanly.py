@@ -4,7 +4,8 @@
 On an install that writes no systemd timers (a host whose scheduler is not systemd), observe() raises ProbeError: the
 declared set cannot be empty by accident. Uncaught, that was a traceback and exit 1, the interpreter's own crash code,
 so a scheduler could not tell "nothing declared here" from a crash. observe now prints one JSON refusal with the code
-NO_DECLARED_UNITS and exits 2; a unit directory with a timer still observes and exits 0.
+NO_DECLARED_UNITS and exits 2; a unit directory with a timer still observes and exits 0. Any other probe failure (a
+brain without migration 030) refuses with its own code, PROBE_FAILED, so it is never reported as "nothing declared".
 Each case runs in a child with its own HOME and XDG_CONFIG_HOME, so nothing on the host is read or written.
 """
 from __future__ import annotations
@@ -59,6 +60,17 @@ class ObserveRefusesInWordsWhenThereIsNothingToObserve(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout[-400:] + r.stderr[-400:])
         self.assertEqual(sqlite3.connect(self.db).execute(
             "SELECT unit_name FROM organ_declared_units").fetchall(), [("wizard-library-sleep.timer",)])
+
+    def test_a_missing_migration_is_not_labelled_no_declared_units(self):
+        (self.units / "wizard-library-sleep.timer").write_text(TIMER, encoding="utf-8")
+        self.db.unlink()
+        sqlite3.connect(self.db).close()
+        r = self.run_observe()
+        self.assertEqual(r.returncode, 2, r.stderr[-400:])
+        self.assertNotIn("Traceback", r.stderr)
+        out = json.loads(r.stdout)
+        self.assertEqual((out["status"], out["code"]), ("refused", "PROBE_FAILED"))
+        self.assertIn("migration 030 not applied", out["error"])
 
 
 if __name__ == "__main__":
