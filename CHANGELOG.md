@@ -6,6 +6,12 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **organ-run-log observe refuses in words when it has nothing to observe.** On an install that writes no systemd
+  timers, `observe` raised an uncaught `ProbeError`: a traceback and exit 1, which a scheduler cannot tell from a
+  crash. It now prints one JSON line, `{"status": "refused", "code": "NO_DECLARED_UNITS", "error": ...}`, and exits 2.
+
 ## [1.3.1] — 2026-12-18
 
 A comment-only follow-up to 1.3.0: the laid files stop citing private ticket numbers.

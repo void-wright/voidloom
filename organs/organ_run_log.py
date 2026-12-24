@@ -617,7 +617,11 @@ def _main(argv: List[str]) -> int:
         print(f"\n  {len(us)} DECLARED units")
         return 0
     if a.verb == "observe":
-        print(json.dumps(observe(a.db, unit_dir=a.unit_dir), indent=2))
+        try:
+            print(json.dumps(observe(a.db, unit_dir=a.unit_dir), indent=2))
+        except ProbeError as e:
+            print(json.dumps({"status": "refused", "code": "NO_DECLARED_UNITS", "error": str(e)}))
+            return 2
         return 0
     rows = ledger_report(a.db)
     print(json.dumps([r.__dict__ for r in rows], indent=2, default=str) if a.json
