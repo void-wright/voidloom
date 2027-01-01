@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T07:51:22Z from the working tree whose HEAD was `ed1481b`
+> Generated 2027-01-01T08:01:14Z from the working tree whose HEAD was `1b87e30`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -481,7 +481,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160921 | `af4a0f9805f22fad` |
+| `install/lay_manifest.json` | 160921 | `de8690e5c9641d56` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -632,7 +632,7 @@
 | `docs/FIRST_NIGHT.md` | 17175 | `4b4c6dd69e761538` |
 | `docs/GETTING_STARTED.md` | 19765 | `f22116939a3af066` |
 | `docs/INSTRUCTIONS.md` | 4513 | `dc86c655f4b97c83` |
-| `docs/LAYOUT.md` | 8372 | `95b7b5fa4f02f1d6` |
+| `docs/LAYOUT.md` | 8372 | `9ad295b1b5f17918` |
 | `docs/ONBOARDING_GUIDE.md` | 58084 | `602f4de3f1bdb899` |
 | `docs/OVERNIGHT_THINKER_SETUP.md` | 32195 | `a13b9c6016b7daf5` |
 | `docs/PACKAGE_MANIFEST.md` | 45201 | (self -- not pinnable) |
