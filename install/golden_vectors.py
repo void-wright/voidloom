@@ -23,6 +23,10 @@ Imported by install/tier1_probe.py (P6). Stdlib at import time; torch is reached
 """
 from __future__ import print_function
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; _o = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")  # noqa: E401,E702
+    if os.path.isfile(os.path.join(_o, "own_path.py")): sys.path.insert(0, _o); import own_path; sys.path.remove(_o)  # noqa: E701,E702
+
 import json
 import math
 import os

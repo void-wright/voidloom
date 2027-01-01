@@ -1075,7 +1075,7 @@ MUTANTS: List[Dict[str, Any]] = [
      "new": "                f\"names every name.\")\n    if ident[\"is_symlink\"]:\n        return \"dead\"\n    if ident[\"differs\"]:",
      "suffered": "dead code: a second is_symlink test that the first branch makes unreachable", "probe": probe_no_dead_symlink_branch},
     {"id": "MB05", "file": "organs/voidloom_hooks_status.py", "fix": "R13 the receipt's command decides our element's identity, not hook_command(home) now (the reflector's MB05)",
-     "old": "            _own_cmd = _own_cmds[0] if _own_cmds else hook_command(home)", "new": "            _own_cmd = hook_command(home)",
+     "old": "            _own_cmd = _own_cmds[0] if _own_cmds else v1_hook_command(home)", "new": "            _own_cmd = hook_command(home)",
      "suffered": "after the brain home moves, our own (edited) element reads ELEMENT_NOT_OURS and cannot be undone", "probe": probe_receipt_command_decides_after_brain_moved},
     {"id": "MB06", "file": "organs/voidloom_hooks_status.py", "fix": "R13 two exact copies of our block is AMBIGUOUS (the reflector's MB06)",
      "old": "        if n == 1:\n            i = txt.index(element)", "new": "        if n >= 1:\n            i = txt.index(element)",

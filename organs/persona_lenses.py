@@ -55,6 +55,10 @@ References: the canonical design and the L2-C1 hybrid retrieval design.
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import json
 import logging
 import math

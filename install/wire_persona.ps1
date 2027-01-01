@@ -39,6 +39,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Nothing that lies in the current folder may be run: an empty or relative part of PYTHONPATH means "here" (1.3.3).
+$fullParts = @("$env:PYTHONPATH" -split ';' | Where-Object { $_ -match '^([A-Za-z]:[\\/]|\\\\)' })
+if ($fullParts.Count) { $env:PYTHONPATH = $fullParts -join ';' } else { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
 
 function Say  { param($m) Write-Host "[wire-persona] $m" }
 function Warn { param($m) Write-Warning "[wire-persona] $m" }
@@ -54,7 +57,7 @@ $Settings   = Join-Path $ClaudeHome "settings.json"
 $ClaudeMd   = Join-Path $ClaudeHome "CLAUDE.md"
 # C3 -- ONE INSTALLER (see install.ps1 for the measurement that retired it).
 $HookInstaller = Join-Path $BrainDir "organs\voidloom_hooks_status.py"
-$HookCmd    = "python3 `"$(Join-Path $BrainDir 'hooks\session_start_inject.py')`""
+$HookCmd    = "python3 -E `"$(Join-Path $BrainDir 'hooks\session_start_inject.py')`""
 
 # Distinct markers from the memory block's (install.ps1 uses "WIZARD-LIBRARY MEMORY").
 $PaBegin = "<!-- BEGIN WIZARD-LIBRARY PERSONA AUTO-LOAD (managed by wire_persona) -->"
@@ -158,7 +161,9 @@ try {
     foreach ($g in @($s.hooks.SessionStart)) {
         foreach ($h in @($g.hooks)) { $cmds += $h.command }
     }
-    if ($cmds -notcontains $HookCmd) { Warn "verify: SessionStart memory hook not detected in settings.json."; $ok = $false }
+    # Known by its script: an entry an older release laid has no -E and stays as it is.
+    $hookScript = [regex]::Escape((Join-Path $BrainDir 'hooks\session_start_inject.py'))
+    if (-not ($cmds | Where-Object { $_ -match $hookScript })) { Warn "verify: SessionStart memory hook not detected in settings.json."; $ok = $false }
 } catch {
     Warn "verify: could not read settings.json ($_)."; $ok = $false
 }

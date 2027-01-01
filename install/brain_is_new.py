@@ -5,6 +5,11 @@ A brain is new when there is no file yet, or it holds only the seed pack and no 
 recall. Anything an owner has written makes it an existing brain, and an existing brain is never embedded unasked.
 Read-only, standard library only: this runs before any environment is built. `--tier` prints the tier the brain declares.
 """
+
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; _o = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")  # noqa: E401,E702
+    if os.path.isfile(os.path.join(_o, "own_path.py")): sys.path.insert(0, _o); import own_path; sys.path.remove(_o)  # noqa: E701,E702
+
 import json
 import os
 import sqlite3

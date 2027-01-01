@@ -101,7 +101,7 @@ echo "-- L5 organs --"
 # Trust is a read-time pure function (no dedicated table); assert the VERB
 # responds and returns a score in [0,1]. id 5 is a stable anchor (=0.9494).
 TRUST_JSON=$(python3 "$CLI" trust --id 5 --json 2>/dev/null)
-TRUST_OK=$(printf '%s' "$TRUST_JSON" | python3 -c '
+TRUST_OK=$(printf '%s' "$TRUST_JSON" | python3 -I -c '
 import sys, json, re
 raw = sys.stdin.read()
 m = re.search(r"\{.*\}\s*$", raw, re.S)

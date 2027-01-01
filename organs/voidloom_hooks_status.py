@@ -51,6 +51,10 @@ NETWORK: none.  Both are asserted by ``--self-check``.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import argparse
 import contextlib
 import errno
@@ -2537,7 +2541,7 @@ def uninstall_plan(cwd: str, home: Optional[str] = None,
             # AND this exact command.  A v1 receipt (no element) uses the command
             # this brain installs; a look-alike from another brain never matches.
             _own_cmds = element_commands(item.get("element")) if isinstance(item.get("element"), dict) else []
-            _own_cmd = _own_cmds[0] if _own_cmds else hook_command(home)
+            _own_cmd = _own_cmds[0] if _own_cmds else v1_hook_command(home)
             entry["own_command"] = _own_cmd
             entry["element_json_path"] = item.get("element_json_path")
             entry["created_keys"] = item.get("created_keys") or []
@@ -3093,10 +3097,14 @@ def hook_command(home: Optional[str] = None) -> str:
     while a Windows brain path routinely contains spaces (a Windows account folder named 'First Last').
 
     Both are fixed ON THE WINDOWS BRANCH ONLY, and that restriction is the whole
-    care here: the POSIX string is returned BYTE-IDENTICAL because the stability
-    promise above is load-bearing -- Codex trusts the hash, and changing the
-    string on an existing install would silently UNTRUST the hook, which is the
-    same outcome as the defect and harder to diagnose.
+    care here: the stability promise above is load-bearing -- Codex trusts the
+    hash, and changing the string on an existing install would silently UNTRUST
+    the hook, which is the same outcome as the defect and harder to diagnose.
+
+    1.3.3: a NEWLY laid entry says ``python3 -E``, so PYTHONPATH is not read
+    before the script's first line (a part of it can mean the project folder the
+    assistant stands in). An entry that is already there is left as it is: the
+    installer finds it by its script, never by this string.
     """
     p = Path(brain_home(home)) / "hooks" / HOOK_BASENAME
     if os.name == "nt":
@@ -3106,8 +3114,13 @@ def hook_command(home: Optional[str] = None) -> str:
         # launcher ships with python.org installs when a bare `python` may not be
         # on PATH. Both the interpreter and the path are quoted.
         launcher = f'"{exe}"' if exe else "py -3"
-        return f'{launcher} "{p}"'
-    return f"python3 {p}"
+        return f'{launcher} -E "{p}"'
+    return f"python3 -E {p}"
+
+
+def v1_hook_command(home: Optional[str] = None) -> str:
+    """What a v1 receipt (no element recorded) stands for: the POSIX string every release before 1.3.3 laid."""
+    return hook_command(home).replace("python3 -E ", "python3 ", 1)
 
 
 PREIMAGE_STORE_ENV = "VOIDLOOM_PREIMAGE_STORE"

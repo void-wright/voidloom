@@ -674,12 +674,13 @@ class TestEveryLaunchSiteRunsTheRecordedInterpreter(_Scratch):
         p, _ = self._hook_probe(broken)
         self.assertTrue(p.stdout.startswith("RAN "), p.stdout + p.stderr)
 
-    def test_the_registered_hook_command_is_byte_identical(self):
+    def test_the_registered_hook_command_is_the_one_form(self):
+        # 1.3.3: `-E` for an entry that is laid now; what an older release laid is known by its script and stays.
         sys.path.insert(0, str(ROOT / "organs"))
         try:
             import voidloom_hooks_status as hs
             if os.name != "nt":
-                self.assertEqual(hs.hook_command(str(self.tmp)), "python3 %s" % (self.tmp / "hooks" / hs.HOOK_BASENAME))
+                self.assertEqual(hs.hook_command(str(self.tmp)), "python3 -E %s" % (self.tmp / "hooks" / hs.HOOK_BASENAME))
         finally:
             sys.path.remove(str(ROOT / "organs"))
 
@@ -744,13 +745,13 @@ class TestEveryLaunchSiteRunsTheRecordedInterpreter(_Scratch):
         code = [l for l in lines if l.strip() and not l.lower().lstrip().startswith("rem")]
         i_rec = next(i for i, l in enumerate(code) if "INSTALL_RECORD" in l and '"interpreter"' in l)
         i_venv = next(i for i, l in enumerate(code) if r"venv\Scripts\python.exe" in l)
-        i_call = next(i for i, l in enumerate(code) if l.strip() == '"%VL_PY%" -m voidloom %*')
-        i_path = next(i for i, l in enumerate(code) if l.startswith("where python"))
+        i_call = next(i for i, l in enumerate(code) if l.startswith('"%VL_PY%" -c ') and "run_module('voidloom'" in l)
+        i_path = next(i for i, l in enumerate(code) if "where.exe" in l and "$PATH:python" in l)
         self.assertLess(i_rec, i_venv)
         self.assertLess(i_venv, i_call)
         self.assertLess(i_call, i_path)
         self.assertEqual(code[i_call + 1].strip(), "exit /b %ERRORLEVEL%")
-        self.assertFalse(any("%ERRORLEVEL%" in l and "-m voidloom" in l for l in code),
+        self.assertFalse(any("%ERRORLEVEL%" in l and "run_module" in l for l in code),
                          "ERRORLEVEL on the call's own line expands before the call runs")
 
 

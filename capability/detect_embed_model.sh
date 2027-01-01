@@ -23,6 +23,11 @@
 #   WIZARD_PYTHON_BIN    python3 to use (else python3 on PATH).
 # ============================================================================
 set -euo pipefail
+# Nothing that lies in the current folder may be run: PATH and PYTHONPATH lose their empty and relative parts, which mean
+# "here", before the first program is looked up by name (1.3.3; the same rule as voidloom/voidloom and organs/own_path.py).
+_full_parts() { local _p _i="$IFS"; _kept=""; IFS=":"; set -f; for _p in $1; do case "$_p" in /*) _kept="${_kept:+${_kept}:}${_p}" ;; esac; done; set +f; IFS="$_i"; }
+_full_parts "${PATH:-}"; export PATH="${_kept:-/usr/bin:/bin}"
+_full_parts "${PYTHONPATH:-}"; if [ -n "$_kept" ]; then export PYTHONPATH="$_kept"; else unset PYTHONPATH; fi
 
 SHIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DETECT_PY="${SHIM_DIR}/detect.py"
@@ -66,7 +71,7 @@ if [ -f "$DETECT_PY" ] && command -v "$PYTHON_BIN" >/dev/null 2>&1; then
         model)
             # Pull chosen_embed_model out of the JSON with stdlib json (no jq dep).
             if OUT="$("$PYTHON_BIN" "$DETECT_PY" --json 2>/dev/null \
-                      | "$PYTHON_BIN" -c 'import sys,json; print(json.load(sys.stdin)["chosen_embed_model"])' 2>/dev/null)"; then
+                      | "$PYTHON_BIN" -I -c 'import sys,json; print(json.load(sys.stdin)["chosen_embed_model"])' 2>/dev/null)"; then
                 if [ -n "$OUT" ]; then echo "$OUT"; exit 0; fi
             fi
             ;;

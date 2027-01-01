@@ -1,27 +1,45 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # voidloom — shell shim for the LLM's memory toolkit.
 #
 # Runs the package in place (no pip install). It locates the package directory
-# (the parent of this script's `voidloom/` dir) and invokes `python3 -m voidloom`
-# with the package on PYTHONPATH, so the toolkit runs straight from the source
-# tree alongside the brain.
+# (the parent of this script's `voidloom/` dir) and runs the package from there,
+# so the toolkit runs straight from the source tree alongside the brain.
 #
 # Install: symlink this onto PATH, e.g.
 #   ln -s /abs/path/to/voidloom/voidloom ~/.local/bin/voidloom
-# or just call `python3 -m voidloom ...` with this package dir on PYTHONPATH.
-set -euo pipefail
+#
+# NOTHING THAT LIES IN THE CURRENT FOLDER MAY BE RUN (1.3.3). People and assistants type
+# `voidloom` in folders it knows nothing about. An empty or relative part of PATH or PYTHONPATH
+# means "the current folder" to the shell and to Python, so both lose such parts before the first
+# program is looked up by name; until then this script uses only what the shell has built in.
+# Folders named in full stay: they are the person's choice. Plain /bin/sh, started by its full
+# path, for the same reason: `/usr/bin/env bash` looks bash up in the PATH as it was inherited.
+set -eu
+
+_full_parts() {   # _full_parts A:B:C -> $_kept, the parts that start with a slash
+  _kept=""; _old_ifs="$IFS"; IFS=":"; set -f
+  for _part in $1; do
+    case "$_part" in /*) _kept="${_kept:+${_kept}:}${_part}" ;; esac
+  done
+  set +f; IFS="$_old_ifs"
+}
+_full_parts "${PATH:-}"; PATH="${_kept:-/usr/bin:/bin}"; export PATH
+_full_parts "${PYTHONPATH:-}"
+unset CDPATH
 
 # Resolve this script's real directory (following symlinks).
-SOURCE="${BASH_SOURCE[0]}"
+_dir_of() { case "$1" in */*) _d="${1%/*}"; printf '%s\n' "${_d:-/}" ;; *) printf '.\n' ;; esac; }
+SOURCE="$0"
 while [ -h "$SOURCE" ]; do
-  DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+  DIR="$(cd -P -- "$(_dir_of "$SOURCE")" >/dev/null 2>&1 && pwd -P)"
   SOURCE="$(readlink "$SOURCE")"
-  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+  case "$SOURCE" in /*) ;; *) SOURCE="$DIR/$SOURCE" ;; esac
 done
-PKG_DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"   # .../voidloom
-PARENT_DIR="$(dirname "$PKG_DIR")"                                  # the dir that *contains* voidloom/
+PKG_DIR="$(cd -P -- "$(_dir_of "$SOURCE")" >/dev/null 2>&1 && pwd -P)"   # .../voidloom
+PARENT_DIR="$(_dir_of "$PKG_DIR")"                                       # the dir that *contains* voidloom/
 
-export PYTHONPATH="${PARENT_DIR}:${PYTHONPATH:-}"
+# No colon at the end when nothing was inherited: Python reads an empty part as the current folder.
+PYTHONPATH="${PARENT_DIR}${_kept:+:${_kept}}"; export PYTHONPATH
 # N5 (Crucible D03-F2).  `python3 -m voidloom` puts the CURRENT DIRECTORY at
 # sys.path[0], AHEAD of the PYTHONPATH this launcher just set.  So from inside
 # any directory that contains a `voidloom/` package -- a git archive, the laptop
@@ -31,8 +49,12 @@ export PYTHONPATH="${PARENT_DIR}:${PYTHONPATH:-}"
 # one of them reporting `db_present: False` about a brain that is fine.
 #
 # `-c` also puts '' (cwd) at sys.path[0], but it does so BEFORE our code runs, so
-# we can pop it -- leaving the launcher's PYTHONPATH entry first. On Python >= 3.11
-# `-P` / PYTHONSAFEPATH=1 does the same declaratively; use it when the floor rises.
+# we can drop it -- leaving the launcher's PYTHONPATH entry first. Only `sys` may be
+# imported before that: it is built in, every other module is LOOKED FOR, and the
+# current folder is still the first place to look (1.3.3: `runpy` was imported on the
+# same line). Dropped by value, not by position: under PYTHONSAFEPATH=1 there is no ''
+# and position 0 is this package. Not `-I`: that also hides the packages a person
+# installed with `pip install --user`, where an ambient Tier 1 may live.
 # Do NOT `cd "$PARENT_DIR"`: doctor and `hooks status` read the project-level
 # settings chain from the INVOKER's cwd, and moving would silently change what
 # they resolve.
@@ -54,4 +76,4 @@ if [ -f "${PARENT_DIR}/INSTALL_RECORD" ]; then
     /*) if [ -f "$_rec_py" ] && [ -x "$_rec_py" ]; then PY="$_rec_py"; fi ;;
   esac
 fi
-exec "$PY" -c 'import sys, runpy; sys.path.pop(0); runpy.run_module("voidloom", run_name="__main__", alter_sys=True)' "$@"
+exec "$PY" -c 'import sys; sys.path[:] = [p for p in sys.path if p]; import runpy; runpy.run_module("voidloom", run_name="__main__", alter_sys=True)' "$@"

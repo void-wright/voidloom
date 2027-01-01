@@ -49,6 +49,10 @@ Production guardrails:
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import argparse
 import json
 import logging
@@ -296,8 +300,10 @@ def _get_jina_model():
     offline = _hf_offline_ok(JINA_MODEL_NAME)
     import contextlib
     import embedder_lock as _el
+    import own_path
     try:
-        with contextlib.redirect_stdout(sys.stderr):  # remote code print()s; keep stdout clean
+        with contextlib.redirect_stdout(sys.stderr), own_path.a_model_name_is_no_folder(JINA_MODEL_NAME):
+            # remote code print()s; keep stdout clean. And a folder named like the model is not the model.
             model = SentenceTransformer(
                 JINA_MODEL_NAME,
                 revision=JINA_REVISION,  # Voidloom security audit RCE: pin code tree (moved tag can't swap it)
@@ -504,6 +510,7 @@ def get_locked_embedder(lock: Dict[str, Any]):
     logger.info("Loading %s@%s on %s (weights %s…)", lock["model_id"], lock["revision"][:12],
                 device, computed[:12])
     t0 = time.time()
+    import own_path
     style = _encode_style(lock["model_id"])
     if style == "qwen":
         # Qwen3-Embedding loads without remote code, so loading it BY NAME at the
@@ -516,12 +523,13 @@ def get_locked_embedder(lock: Dict[str, Any]):
                 f"the lock names {lock['model_id']}@{lock['revision'][:12]} but this engine pins "
                 f"{QWEN_MODEL_NAME}@{QWEN_REVISION[:12]}; the catalogue and the engine disagree",
                 requested=lock["revision"], pinned=QWEN_REVISION)
-        model = SentenceTransformer(
-            QWEN_MODEL_NAME,
-            revision=QWEN_REVISION,
-            device=device,
-            local_files_only=True,
-        )
+        with own_path.a_model_name_is_no_folder(QWEN_MODEL_NAME):
+            model = SentenceTransformer(
+                QWEN_MODEL_NAME,
+                revision=QWEN_REVISION,
+                device=device,
+                local_files_only=True,
+            )
     else:
         kwargs: Dict[str, Any] = {
             "device": device,
@@ -542,7 +550,9 @@ def get_locked_embedder(lock: Dict[str, Any]):
         # exactly the bytes the lock names failed that way. Handed the directory, it
         # reads the weights from the directory: the bytes hashed are the bytes run.
         import contextlib
-        with contextlib.redirect_stdout(sys.stderr):  # remote code print()s; keep stdout clean
+        # The snapshot names its remote-code repository BY NAME, so the names are guarded although the load is by path.
+        with contextlib.redirect_stdout(sys.stderr), \
+                own_path.a_model_name_is_no_folder(lock["model_id"], (code or {}).get("model_id")):
             model = SentenceTransformer(str(snapshot), **kwargs)
     embedder_lock.register_loaded(model_id=lock["model_id"], revision=lock["revision"],
                                   weights_hash=computed, dim=int(lock["dim"]),

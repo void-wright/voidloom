@@ -75,6 +75,10 @@ and the ACE-loop discipline (9.8/10 HARD).
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import contextvars
 import logging
 import os
@@ -713,17 +717,19 @@ def _load_reranker(force_reload: bool = False):
         return _reranker_cache["model"]
     try:
         from sentence_transformers import CrossEncoder
+        import own_path
         import torch
         _quiet_reranker_load_noise()  # H3: load INFO + ST version warning off default stderr
         device = _torch_device(torch)
         # `local_files_only` is a first-class CrossEncoder param (it flows to the
         # underlying HF from_pretrained for both model + tokenizer).
-        model = CrossEncoder(
-            _RERANKER_MODEL_NAME,
-            device=device,
-            max_length=_RERANKER_MAX_LENGTH,
-            local_files_only=True,
-        )
+        with own_path.a_model_name_is_no_folder(_RERANKER_MODEL_NAME):
+            model = CrossEncoder(
+                _RERANKER_MODEL_NAME,
+                device=device,
+                max_length=_RERANKER_MAX_LENGTH,
+                local_files_only=True,
+            )
         _reranker_cache["model"] = model
         logger.info("Loaded reranker %s on %s", _RERANKER_MODEL_NAME, device)
         return model
@@ -1681,17 +1687,12 @@ def unit_test_rrf_fuse() -> Dict[str, Any]:
 def _cli_smoke(db_path: str, query: str, mode: str = "hybrid") -> None:
     """Stand-alone smoke test. Run as ``python3 hybrid_retrieval.py DB QUERY [MODE]``."""
     # Need an embedding for the query — borrow claude_memory._encode if available.
-    # Lookup happens relative to the DB's parent (which is where claude_memory.py lives
-    # in production); the workspace path is different so we fall through to manual import.
+    # From beside THIS file only: the database is data, and the folder it lies in is not where code comes from.
     encode_fn = None
-    for candidate in [
-        Path(db_path).parent,
-        Path(__file__).resolve().parent,   # organs/ — where claude_memory.py lives
-    ]:
-        if (candidate / "claude_memory.py").exists():
-            sys.path.insert(0, str(candidate))
-            from claude_memory import _encode as encode_fn  # type: ignore
-            break
+    candidate = Path(__file__).resolve().parent            # organs/ — where claude_memory.py lives
+    if (candidate / "claude_memory.py").exists():
+        sys.path.insert(0, str(candidate))
+        from claude_memory import _encode as encode_fn  # type: ignore
 
     if encode_fn is None:
         raise RuntimeError(

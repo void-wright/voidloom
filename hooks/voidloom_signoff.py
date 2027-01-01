@@ -13,6 +13,15 @@ touch, calm." A sign-off must not become a wall of output on every turn end.
 """
 import os
 import sys
+
+# The assistant starts this file IN the project folder it was opened in. Before any other import: nothing lying there
+# may stand in for a module or a program (organs/own_path.py; `os` and `sys` are loaded before line one).
+_own = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")
+if os.path.isfile(os.path.join(_own, "own_path.py")):
+    sys.path.insert(0, _own)
+    import own_path  # noqa: E402,F401
+    sys.path.remove(_own)
+
 from pathlib import Path
 
 HOME = os.environ.get("WIZARD_LIBRARY_HOME") or str(Path(__file__).resolve().parent.parent)

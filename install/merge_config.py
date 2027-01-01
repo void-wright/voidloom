@@ -21,9 +21,15 @@ Usage:
   python3 merge_config.py claude-md --file <path> --block-file <path> --begin "<marker>" --end "<marker>"
   python3 merge_config.py hook --file <settings.json> --command "<hook cmd>"
 """
+
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; _o = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")  # noqa: E401,E702
+    if os.path.isfile(os.path.join(_o, "own_path.py")): sys.path.insert(0, _o); import own_path; sys.path.remove(_o)  # noqa: E701,E702
+
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -81,8 +87,12 @@ def cmd_hook(args):
         existing_keys = list(settings.keys())
     settings.setdefault("hooks", {})
     ss = settings["hooks"].get("SessionStart", [])
+    # Ours is known by its script, not by the whole string: an entry an older release laid (`python3 <script>`) stays as it
+    # is, because a changed string makes Codex ask for trust again and a second entry would run the hook twice.
+    m = re.search(r'"([^"]*session_start_inject\.py)"|(\S*session_start_inject\.py)', cmd)
+    script = (m.group(1) or m.group(2)) if m else None
     present = any(
-        h.get("command") == cmd
+        h.get("command") == cmd or (script is not None and script in str(h.get("command") or ""))
         for grp in ss if isinstance(grp, dict)
         for h in grp.get("hooks", [])
     )

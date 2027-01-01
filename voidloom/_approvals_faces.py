@@ -54,14 +54,9 @@ def _import_void_render():
     """Import void_render from the brain dir. Returns the module or None."""
     # R5/C6 (class sweep). Same class, fifth shipped member -- and here the
     # literal decides which directory gets pushed onto sys.path, so the wrong
-    # value imports a DIFFERENT machine's void_render. This file lives in
-    # voidloom/, one level below the brain dir.
-    db = (os.environ.get("WIZARD_LIBRARY_DB")
-          or os.environ.get("CLAUDE_MEMORY_DB")
-          or str(Path(__file__).resolve().parent.parent / "claude_memory.db"))
-    _root = Path(db).resolve().parent
-    _organs = _root / "organs"
-    brain_dir = str(_organs if _organs.is_dir() else _root)
+    # value imports a DIFFERENT machine's void_render. One resolver decides it.
+    from . import _paths
+    brain_dir = str(_paths.organ_dir())
     if brain_dir not in sys.path:
         sys.path.insert(0, brain_dir)
     try:

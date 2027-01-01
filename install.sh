@@ -157,6 +157,11 @@
 # uname -s=Darwin. bash 3.2 / BSD-userland clean.
 # ============================================================================
 set -uo pipefail
+# Nothing that lies in the current folder may be run: PATH and PYTHONPATH lose their empty and relative parts, which mean
+# "here", before the first program is looked up by name (1.3.3; the same rule as voidloom/voidloom and organs/own_path.py).
+_full_parts() { local _p _i="$IFS"; _kept=""; IFS=":"; set -f; for _p in $1; do case "$_p" in /*) _kept="${_kept:+${_kept}:}${_p}" ;; esac; done; set +f; IFS="$_i"; }
+_full_parts "${PATH:-}"; export PATH="${_kept:-/usr/bin:/bin}"
+_full_parts "${PYTHONPATH:-}"; if [ -n "$_kept" ]; then export PYTHONPATH="$_kept"; else unset PYTHONPATH; fi
 # NOTE: deliberately NOT `set -e`. Tier 1 is allowed to fail without aborting
 # the install; the critical (Tier 0) steps are guarded with explicit checks.
 
@@ -472,7 +477,7 @@ PY_SYS="$(detect_python)"
 # in the env file for a run whose record was never written. A brain that was attached and is not there now stops the run:
 # building a blank one in its place would answer every later recall from the wrong memories, with no error anywhere.
 # `readlink -f` does not exist before macOS 12.3; python3 is already required here, and this is what it answers.
-real_path() { "$PY_SYS" -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
+real_path() { "$PY_SYS" -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
 if [ -L "$DB_PATH" ] && [ ! -e "$DB_PATH" ] && [ -z "$ATTACH_DB" ] && [ -z "$EXPLICIT_BRAIN_DB" ] && [ "$INIT_BLANK" -eq 0 ]; then
     echo "[install] this install is attached to $(readlink "$DB_PATH"), and that file is not there. Nothing was touched. Bring it back (a disk that is not mounted?) and re-run, or pass --attach-db <path> to name another, or --init-blank to start a new brain." >&2
     exit 2
@@ -634,7 +639,7 @@ own_sidecar_restore() {   # let SQLite retire the -wal/-shm that appeared during
     # a writer that opened the brain during this run keeps its files and its commits. mode=rw never
     # CREATES a database. If the open fails (locked, unreadable, no interpreter) the files stay --
     # the safe direction: a leftover sidecar costs nothing, a deleted one can cost commits.
-    "${SIDECAR_PY:-$PY_SYS}" - "$DB_PATH" <<'PYEOF' 2>/dev/null || true
+    "${SIDECAR_PY:-$PY_SYS}" -I - "$DB_PATH" <<'PYEOF' 2>/dev/null || true
 import os, sqlite3, sys, urllib.request
 uri = "file:%s?mode=rw" % urllib.request.pathname2url(os.path.abspath(sys.argv[1]))
 c = sqlite3.connect(uri, uri=True, timeout=0.2)
@@ -655,7 +660,7 @@ dryrun_sidecar_restore() {
 dryrun_sidecar_snapshot
 
 hd_attach_check() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_attach_check) (round 2, B2)
-    "$PY_SYS" - "$ATTACH_DB" <<'PYEOF' 2>&1
+    "$PY_SYS" -I - "$ATTACH_DB" <<'PYEOF' 2>&1
 import os, sqlite3, sys, urllib.request
 db = sys.argv[1]
 def uri(p, q):
@@ -733,6 +738,7 @@ brain_decl() {   # the brain's own declarations, read without writing: "<active_
     # The table is read LOCK FIRST (organs/embed_resolver.declared_table): an install lock beside the brain names it,
     # and a lock that cannot be used prints its refusal code in the table's place, never the metadata row.
     "$PY_SYS" - "$DB_PATH" "${PKG_ROOT}/organs" <<'PYEOF' 2>/dev/null
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os, sqlite3, sys, urllib.request   # the URI is ESCAPED (iteration 4, LOW 2: a '?' or '#' in the path would cut it short)
 db = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
@@ -869,7 +875,7 @@ if [ "$("$PY_SYS" -B "${PKG_ROOT}/organs/voidloom_env.py" --owner-state "$ENV_DI
 fi
 # where the gate is recorded (contract C3): the organs' own path for wizard-config.json -- WIZARD_CONFIG_PATH, else
 # organs/voidloom_env.py env_path (the file wizard_config.py reads), resolved once, here, so --print-write-set names it
-WIZARD_CONFIG_JSON="${WIZARD_CONFIG_PATH:-$("$PY_SYS" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.env_path("wizard-config.json"))' "${PKG_ROOT}/organs" 2>/dev/null)}"
+WIZARD_CONFIG_JSON="${WIZARD_CONFIG_PATH:-$("$PY_SYS" -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.env_path("wizard-config.json"))' "${PKG_ROOT}/organs" 2>/dev/null)}"
 ACCEL_BACKEND="cpu"; ACCEL_LABEL=""; ACCEL_BASIS=""; ACCEL_RESOLVER=""; ACCEL_INDEX=""; ACCEL_SPEC="torch"
 ACCEL_BUILD=""; ACCEL_DESC=""; ACCEL_RERANK=0; ACCEL_RERANK_WHY=""; ACCEL_RAM_GIB=""; ACCEL_SENTENCE=""
 ACCEL_REFUSAL=""; ACCEL_NOTES=""; ACCEL_JSON=""
@@ -946,8 +952,8 @@ if [ "$PRINT_WRITE_SET" -eq 1 ]; then
     fi
     WS_HOME="$HOME" WS_CLAUDE_HOME="$CLAUDE_HOME" WS_BRAIN_DIR="$BRAIN_DIR" WS_LOCAL_BIN="$LOCAL_BIN" \
     WS_ENV_FILE="$ENV_FILE" WS_ENV_DIR="$ENV_DIR" WS_CONFIG_DIR="$CONFIG_DIR" WS_SLEEP_CFG="$SLEEP_CFG" \
-    WS_ENV_FILE_TARGET="$("$PY_SYS" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || printf '%s' "$ENV_FILE")" \
-    WS_BRAIN_DIR_TARGET="$("$PY_SYS" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$BRAIN_DIR" 2>/dev/null || printf '%s' "$BRAIN_DIR")" \
+    WS_ENV_FILE_TARGET="$("$PY_SYS" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || printf '%s' "$ENV_FILE")" \
+    WS_BRAIN_DIR_TARGET="$("$PY_SYS" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$BRAIN_DIR" 2>/dev/null || printf '%s' "$BRAIN_DIR")" \
     WS_SYSTEMD_USER_DIR="$SYSTEMD_USER_DIR" WS_LAUNCHD_DIR="$LAUNCHD_DIR" WS_LAUNCHD_PREFIX="$LAUNCHD_PREFIX" \
     WS_CACHE_HOME="$CACHE_HOME" WS_WIZARD_CONFIG="$WIZARD_CONFIG_JSON" WS_WIZARD_CONFIG_DIR="$(dirname "$WIZARD_CONFIG_JSON")" \
     WS_ATTACH_DB="${ATTACH_DB:-}" WS_ATTACH_PREIMAGE="${ATTACH_PREIMAGE:-}" WS_TMPDIR="${TMPDIR:-/tmp}" \
@@ -956,9 +962,10 @@ if [ "$PRINT_WRITE_SET" -eq 1 ]; then
     WS_SHAPE="$SHAPE" WS_DB_PATH="$DB_PATH" WS_INSTALL_RECORD="$INSTALL_RECORD" WS_INSTALL_LOG="$INSTALL_LOG" \
     WS_AMBIENT_PY="${AMBIENT_PY:-}" \
     WS_DB_DIR="$(dirname "$DB_PATH")" WS_THINKER_FLAG_GIVEN="$THINKER_FLAG" WS_INSTALL_THINKER_CLI="$INSTALL_THINKER_CLI" \
-    WS_THINKER_HOME="$("$PY_SYS" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.preferred_dir() / "thinker")' "${PKG_ROOT}/organs" 2>/dev/null || printf '%s' "${HOME}/.voidloom/thinker")" \
+    WS_THINKER_HOME="$("$PY_SYS" -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.preferred_dir() / "thinker")' "${PKG_ROOT}/organs" 2>/dev/null || printf '%s' "${HOME}/.voidloom/thinker")" \
     WS_THINKER_ANSWER="$(if [ -n "$THINKER_FLAG" ]; then printf '%s' "$THINKER_FLAG"; elif [ "$ENV_ONLY" -ne 1 ]; then "$PY_SYS" -B -c '
 import sys
+sys.path[:] = [p for p in sys.path if p]
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 try:
@@ -968,7 +975,7 @@ try:
 except Exception:
     pass
 ' "${PKG_ROOT}/organs" "$(dirname "$DB_PATH")/THINKER_RECORD" 2>/dev/null; fi)" \
-    "$PY_SYS" - "${PKG_ROOT}/install/write_set.json" <<'PYEOF'
+    "$PY_SYS" -I - "${PKG_ROOT}/install/write_set.json" <<'PYEOF'
 import json, os, sys
 doc = json.load(open(sys.argv[1], encoding="utf-8"))
 env = {k[3:]: v for k, v in os.environ.items() if k.startswith("WS_")}
@@ -1128,7 +1135,7 @@ env_install_image() {   # env_install_image IMAGE WORKDIR WHAT
         # a short or failed copy (a full disk, a file-size limit, a destination that became unwritable during the run):
         # put the owner's file back as it was -- or, where there was none, leave none -- and say which it was
         if [ -f "${_wd}/preimage" ] && cmp -s "${_wd}/preimage" "$ENV_FILE"; then
-            _ew_t="$ENV_FILE"; [ -L "$ENV_FILE" ] && _ew_t="$("$PY_SYS" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || readlink "$ENV_FILE")"
+            _ew_t="$ENV_FILE"; [ -L "$ENV_FILE" ] && _ew_t="$("$PY_SYS" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || readlink "$ENV_FILE")"
             rm -rf "$_wd"; die "the copy over ${ENV_FILE} failed before it changed a byte (the file still reads back as its pre-image, byte-compared); this write did not change the file. Make ${_ew_t} writable again (chmod u+w '${_ew_t}'), then re-run this install."
         fi
         if [ -f "${_wd}/preimage" ]; then
@@ -1161,7 +1168,7 @@ if [ -L "$ENV_FILE" ] && [ ! -e "$ENV_FILE" ]; then
     refuse_write "${ENV_FILE} is a symlink to '$(readlink "$ENV_FILE")', which does not exist -- cp will not write through a dangling link. Create the target (mode 600) or remove the link, then re-run."
 elif [ -e "$ENV_FILE" ]; then
     if ! { [ -f "$ENV_FILE" ] && [ -w "$ENV_FILE" ]; }; then
-        _ew_t="$ENV_FILE"; [ -L "$ENV_FILE" ] && _ew_t="$("$PY_SYS" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || readlink "$ENV_FILE")"
+        _ew_t="$ENV_FILE"; [ -L "$ENV_FILE" ] && _ew_t="$("$PY_SYS" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_FILE" 2>/dev/null || readlink "$ENV_FILE")"
         refuse_write "${ENV_FILE}$([ "$_ew_t" != "$ENV_FILE" ] && printf ' (a symlink to %s)' "$_ew_t") is not a writable regular file -- it is rewritten IN PLACE, through any symlink, and never replaced. Make ${_ew_t} a regular file this user can write (chmod u+w '${_ew_t}'), then re-run."
     fi
 else
@@ -1219,6 +1226,7 @@ fi
 export BRAIN_READ_Q
 hd_embed_model_from_db() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_embed_model_from_db) (round 2, B2)
     "$PY_SYS" - "${BRAIN_READ:-$DB_PATH}" "$PKG_ROOT" <<'PYEOF' 2>/dev/null || true
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import json, os, sqlite3, sys, urllib.request   # escaped URI (iteration 4, LOW 2)
 # THE INSTALL LOCK FIRST (owner decision D2): <brain-dir>/embedder.lock.json, beside the
 # database file with symlinks followed (the rule organs/embedder_lock.py applies). A lock
@@ -1261,6 +1269,7 @@ PYEOF
 # (read from vec0's own rowid table, so no extension is needed). A brain with neither has nothing a change could orphan.
 hd_brain_embedded() {
     "$PY_SYS" - "${BRAIN_READ:-$DB_PATH}" "$1" "$PKG_ROOT" <<'PYEOF' 2>/dev/null || true
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os, sqlite3, sys, urllib.request
 db, tier = sys.argv[1], sys.argv[2]
 if os.path.exists(os.path.join(os.path.dirname(os.path.realpath(os.path.abspath(db))), "embedder.lock.json")):
@@ -1638,7 +1647,7 @@ ask_refusal() {  # ask_refusal QUESTION FLAGS
 # ----------------------------------------------------------------------------
 G1_HOW=""; G1_DATE=""; G1_LINES=""; G1_WORK=""; G1_DISPLAY=""; G1_CARDS=""
 gpu_cards() {   # every card, one line each: <index>|<name>|<total memory>|<display_active: Enabled|Disabled|unknown>
-    "$PY_SYS" -B - "$NVSMI" <<'PYEOF'
+    "$PY_SYS" -I -B - "$NVSMI" <<'PYEOF'
 import re, subprocess, sys
 smi = sys.argv[1]
 def q(args):
@@ -1949,7 +1958,7 @@ THINKER_PROG=""; THINKER_PROG_CMD=""; THINKER_GET_YES=0; THINKER_GOT=""; THINKER
 REC_TH_BACKEND=""; REC_TH_MODEL=""; REC_TH_ENDPOINT=""; REC_TH_COMMAND=""; REC_TH_BY=""; REC_TH_AT=""; REC_TH_ERROR=""; REC_TH_AGENTIC=""
 thinker_facts() {   # the question, the facts found and the recorded answer, as TAB-separated lines (never a credential)
     WIZARD_LIBRARY_DB="$DB_PATH" "$PY_SYS" -B "$THINKER_PY" _question --env-file "$ENV_FILE" 2>/dev/null \
-        | "$PY_SYS" -B -c '
+        | "$PY_SYS" -I -B -c '
 import json, sys
 d = json.load(sys.stdin)
 if d.get("catalog_error"):
@@ -2046,7 +2055,7 @@ thinker_check_command() {   # MC-R1-01: the seam's own check (organs/thinker.py 
     case "$1" in *"{prompt}"*) ;; *) ask_say "  The command must contain {prompt} (and usually {model}), for example: ollama run {model} {prompt}"; return 1 ;; esac
     _j="$("$PY_SYS" -B "$THINKER_PY" _check_command --command "$1" --model "${THINKER_MODEL:-}" 2>/dev/null)"; _rc=$?
     [ "$_rc" -eq 0 ] && return 0
-    ask_say "  $(printf '%s' "$_j" | "$PY_SYS" -B -c 'import json,sys; print(json.loads(sys.stdin.read().strip().splitlines()[-1]).get("message", "refused"))' 2>/dev/null || echo "refused")"
+    ask_say "  $(printf '%s' "$_j" | "$PY_SYS" -I -B -c 'import json,sys; print(json.loads(sys.stdin.read().strip().splitlines()[-1]).get("message", "refused"))' 2>/dev/null || echo "refused")"
     [ "$_rc" -eq 3 ] && ask_say "  The installer never accepts that risk for you: name a program whose tools are proven off (ollama run {model} {prompt}) or a server, or answer this later yourself with: voidloom thinker set local --command '<template>' --model <name> --accept-agentic"
     return 1
 }
@@ -2054,7 +2063,7 @@ thinker_refuse_command() {   # the flag's d) command template, checked by the se
     local _j _rc _m
     _j="$("$PY_SYS" -B "$THINKER_PY" _check_command --command "$THINKER_COMMAND" --model "${THINKER_MODEL:-}" 2>/dev/null)"; _rc=$?
     [ "$_rc" -eq 0 ] && return 0
-    _m="$(printf '%s' "$_j" | "$PY_SYS" -B -c 'import json,sys; print(json.loads(sys.stdin.read().strip().splitlines()[-1]).get("message", "refused"))' 2>/dev/null || echo "refused")"
+    _m="$(printf '%s' "$_j" | "$PY_SYS" -I -B -c 'import json,sys; print(json.loads(sys.stdin.read().strip().splitlines()[-1]).get("message", "refused"))' 2>/dev/null || echo "refused")"
     echo "[install] --thinker-command is refused: ${_m}.$([ "$_rc" -eq 3 ] && printf ' The installer never accepts that risk for an owner: answer another way now, and if you (the owner) accept it, run voidloom thinker set local --command '"'"'<template>'"'"' --model <name> --accept-agentic yourself after the install.') ${NOTHING_TOUCHED}" >&2
     own_sidecar_restore
     exit 2
@@ -2071,7 +2080,7 @@ thinker_refused_no_answer() {   # thinker_refused_no_answer WHY -- rc 2, the que
     exit 2
 }
 thinker_prog_field() {   # thinker_prog_field JSON FIELD -- one field of organs/thinker_get.py's JSON line ('' when absent)
-    printf '%s' "$1" | "$PY_SYS" -B -c '
+    printf '%s' "$1" | "$PY_SYS" -I -B -c '
 import json, sys
 try:
     d = json.loads(sys.stdin.read().strip().splitlines()[-1])
@@ -2396,7 +2405,7 @@ approvals_settle() {
     [ "$ENV_ONLY" -eq 1 ] && return 0          # --env-only lays no organ and records no choice
     if [ -n "$APPROVALS_FLAG" ]; then APPROVALS_ANSWER="$APPROVALS_FLAG"; APPROVALS_HOW="flag"; return 0; fi
     _rec="$(WIZARD_CONFIG_PATH="$WIZARD_CONFIG_JSON" "$PY_SYS" -B "${PKG_ROOT}/organs/approvals_policy.py" show --json 2>/dev/null \
-            | "$PY_SYS" -B -c 'import json,sys; d=json.load(sys.stdin); print(d["mode"] if d.get("recorded") else "")' 2>/dev/null)"
+            | "$PY_SYS" -I -B -c 'import json,sys; d=json.load(sys.stdin); print(d["mode"] if d.get("recorded") else "")' 2>/dev/null)"
     if [ -n "$_rec" ]; then APPROVALS_ANSWER="$_rec"; APPROVALS_HOW="record"; return 0; fi
     if ask_tty; then
         ask_say ""
@@ -2759,7 +2768,7 @@ write_env_file() {
         _mode="$(stat -L -c '%a' "${ENV_FILE}" 2>/dev/null || stat -L -f '%Lp' "${ENV_FILE}" 2>/dev/null || echo '?')"
         _mode_path="${ENV_FILE}"
         if [ -L "${ENV_FILE}" ]; then
-            _mode_path="$("$PY_SYS" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${ENV_FILE}" 2>/dev/null || echo "${ENV_FILE}")"
+            _mode_path="$("$PY_SYS" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${ENV_FILE}" 2>/dev/null || echo "${ENV_FILE}")"
         fi
         if [ "${_mode}" = "600" ]; then
             say "  env file mode verified 600 (read back from stat -L, not inferred): ${_mode_path}"
@@ -2845,7 +2854,7 @@ gate_record() {
     local _out _rc _dry=""
     [ "$DRY_RUN" -eq 1 ] && _dry="--dry-run"
     _out="$(printf '%s' "$ACCEL_JSON" | "$PY_SYS" -B "$ACCEL_PLAN_PY" write-gate --config "$WIZARD_CONFIG_JSON" --plan - $_dry)"; _rc=$?
-    _out="$(printf '%s' "$_out" | "$PY_SYS" -B -c 'import json,sys; print(json.load(sys.stdin).get("message",""))' 2>/dev/null)"
+    _out="$(printf '%s' "$_out" | "$PY_SYS" -I -B -c 'import json,sys; print(json.load(sys.stdin).get("message",""))' 2>/dev/null)"
     if [ "$_rc" -eq 0 ]; then
         say "  $([ "$DRY_RUN" -eq 1 ] && echo "DRY: ")${_out} -- the reranker is $([ "$ACCEL_RERANK" = "1" ] && echo ON || echo OFF): ${ACCEL_RERANK_WHY}."
     else
@@ -2914,7 +2923,7 @@ PROBE_TMP=""
 # both cards Disabled, WIZARD_DISPLAY_INDEX=none, no pin declared -> the heuristic's card 0 passed P4).
 DISPLAY_DECL="$(env_outside get WIZARD_DISPLAY_INDEX)"
 hd_probe_summary() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_probe_summary) (round 2, B2)
-    "$PY_SYS" - "$1" <<'PYEOF'
+    "$PY_SYS" -I - "$1" <<'PYEOF'
 import json, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -3028,6 +3037,7 @@ write_install_record() {
     REC_ACCEL="${ACCEL_BACKEND:-}" REC_LABEL="${ACCEL_LABEL:-}" REC_ACCEL_FAILED="${ACCEL_FAILED_BACKEND:-}" \
     REC_RERANK="${ACCEL_RERANK:-0}" REC_RERANK_WHY="${ACCEL_RERANK_WHY:-}" \
     "$PY_SYS" - "$_tmp" <<'PYEOF' || { rm -f "$_tmp"; return 1; }
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import hashlib, json, os, re, sqlite3, sys, urllib.request   # escaped URI (iteration 4, LOW 2)
 e = os.environ.get
 rec = {"schema": "1", "written_at": e("REC_WRITTEN_AT"), "shape": e("REC_SHAPE_V")}
@@ -3199,7 +3209,7 @@ fi
 SEED_LOAD=0; SEED_HOW=""; SEED_PLAN_NEW=0; SEED_PLAN_CHG=0; SEED_PLAN_VER=""
 seed_plan_read() {   # seed_plan_read ENGINE PACK -- "<new> <changed> <version>" for THIS brain, read-only; '' when unknown
     WIZARD_LIBRARY_DB="${DB_PATH}" "${PY_SYS}" -B "$1" load-seed --file "$2" --plan 2>/dev/null \
-        | "${PY_SYS}" -B -c 'import json,sys
+        | "${PY_SYS}" -I -B -c 'import json,sys
 try:
     d = json.loads(sys.stdin.read().strip().splitlines()[-1])
     print("%d %d %s" % (len(d["new"]), len(d["changed"]), d.get("seed_pack_version") or "?"))
@@ -3360,7 +3370,7 @@ resolve_brain_source() {
 # count equals the source's. Used by --attach-db and, before its migrations, by the ambient
 # upgrade (R1, amendment C7). The body is the one --attach-db has used since round 1.
 write_verified_preimage() {   # write_verified_preimage SRC DST
-    "$PY_SYS" - "$1" "$2" <<'PYEOF'
+    "$PY_SYS" -I - "$1" "$2" <<'PYEOF'
 import os, sqlite3, stat, sys, urllib.request   # escaped URIs (iteration 4, LOW 2)
 src, dst = sys.argv[1], sys.argv[2]
 s = sqlite3.connect("file:%s?mode=ro" % urllib.request.pathname2url(os.path.abspath(src)), uri=True, isolation_level=None)
@@ -3487,7 +3497,7 @@ else
             esac
             say "  building the brain at Tier 0 (stdlib) instead; the venv init below writes the lock once the semantic stack exists."
             rm -f "$DB_PATH"
-            if ( umask 077; "$PY_SYS" -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).close()" "$DB_PATH" ) \
+            if ( umask 077; "$PY_SYS" -I -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).close()" "$DB_PATH" ) \
                && WIZARD_LIBRARY_DB="$DB_PATH" "$PY_SYS" "${BRAIN_DIR}/organs/schema_migrator.py" apply --db "$DB_PATH"; then
                 say "  fresh brain initialized at Tier 0: ${DB_PATH}."
                 say "  (semantic recall needs the Tier-1 venv; keyword recall works now.)"
@@ -3570,6 +3580,7 @@ else
 
     # B.2 — sanity: required tables present + the embedding tier matches the DB.
     "$PY_SYS" - "$DB_PATH" "$EMBED_TABLE" "$BRAIN_DIR" "${PKG_ROOT}/organs" <<'PYEOF' || die "the installed brain DB failed its sanity check."
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os, pathlib, sqlite3, sys, urllib.request   # escaped URIs (iteration 4, LOW 2)
 db, want_tab, brain_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, sys.argv[4])
@@ -3695,7 +3706,7 @@ elif [ "$SHAPE" = "ambient" ]; then
     # the brain mode=ro and writes nothing), and the two commands that add and embed it when the owner chooses to.
     if [ "$DRY_RUN" != "1" ] && [ -f "$SEED_PACK" ] && [ -f "$LITE_ENGINE" ]; then
         _seed_plan="$(WIZARD_LIBRARY_DB="${DB_PATH}" "${PY_SYS}" "$LITE_ENGINE" load-seed --file "$SEED_PACK" --plan 2>/dev/null \
-            | "${PY_SYS}" -c 'import json,sys
+            | "${PY_SYS}" -I -c 'import json,sys
 try:
     d = json.loads(sys.stdin.read().strip().splitlines()[-1])
     print("%d %d %s" % (len(d["new"]), len(d["changed"]), d.get("seed_pack_version") or "?"))
@@ -3757,7 +3768,7 @@ VENV_PY="${VENV_DIR}/bin/python3"
 REQ_FILE="${BRAIN_DIR}/install/requirements.txt"
 
 probe_fact() {   # probe_fact JSON STEP KEY -- one fact of one step of a tier1_probe report ('' when absent)
-    "$PY_SYS" - "$1" "$2" "$3" <<'PROBE_FACT_PY' 2>/dev/null
+    "$PY_SYS" -I - "$1" "$2" "$3" <<'PROBE_FACT_PY' 2>/dev/null
 import json, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -3774,7 +3785,7 @@ PROBE_FACT_PY
 }
 probe_tmp_ensure() { [ -n "$PROBE_TMP" ] && [ -d "$PROBE_TMP" ] && return 0; PROBE_TMP="$(mktemp -d 2>/dev/null)"; }
 hd_probe_fail_detail() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_probe_fail_detail) (round 2, B2)
-    "$PY_SYS" - "$1" <<'PROBE_FAIL_PY' 2>/dev/null
+    "$PY_SYS" -I - "$1" <<'PROBE_FAIL_PY' 2>/dev/null
 import json, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -3889,6 +3900,7 @@ HINT
 TORCH_CPU_INDEX="${VOIDLOOM_TORCH_CPU_INDEX:-https://download.pytorch.org/whl/cpu}"
 torch_build_in_venv() {   # prints "absent" | "cpu|cuda|rocm|xpu <version>" -- importing torch never initialises a device
     "$VENV_PY" - <<'T1_TORCH_BUILD_PY' 2>/dev/null || echo "unreadable"
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import importlib.metadata as md
 try:
     v = md.version("torch")
@@ -3917,7 +3929,7 @@ torch_into_venv() {   # the plan's channel: the venv's torch is the build for AC
             [ "$ACCEL_SPEC" = "torch" ] && return 0   # Apple Silicon: PyPI's torch, via the requirements below
             say "  torch for an Intel Mac: installing ${ACCEL_SPEC} (the last x86_64 macOS torch, and the numpy it was built against)..."
             # shellcheck disable=SC2086
-            "$VENV_PY" -m pip install $ACCEL_SPEC >/dev/null 2>&1 \
+            "$VENV_PY" -I -m pip install $ACCEL_SPEC >/dev/null 2>&1 \
                 || { warn "pip could not install ${ACCEL_SPEC} for this Intel Mac."; return 1; }
             return 0 ;;
         rocm|xpu)
@@ -3925,10 +3937,10 @@ torch_into_venv() {   # the plan's channel: the venv's torch is the build for AC
             case "$_b" in
                 "$_want "*) say "  the venv already holds the ${_want} build of torch (${_b#* })."; return 0 ;;
                 absent) say "  installing the ${_want} build of torch from ${ACCEL_INDEX} before the semantic stack..."
-                        "$VENV_PY" -m pip install --index-url "$ACCEL_INDEX" torch >/dev/null 2>&1 \
+                        "$VENV_PY" -I -m pip install --index-url "$ACCEL_INDEX" torch >/dev/null 2>&1 \
                             || { warn "pip could not install the ${_want} build of torch from ${ACCEL_INDEX}."; return 1; } ;;
                 *)      say "  this venv holds the ${_b%% *} build of torch (${_b#* }); replacing it with the ${_want} build from ${ACCEL_INDEX}..."
-                        "$VENV_PY" -m pip install --force-reinstall --no-deps --index-url "$ACCEL_INDEX" torch >/dev/null 2>&1 \
+                        "$VENV_PY" -I -m pip install --force-reinstall --no-deps --index-url "$ACCEL_INDEX" torch >/dev/null 2>&1 \
                             || { warn "pip could not replace torch with the ${_want} build from ${ACCEL_INDEX}; the ${_b%% *} build stays."; return 1; } ;;
             esac
             _b="$(torch_build_in_venv)"
@@ -3940,7 +3952,7 @@ torch_into_venv() {   # the plan's channel: the venv's torch is the build for AC
     esac
 }
 hd_t1_orphans() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_t1_orphans) (round 2, B2)
-    "$VENV_PY" - <<'T1_ORPHANS_PY' 2>/dev/null
+    "$VENV_PY" -I - <<'T1_ORPHANS_PY' 2>/dev/null
 import importlib.metadata as md, re
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name as cn
@@ -3991,26 +4003,26 @@ cpu_torch_into_venv() {   # --force-cpu: the venv's torch is the CPU build, or t
             return 0 ;;
         absent)
             say "  --force-cpu: installing the CPU build of torch from ${TORCH_CPU_INDEX} before the semantic stack..."
-            "$VENV_PY" -m pip install --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1 \
+            "$VENV_PY" -I -m pip install --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1 \
                 || { warn "pip could not install the CPU build of torch from ${TORCH_CPU_INDEX}."; return 1; } ;;
         cuda*)
             _v="${_b#cuda }"; _v="${_v%%+*}"
             say "  --force-cpu: this venv holds the CUDA build of torch (${_b#cuda }) from an earlier run; swapping it for the CPU build of the same version (${_v}+cpu)..."
-            { "$VENV_PY" -m pip install --force-reinstall --no-deps --index-url "$TORCH_CPU_INDEX" "torch==${_v}+cpu" >/dev/null 2>&1 \
-              || "$VENV_PY" -m pip install --force-reinstall --no-deps --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1; } \
+            { "$VENV_PY" -I -m pip install --force-reinstall --no-deps --index-url "$TORCH_CPU_INDEX" "torch==${_v}+cpu" >/dev/null 2>&1 \
+              || "$VENV_PY" -I -m pip install --force-reinstall --no-deps --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1; } \
                 || { warn "pip could not swap torch for the CPU build from ${TORCH_CPU_INDEX}; the CUDA build stays."; return 1; }
             # The CUDA-only wheels (nvidia-*, cuda-*, triton) that NOTHING still installed requires.
             local _orphans
             _orphans="$(hd_t1_orphans)"
             if [ -n "$_orphans" ]; then
                 # shellcheck disable=SC2086
-                "$VENV_PY" -m pip uninstall -y $_orphans >/dev/null 2>&1 \
+                "$VENV_PY" -I -m pip uninstall -y $_orphans >/dev/null 2>&1 \
                     && say "  removed $(printf '%s\n' $_orphans | wc -l | tr -d ' ') CUDA-only wheel(s) nothing else needs: ${_orphans}" \
                     || warn "could not remove the CUDA-only wheels (${_orphans}); they are unused, and take space."
             fi ;;
         *)
             warn "could not read which torch build the venv holds (${_b}); installing the CPU build from ${TORCH_CPU_INDEX}."
-            "$VENV_PY" -m pip install --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1 \
+            "$VENV_PY" -I -m pip install --index-url "$TORCH_CPU_INDEX" torch >/dev/null 2>&1 \
                 || { warn "pip could not install the CPU build of torch from ${TORCH_CPU_INDEX}."; return 1; } ;;
     esac
     _b="$(torch_build_in_venv)"
@@ -4035,6 +4047,7 @@ pip_expect_line() {   # ONE line, before pip starts, on what it will cost (#12)
 
 hd_cuda_ok() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_cuda_ok) (round 2, B2)
     VOIDLOOM_ORGANS="${BRAIN_DIR}/organs" "$VENV_PY" - <<'PYEOF'
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os, sys
 try:
     sys.path.insert(0, os.environ["VOIDLOOM_ORGANS"])
@@ -4049,6 +4062,7 @@ PYEOF
 hd_t1_declare() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_t1_declare) (round 2, B2)
     EMBED_TABLE="$EMBED_TABLE" EMBED_DIM="$EMBED_DIM" EMBED_REPO="$EMBED_REPO" \
         ENGINE_REGISTRY="$ENGINE_REGISTRY" ORGANS_DIR="${PKG_ROOT}/organs" "$VENV_PY" - "$DB_PATH" <<'T1_DECLARE_PY'
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os, sqlite3, sys
 db = sys.argv[1]
 sys.path.insert(0, os.environ["ORGANS_DIR"])
@@ -4140,7 +4154,7 @@ seed_self_test() {   # the doctrine query set through the shipped recall, on THI
     local _st_out _st_rc _st_line
     # Offline: everything it needs was fetched and verified above, so a fetch here would be a defect, not a repair.
     _st_out="$(WIZARD_LIBRARY_DB="$DB_PATH" HF_HUB_OFFLINE=1 "$VENV_PY" "$LITE_ENGINE" seed-self-test 2>/dev/null)"; _st_rc=$?
-    _st_line="$(printf '%s' "$_st_out" | "$VENV_PY" -c 'import json,sys
+    _st_line="$(printf '%s' "$_st_out" | "$VENV_PY" -I -c 'import json,sys
 try:
     d = json.loads(sys.stdin.read().strip().splitlines()[-1])
 except Exception:
@@ -4157,6 +4171,7 @@ print(d.get("line") or d.get("error") or "")' 2>/dev/null)"
 # hd_lost_lock -- the way out, when this brain's records say a lock was written and the file is not here; else nothing.
 hd_lost_lock() {
     "$PY_SYS" -B - "${BRAIN_DIR}/organs" "$DB_PATH" <<'PYEOF' 2>/dev/null || true
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import sys
 sys.path.insert(0, sys.argv[1])
 import embedder_lock as el
@@ -4170,6 +4185,7 @@ PYEOF
 hd_t1_verify() {   # bash 3.2 (macOS /bin/bash) cannot parse a heredoc inside $( ): the command and its heredoc live here, called as $(hd_t1_verify) (round 2, B2)
     WIZARD_EMBED_MODEL="$EMBED_MODEL" WIZARD_LIBRARY_DB="$DB_PATH" \
         WIZARD_LIBRARY_HOME="$BRAIN_DIR" BRAIN_DIR="$BRAIN_DIR" ORGANS_DIR="${PKG_ROOT}/organs" "$VENV_PY" - <<'T1_VERIFY_PY'
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import json, os, sqlite3, subprocess, sys, urllib.request   # escaped URI (iteration 4, LOW 2)
 sys.path.insert(0, os.environ["ORGANS_DIR"])
 import embed_resolver   # the tier to verify is read lock first (embed_resolver.declared_table)
@@ -4290,7 +4306,7 @@ if [ "$SHAPE" = "ambient" ]; then
     else
         run_probe "counts" "${PROBE_TMP}/counts_after.json" \
             || die "could not count the brain's vectors through ${PY_SYS} after the migrations: ${FAIL_DETAIL}"
-        "$PY_SYS" - "${PROBE_TMP}/counts_before.json" "${PROBE_TMP}/counts_after.json" <<'PYEOF'
+        "$PY_SYS" -I - "${PROBE_TMP}/counts_before.json" "${PROBE_TMP}/counts_after.json" <<'PYEOF'
 import json, sys
 def facts(p):
     return json.load(open(p, encoding="utf-8"))["steps"][0]["facts"]
@@ -4314,7 +4330,7 @@ elif [ "$TIER0_ONLY" -eq 1 ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
         say "  DRY: would record tier0_only=1 in the brain so the RUNTIME honours it too"
     else
-        run_argv "${PY_SYS}" -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT OR REPLACE INTO metadata (key,value) VALUES (?,?)',('tier0_only','1')); c.commit(); c.close()" "${DB_PATH}" \
+        run_argv "${PY_SYS}" -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT OR REPLACE INTO metadata (key,value) VALUES (?,?)',('tier0_only','1')); c.commit(); c.close()" "${DB_PATH}" \
             || die "could not record tier0_only=1 in ${DB_PATH}"
         say "  recorded tier0_only=1 in the brain — the runtime will not resolve or fetch a Tier-1 model (override: VOIDLOOM_TIER0_ONLY=0)"
     fi
@@ -4346,8 +4362,8 @@ else
     # A venv a failed attempt left behind keeps pointing at that attempt's interpreter, and `-m venv` over it says
     # "created": it is rebuilt when its own pip does not answer.
     _venv_clear=""
-    if { [ -e "$VENV_PY" ] || [ -L "$VENV_PY" ]; } && ! "$VENV_PY" -m pip --version >/dev/null 2>&1; then _venv_clear="--clear"; fi
-    if "$TIER1_PY" -m venv $_venv_clear "$VENV_DIR" 2>/dev/null && [ -x "$VENV_PY" ]; then
+    if { [ -e "$VENV_PY" ] || [ -L "$VENV_PY" ]; } && ! "$VENV_PY" -I -m pip --version >/dev/null 2>&1; then _venv_clear="--clear"; fi
+    if "$TIER1_PY" -I -m venv $_venv_clear "$VENV_DIR" 2>/dev/null && [ -x "$VENV_PY" ]; then
         say "  venv created at ${VENV_DIR}"
         # CRUCIBLE-3 D05-F7: four sites here said "HASH-pinned", and
         # ${REQ_FILE} carries ZERO `--hash=` entries -- `grep -c sha256:` is 0.
@@ -4370,9 +4386,9 @@ else
         if [ -f "$REQ_FILE" ]; then PIP_ARGS=(-r "$REQ_FILE"); else PIP_ARGS=(sentence-transformers sqlite_vec einops); fi
         say "  $(pip_expect_line)"
         : > "${VENV_DIR}/pip-install.err"       # a reason from an earlier run is not this run's reason
-        if "$VENV_PY" -m pip install --upgrade pip >/dev/null 2>>"${VENV_DIR}/pip-install.err" \
+        if "$VENV_PY" -I -m pip install --upgrade pip >/dev/null 2>>"${VENV_DIR}/pip-install.err" \
            && torch_into_venv \
-           && "$VENV_PY" -m pip install "${PIP_ARGS[@]}" >/dev/null 2>>"${VENV_DIR}/pip-install.err"; then
+           && "$VENV_PY" -I -m pip install "${PIP_ARGS[@]}" >/dev/null 2>>"${VENV_DIR}/pip-install.err"; then
             say "  semantic stack installed (sentence-transformers + sqlite_vec + einops)"
             case "$ACCEL_BUILD" in
                 cpu|rocm|xpu)
@@ -4395,7 +4411,7 @@ else
                 # the interpreter on WSL2 -- an rc 139 read as "no CUDA" by accident. Now it is "no", said, never a crash.
                 CUDA_OK="$(hd_cuda_ok)"
                 if [ "$CUDA_OK" != "yes" ]; then
-                    TORCH_VER="$("$VENV_PY" -c 'import torch; print(torch.__version__)' 2>/dev/null || echo 'unknown')"
+                    TORCH_VER="$("$VENV_PY" -c 'import sys; sys.path[:] = [p for p in sys.path if p]; import torch; print(torch.__version__)' 2>/dev/null || echo 'unknown')"
                     cat >&2 <<GATE
 [install] WARNING: a GPU was DETECTED but CUDA is NOT enabled for PyTorch (torch ${TORCH_VER}).
 [install] Semantic recall will run on CPU (slower). To use the GPU, install the matching
@@ -4464,6 +4480,7 @@ GATE
             RERANKER_REPO="$_pc_rr" RERANKER_FALLBACK_REPO="$RERANKER_FALLBACK_REPO" \
             PRECACHE_FALLBACK="$_pc_fb" \
             "$VENV_PY" - <<'PYEOF' || { T1_MODELS_ABSENT=1; warn "MODELS_ABSENT: the models could not be fetched. Nothing is wrong with this machine. Retry with the network: bash install.sh"; }
+import sys; sys.path[:] = [p for p in sys.path if p]   # a program read from stdin looks in the current folder first
 import os
 
 
@@ -4655,7 +4672,7 @@ EOF_DECL
             esac
             tier1_restore_t0() {   # put tier0_only back exactly as this run found it
                 [ -n "$T1_T0_PREV" ] || return 0
-                "$VENV_PY" -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT OR REPLACE INTO metadata (key,value) VALUES (?,?)',('tier0_only',sys.argv[2])); c.commit(); c.close()" "$DB_PATH" "$T1_T0_PREV" \
+                "$VENV_PY" -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT OR REPLACE INTO metadata (key,value) VALUES (?,?)',('tier0_only',sys.argv[2])); c.commit(); c.close()" "$DB_PATH" "$T1_T0_PREV" \
                     && say "  tier0_only=${T1_T0_PREV} put back: Tier 1 did not verify, so the brain stays keyword-only as it was." \
                     || warn "could not put tier0_only=${T1_T0_PREV} back in ${DB_PATH}"
             }
@@ -4746,7 +4763,7 @@ EOF_DECL
                 fi
             else
                 T1_OWED="$("$VENV_PY" "${BRAIN_DIR}/organs/embed_backfill.py" "$DB_PATH" --outstanding --json 2>/dev/null \
-                    | "$PY_SYS" -c 'import json, sys
+                    | "$PY_SYS" -I -c 'import json, sys
 try:
     d = json.load(sys.stdin); n = int(d.get("without_a_vector") or 0)
     print("%d of %d\t%s" % (n, d.get("live_memories") or 0, d.get("embed_command")) if n else "")
@@ -4823,7 +4840,7 @@ ACCEPT_OK=0
 # are said as choices, never as failures.
 GATE_FAILS=""; GATE_CHOICES=""; GATE_SUMMARY=""
 gate_read() {   # gate_read JSON_FILE -- self_check's --json envelope as TAB lines: SUMMARY / FAIL / CHOICE
-    "$PY_SYS" -B - "$1" <<'GATEPY' 2>/dev/null
+    "$PY_SYS" -I -B - "$1" <<'GATEPY' 2>/dev/null
 import json, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -5090,7 +5107,7 @@ fi
 # `voidloom hooks install` may have wired it already). Output only -- the status verb's own rc is not consulted.
 _hooks_now="$(WIZARD_LIBRARY_HOME="$BRAIN_DIR" CLAUDE_CONFIG_DIR="$CLAUDE_HOME" \
     "$PY_SYS" -B "${BRAIN_DIR}/organs/voidloom_hooks_status.py" --status --json 2>/dev/null \
-    | "$PY_SYS" -B -c 'import json, sys
+    | "$PY_SYS" -I -B -c 'import json, sys
 try:
     rows = json.load(sys.stdin)["data"]["platforms"]
     print("yes" if any(r.get("id") == "claude-code" and r.get("installed") for r in rows) else "no")

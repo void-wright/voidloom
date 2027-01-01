@@ -98,6 +98,11 @@
 #   WIZARD_ENV_FILE       the sidecar env file the units read (default: the one
 #                         install.sh wrote -- ~/.voidloom/wizard-library-env)
 set -e
+# Nothing that lies in the current folder may be run: PATH and PYTHONPATH lose their empty and relative parts, which mean
+# "here", before the first program is looked up by name (1.3.3; the same rule as voidloom/voidloom and organs/own_path.py).
+_full_parts() { local _p _i="$IFS"; _kept=""; IFS=":"; set -f; for _p in $1; do case "$_p" in /*) _kept="${_kept:+${_kept}:}${_p}" ;; esac; done; set +f; IFS="$_i"; }
+_full_parts "${PATH:-}"; export PATH="${_kept:-/usr/bin:/bin}"
+_full_parts "${PYTHONPATH:-}"; if [ -n "$_kept" ]; then export PYTHONPATH="$_kept"; else unset PYTHONPATH; fi
 
 DRY_RUN=0
 for arg in "$@"; do
@@ -177,6 +182,7 @@ THINKER_STATE=""
 if [ -n "$_thinking" ]; then
   THINKER_STATE="$(WIZARD_LIBRARY_DB="$DB" "$PY" -B -c '
 import sys
+sys.path[:] = [p for p in sys.path if p]
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 try:
@@ -199,7 +205,7 @@ except Exception as e:   # a torn / edited record, or no seam: no answer
         {
           echo "install_crons.sh: REFUSED: ${_thinking} think overnight, and the brain at $(dirname "$DB") records no answer to"
           echo "  the overnight-thinker question (THINKER_RECORD: ${THINKER_STATE}). Put this question to the owner, word for word:"
-          "$PY" -B -c 'import json,sys; q=json.load(open(sys.argv[1], encoding="utf-8"))["question"]; print("    " + q["ask"]); [print("      %s) %s" % (o[0], o[1])) for o in q["options"]]; print("    " + q["chat_note"])' "${SELF_ROOT}/organs/thinkers.json" 2>/dev/null
+          "$PY" -I -B -c 'import json,sys; q=json.load(open(sys.argv[1], encoding="utf-8"))["question"]; print("    " + q["ask"]); [print("      %s) %s" % (o[0], o[1])) for o in q["options"]]; print("    " + q["chat_note"])' "${SELF_ROOT}/organs/thinkers.json" 2>/dev/null
           echo "  Record the owner's answer with: voidloom thinker set <claude|codex|kimi|gemini|local|off> (it proves it first), or run"
           echo "  install.sh in a terminal (it asks), or pass install.sh --thinker claude|codex|kimi|gemini|off|local. An installing AI agent must put the"
           echo "  question to the human and pass the human's answer -- it must never choose the answer itself. Nothing was written."

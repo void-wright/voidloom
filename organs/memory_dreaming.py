@@ -56,6 +56,10 @@ Design references: the persona-dreams design and the dreaming spec.
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import argparse
 # Portable cross-platform file locking (a council ruling): filelock works on
 # Unix + Windows + Mac (installed in all wizard-library envs). Falls back to
@@ -2213,7 +2217,7 @@ def unit_test_memory_dreaming() -> dict:
             "fd.close()\n"
         )
         exc_result = _sp.run(
-            [sys.executable, "-c", lock_test_code],
+            [sys.executable, "-I", "-c", lock_test_code],
             capture_output=True, text=True, timeout=5,
         )
         _assert("lock_exclusive", exc_result.stdout.strip() == "blocked",

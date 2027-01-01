@@ -140,7 +140,7 @@ ASSERT_RC=$?
 # --- side-effect-free proof (from the BEFORE snapshot's fingerprint) ---------
 echo ""
 echo ">>> side-effect-free check"
-python3 - "$BEFORE_SNAP" "$AFTER_SNAP" <<'PY'
+python3 -I - "$BEFORE_SNAP" "$AFTER_SNAP" <<'PY'
 import sys, json
 for label, p in (("before", sys.argv[1]), ("after", sys.argv[2])):
     try:

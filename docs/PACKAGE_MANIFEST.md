@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2026-12-24T18:59:26Z from the working tree whose HEAD was `b8a9072`
+> Generated 2027-01-01T04:05:25Z from the working tree whose HEAD was `d9fce72`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -12,118 +12,119 @@
 
 | | |
 |---|---|
-| files tracked | 584 |
-| files hashed | 584 |
-| total bytes | 12391040 |
+| files tracked | 586 |
+| files hashed | 586 |
+| total bytes | 12461067 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  85 files, 5069040 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5096153 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `organs/_self_aware.py` | 13834 | `5e7314b5f98d6d4c` |
 | `organs/access_event.py` | 2418 | `4b60f3a03e5048ae` |
-| `organs/affect_lighthouse.py` | 30994 | `0c182a22c6796c4c` |
-| `organs/affect_probe_scan.py` | 34375 | `531a64082c2bce87` |
-| `organs/anti_recency.py` | 53131 | `0fc90aab56af8e38` |
-| `organs/approvals_policy.py` | 19760 | `24c40935d5ad4a73` |
-| `organs/arcane_manifest.py` | 72652 | `24b5d5f94f563bee` |
-| `organs/assayer.py` | 34475 | `fb268f740c1a902e` |
-| `organs/belief_cli.py` | 19431 | `880413bd32ed0e31` |
+| `organs/affect_lighthouse.py` | 31304 | `3c4925f68b0ddb9d` |
+| `organs/affect_probe_scan.py` | 34685 | `cf9ba8eb826609d7` |
+| `organs/anti_recency.py` | 53441 | `7b8c1f174346c6f7` |
+| `organs/approvals_policy.py` | 20070 | `229ab13467f4b318` |
+| `organs/arcane_manifest.py` | 72962 | `901ab36d7a533097` |
+| `organs/assayer.py` | 34785 | `ceee4e839c382537` |
+| `organs/belief_cli.py` | 19741 | `baa4f4d2bc562a3f` |
 | `organs/belief_engine.py` | 74751 | `7405a5b004b0f711` |
 | `organs/brain_clock.py` | 1944 | `62be8c0542fae70f` |
-| `organs/calibration_memory.py` | 47475 | `d68282a92d746ad5` |
-| `organs/claude_memory.py` | 234709 | `d1bf13fb99104bd4` |
-| `organs/claude_memory_lite.py` | 70224 | `6f937d31a09772f6` |
-| `organs/cognitive_map.py` | 41875 | `788b307062d11ea3` |
-| `organs/communities.py` | 50863 | `0df750a264e74dc5` |
-| `organs/council.py` | 50888 | `4d7d0a40781bf5d9` |
-| `organs/counterfactual_memory.py` | 74521 | `d9058413eb94ff14` |
-| `organs/decision_units.py` | 121254 | `0c71c72be628355c` |
-| `organs/dream_ledger.py` | 64027 | `725b656f10266792` |
-| `organs/dream_pipeline.py` | 131813 | `404cf0b8fcf9d2f2` |
-| `organs/dry_plan.py` | 1995 | `d6e1274adcc77603` |
-| `organs/embed_backfill.py` | 20342 | `f71c3f4412aae139` |
-| `organs/embed_resolver.py` | 10770 | `f9b5d17d53c7e317` |
-| `organs/embedder_lock.py` | 77155 | `49211d3b2702ad64` |
+| `organs/calibration_memory.py` | 47785 | `8d77f620e30911e4` |
+| `organs/claude_memory.py` | 235019 | `9ada9926413ea6ac` |
+| `organs/claude_memory_lite.py` | 70534 | `8425586438f66705` |
+| `organs/cognitive_map.py` | 42185 | `6c6b386dfa36fd56` |
+| `organs/communities.py` | 51173 | `6f458ef586651011` |
+| `organs/council.py` | 51198 | `0328610ad50ac3e3` |
+| `organs/counterfactual_memory.py` | 74831 | `dc2147d6a73d1a7d` |
+| `organs/decision_units.py` | 121564 | `d1a5d8823676942e` |
+| `organs/dream_ledger.py` | 64337 | `787f3bbde6b71ba8` |
+| `organs/dream_pipeline.py` | 132123 | `877e4e099b0b28a1` |
+| `organs/dry_plan.py` | 2305 | `fc6ada013afca760` |
+| `organs/embed_backfill.py` | 20652 | `8b0c48ed966d9cc3` |
+| `organs/embed_resolver.py` | 11081 | `bd2bdc78a60783a8` |
+| `organs/embedder_lock.py` | 77465 | `d2e7074d87c71f54` |
 | `organs/embedders.lock.json` | 2557 | `6247a9cbb5988828` |
-| `organs/embedding_upgrade.py` | 74164 | `6176279d42577b91` |
+| `organs/embedding_upgrade.py` | 74900 | `d2b08bf446b1ec5e` |
 | `organs/engine_pin.py` | 3601 | `6bca803d0791f986` |
-| `organs/gap_mapping.py` | 110726 | `46c0671f257cfba7` |
-| `organs/governance.py` | 47002 | `a73429b0ce676b88` |
-| `organs/gpu_guard.py` | 61086 | `3cad74ff18d9cdb4` |
-| `organs/hybrid_retrieval.py` | 88212 | `44739f9fc177b289` |
-| `organs/kind_taxonomy.py` | 31196 | `ab3f2b53c57c2698` |
-| `organs/least_privilege.py` | 6177 | `02dc66f971e18aad` |
+| `organs/gap_mapping.py` | 111036 | `0f79754058a0b8d5` |
+| `organs/governance.py` | 47312 | `82cfbf6c7c85904b` |
+| `organs/gpu_guard.py` | 61396 | `5da409bfacb324ad` |
+| `organs/hybrid_retrieval.py` | 88500 | `1e9f88b7619f3ca4` |
+| `organs/kind_taxonomy.py` | 31506 | `66359e3e2c901a48` |
+| `organs/least_privilege.py` | 6487 | `4f47783b17279dbc` |
 | `organs/legacy_aliases.py` | 2684 | `1e5e52668d360a15` |
 | `organs/mark_admin.py` | 21668 | `e19dee0327ab9345` |
 | `organs/marks.py` | 109304 | `cefbd4bde1305055` |
-| `organs/memory_dreaming.py` | 108433 | `05b1946adb5e0687` |
+| `organs/memory_dreaming.py` | 108749 | `a5bd84ad644503f2` |
 | `organs/memory_write.py` | 145922 | `f8e23495d70414d0` |
-| `organs/model_fetch.py` | 9000 | `671cdc29c92a0e31` |
-| `organs/model_garden.py` | 42154 | `a1278c6297f38640` |
-| `organs/monthly_self_eval.py` | 205610 | `43d8d359723f6e78` |
-| `organs/organ_run_log.py` | 32967 | `443cd097028de996` |
-| `organs/organ_yield_sentinel.py` | 53311 | `8e2ab17718c0ef40` |
-| `organs/persona_lenses.py` | 40756 | `aa84afc10bc111fc` |
+| `organs/model_fetch.py` | 9310 | `22d69be7dfe8c88c` |
+| `organs/model_garden.py` | 42910 | `2f1e43373c13d4cb` |
+| `organs/monthly_self_eval.py` | 205920 | `533912547f574219` |
+| `organs/organ_run_log.py` | 33277 | `10bcb86d98430639` |
+| `organs/organ_yield_sentinel.py` | 53621 | `00f99e20c57fecd5` |
+| `organs/own_path.py` | 4599 | `cd32b03599adb563` |
+| `organs/persona_lenses.py` | 41066 | `fefe8455b4998061` |
 | `organs/ppr_recall.py` | 19947 | `eba48b3896adf6af` |
-| `organs/pre_cognitive_recall.py` | 55874 | `f515233102ae98cc` |
-| `organs/precognitive_cache_refresh.py` | 9977 | `194e5de402673738` |
-| `organs/procedural_memory.py` | 39755 | `a092cb19db607742` |
-| `organs/provenance_graph.py` | 38100 | `757572be18c42f9f` |
-| `organs/quickening.py` | 36152 | `327a1512161e83ee` |
-| `organs/qwen_reranker.py` | 27221 | `657583633d1f1691` |
+| `organs/pre_cognitive_recall.py` | 56184 | `9f2a1d2b00414341` |
+| `organs/precognitive_cache_refresh.py` | 10287 | `2f94f83734a68aa9` |
+| `organs/procedural_memory.py` | 40065 | `88e113f8770d8bb0` |
+| `organs/provenance_graph.py` | 38410 | `74ad108a5ff25122` |
+| `organs/quickening.py` | 36462 | `dac3814b19430ac2` |
+| `organs/qwen_reranker.py` | 27745 | `2c73a733b78fba5b` |
 | `organs/recall_channels.py` | 31168 | `fd24abc64ec4fb83` |
-| `organs/recall_diversity.py` | 46787 | `e6d592ce69db399e` |
-| `organs/recall_explain.py` | 24995 | `4e72c3ea9fd7f661` |
+| `organs/recall_diversity.py` | 47097 | `7e46453222abcd76` |
+| `organs/recall_explain.py` | 25305 | `e3f436c1600f4700` |
 | `organs/row_paths.py` | 3298 | `70dfe5b25dc88b6d` |
-| `organs/schema_migrator.py` | 30050 | `305020e028a750d0` |
+| `organs/schema_migrator.py` | 30360 | `4ef01cbfc715124d` |
 | `organs/seed_loader.py` | 21280 | `4c10283eb0dd2765` |
-| `organs/skill_graduation.py` | 55970 | `adf26de01bbd20f6` |
-| `organs/sleep_loop.py` | 116498 | `e43f0f3872dfb95e` |
-| `organs/temporal_edges.py` | 107923 | `2658389d48ec6806` |
-| `organs/temporal_rerank.py` | 22484 | `f501de70c94e2cf7` |
-| `organs/thinker.py` | 296869 | `4ca21eaaa1b26a86` |
-| `organs/thinker_get.py` | 13627 | `861dd7ea05bcbd8e` |
+| `organs/skill_graduation.py` | 56280 | `1a1b20c36336e43b` |
+| `organs/sleep_loop.py` | 116808 | `b9ec78f6fa76df36` |
+| `organs/temporal_edges.py` | 108233 | `ce894926dafd9dee` |
+| `organs/temporal_rerank.py` | 22794 | `5de01bfecc1c893e` |
+| `organs/thinker.py` | 297179 | `9f9654f2821036ff` |
+| `organs/thinker_get.py` | 13938 | `d0a12a6de2c25ac8` |
 | `organs/thinkers.json` | 29507 | `a61e134ef3e14c5d` |
-| `organs/tier_set.py` | 67313 | `74123a0c7053ec36` |
+| `organs/tier_set.py` | 67623 | `7c53816a223f4fb9` |
 | `organs/trust_tier.py` | 29916 | `176912a25ac93141` |
-| `organs/trust_tier_cli.py` | 10084 | `dc33064ca979f61f` |
-| `organs/void_render.py` | 37366 | `678f2b7611c68b0d` |
-| `organs/voidloom_approvals.py` | 121032 | `b7872474d4ddc5be` |
-| `organs/voidloom_banner.py` | 104353 | `ffaae15a8f81be33` |
-| `organs/voidloom_canary.py` | 114403 | `0f8a8005428a5c74` |
-| `organs/voidloom_device.py` | 82966 | `d36b4886db3433d3` |
-| `organs/voidloom_env.py` | 24582 | `6fe9129d71ba317c` |
+| `organs/trust_tier_cli.py` | 10394 | `3e3eaa48a562e129` |
+| `organs/void_render.py` | 37676 | `1645da8ca7446aa8` |
+| `organs/voidloom_approvals.py` | 121342 | `d0112a5525950fd3` |
+| `organs/voidloom_banner.py` | 104663 | `c77da55a22c6ed4a` |
+| `organs/voidloom_canary.py` | 114895 | `26b3e2e327173d3b` |
+| `organs/voidloom_device.py` | 83276 | `b1863c0a0eb1669b` |
+| `organs/voidloom_env.py` | 24892 | `7f5cc79c327efa06` |
 | `organs/voidloom_heartbeat.py` | 37464 | `7142ec7ccf30467b` |
-| `organs/voidloom_hooks_status.py` | 421190 | `03319cd953a1b91f` |
-| `organs/voidloom_instructions.py` | 71527 | `ffca380e1c52f4c3` |
-| `organs/voidloom_manifest.py` | 22180 | `fd31dafad55c5219` |
-| `organs/voidloom_persona.py` | 31042 | `4edd49d4e5a4da86` |
-| `organs/voidloom_preamble.py` | 164000 | `8a42c86de67b6ba1` |
+| `organs/voidloom_hooks_status.py` | 421989 | `383c9aa6a241408e` |
+| `organs/voidloom_instructions.py` | 71837 | `4693b31db00276be` |
+| `organs/voidloom_manifest.py` | 22490 | `31460c86fdc96cca` |
+| `organs/voidloom_persona.py` | 31352 | `979f5c728db8d122` |
+| `organs/voidloom_preamble.py` | 164310 | `24125cc905ccc670` |
 | `organs/warden.py` | 16663 | `01a5abc098ce4454` |
-| `organs/website_memory.py` | 39846 | `a6d76e501f36e348` |
-| `organs/whisper_network.py` | 45681 | `9db2fedecc80468b` |
-| `organs/wizard_config.py` | 43126 | `f4d556f83d44e1d4` |
-| `organs/wizard_paths.py` | 4618 | `2685c90443b4ea97` |
+| `organs/website_memory.py` | 40156 | `e87355c7fc8ff4d7` |
+| `organs/whisper_network.py` | 45991 | `843644956ee4f5fb` |
+| `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
+| `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  298 files, 4080097 bytes
+### `voidloom` — The CLI facade  ·  299 files, 4102060 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `voidloom/README.md` | 16399 | `ddd5c00402796148` |
-| `voidloom/__init__.py` | 1779 | `0fa437964a856d74` |
-| `voidloom/__main__.py` | 188 | `37d219722ff5765c` |
-| `voidloom/_agent_context.py` | 26936 | `1c9036115d737dc5` |
-| `voidloom/_approvals_faces.py` | 43599 | `a71e42ff7823d7a9` |
+| `voidloom/README.md` | 16605 | `9846ac569c4671bb` |
+| `voidloom/__init__.py` | 1779 | `ffe4b0b7e3b3f096` |
+| `voidloom/__main__.py` | 1074 | `d8156475ff841b2c` |
+| `voidloom/_agent_context.py` | 26936 | `16751eb4f2406daa` |
+| `voidloom/_approvals_faces.py` | 43320 | `2a158226d5a9ccd5` |
 | `voidloom/_batch.py` | 17565 | `a63f794d60549698` |
 | `voidloom/_bootstrap.py` | 22960 | `694d6dd433948973` |
 | `voidloom/_facade.py` | 50526 | `07d28c9b70ac4227` |
 | `voidloom/_guard.py` | 11725 | `0d6a7d8bd2f64bfd` |
-| `voidloom/_paths.py` | 6956 | `5e32ae0a9515cb3c` |
-| `voidloom/cli.py` | 211329 | `949e1dcc3764e08b` |
+| `voidloom/_paths.py` | 7033 | `5f57adf74a3c76f5` |
+| `voidloom/cli.py` | 211259 | `c3327fcf9b7a4e1b` |
 | `voidloom/tests/__init__.py` | 29 | `c00b7e2467584fad` |
 | `voidloom/tests/_owned_brain.py` | 4509 | `e550d2b14985ecb6` |
 | `voidloom/tests/_thinker_fakes.py` | 15135 | `d63b82c100143add` |
@@ -143,7 +144,7 @@
 | `voidloom/tests/harness/c7_writer_and_claim_suite.py` | 7534 | `9764d90d933990ae` |
 | `voidloom/tests/harness/canary_r8_notice.py` | 13802 | `a37c716963247e4e` |
 | `voidloom/tests/harness/cli_install_suite.py` | 103577 | `43b69a864bd0dafa` |
-| `voidloom/tests/harness/mutation_matrix.py` | 81230 | `05b28d0f67c0fc64` |
+| `voidloom/tests/harness/mutation_matrix.py` | 81233 | `72851db1d1cd9aed` |
 | `voidloom/tests/harness/outside_target_diff.py` | 36226 | `88c6b0259aeb7a4e` |
 | `voidloom/tests/harness/property_battery_16_install.py` | 31627 | `1067b6c358dc43d9` |
 | `voidloom/tests/harness/run_all.py` | 5792 | `ecc5b27cfa5dc5e6` |
@@ -226,6 +227,7 @@
 | `voidloom/tests/test_every_armed_unit_has_a_dry_run.py` | 5001 | `e49840549c10e78e` |
 | `voidloom/tests/test_export_names_unverified_text.py` | 8421 | `b637547ecac6f18a` |
 | `voidloom/tests/test_first_night_is_derived.py` | 10458 | `2b9b097840fdfcaf` |
+| `voidloom/tests/test_foreign_folder.py` | 18646 | `7765ea664393427b` |
 | `voidloom/tests/test_front_door_refusals.py` | 4916 | `1c2cf686f6e3efda` |
 | `voidloom/tests/test_fts_any_word.py` | 9287 | `7c6676405f55cef5` |
 | `voidloom/tests/test_fts_lone_punctuation_r2.py` | 962 | `f07d0702b995c511` |
@@ -352,7 +354,7 @@
 | `voidloom/tests/test_sleep_self_test_offline.py` | 6080 | `cac413a6355b3a7e` |
 | `voidloom/tests/test_stamp_weights_hash.py` | 13172 | `ed8e4af2dbfde798` |
 | `voidloom/tests/test_status_inspect_export.py` | 22468 | `275efc45aae1efb4` |
-| `voidloom/tests/test_stranger_tier1_upgrade.py` | 89205 | `0e0c94faef9a76a9` |
+| `voidloom/tests/test_stranger_tier1_upgrade.py` | 89354 | `6100075dd6748ce3` |
 | `voidloom/tests/test_suite_children_have_no_terminal.py` | 2046 | `5ca230c2de180a5d` |
 | `voidloom/tests/test_suite_is_portable.py` | 5091 | `5925f8ad9985a8f9` |
 | `voidloom/tests/test_thinker_bounded_capture.py` | 15199 | `66430b5e316262a7` |
@@ -409,8 +411,8 @@
 | `voidloom/tests/test_website_store_stamps.py` | 8758 | `177dee58bdbab780` |
 | `voidloom/tests/test_windows_scripts_encoding.py` | 3585 | `7407c0787dd07272` |
 | `voidloom/tests/test_writers_stamp_utc.py` | 6404 | `7c096f5dd2e0ed3a` |
-| `voidloom/voidloom` | 3353 | `3c657f4401579380` |
-| `voidloom/voidloom.cmd` | 2145 | `cbb49bf1a325035a` |
+| `voidloom/voidloom` | 4743 | `fbf87ceb54c023bf` |
+| `voidloom/voidloom.cmd` | 3100 | `b2ef7a80a22b30c6` |
 
 ### `migrations` — Schema + additive migrations  ·  43 files, 195790 bytes
 
@@ -460,33 +462,33 @@
 | `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
-### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1022883 bytes
+### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1031849 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `install/CLAUDE.md.template` | 6780 | `a44033e0a1480fcb` |
-| `install/accelerator_plan.py` | 29282 | `dc82e78896828ef7` |
-| `install/brain_is_new.py` | 6154 | `c455dcaa9283c525` |
-| `install/cron_roster.json` | 14557 | `636b3fec41c226a2` |
-| `install/cron_roster.py` | 16531 | `1f34cca9a2d7b089` |
-| `install/env_file.py` | 102660 | `4ce8a01338fc8cc5` |
+| `install/accelerator_plan.py` | 29659 | `7f22a201a01d91fe` |
+| `install/brain_is_new.py` | 6532 | `7f293ee6240788cd` |
+| `install/cron_roster.json` | 14482 | `6e8edfb6d5b6cb6d` |
+| `install/cron_roster.py` | 16908 | `04e651819dbcb74b` |
+| `install/env_file.py` | 103038 | `b1b042a8c20444e7` |
 | `install/fixtures/golden_vectors_nomic.json` | 144295 | `7ca287b27b7b7b91` |
 | `install/fixtures/golden_vectors_qwen.json` | 191567 | `4e9f3a72527ad86f` |
-| `install/golden_vectors.py` | 11126 | `e7ac4a6bfc379846` |
-| `install/install.ps1` | 74957 | `38dcffc2f722eb43` |
-| `install/install_council.sh` | 9233 | `7efe5c588226bf00` |
-| `install/install_crons.sh` | 29886 | `083aef2869e64648` |
-| `install/install_persona_forge.sh` | 6387 | `fe9730cd877a6a74` |
-| `install/lay.py` | 17458 | `90cf7eb13d48e731` |
-| `install/lay_manifest.json` | 160134 | `77ab7209c84fc414` |
-| `install/merge_config.py` | 4604 | `a13c7312dc19c29c` |
-| `install/preflight.py` | 15893 | `5a46a349e4dece18` |
+| `install/golden_vectors.py` | 11503 | `2506aa15a6b2406c` |
+| `install/install.ps1` | 76028 | `c815e82cfffa3177` |
+| `install/install_council.sh` | 9819 | `00321801f0b7207e` |
+| `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
+| `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
+| `install/lay.py` | 17835 | `8f999142adbff635` |
+| `install/lay_manifest.json` | 160647 | `564f1a00a445219d` |
+| `install/merge_config.py` | 5440 | `c7347214852d554d` |
+| `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
 | `install/requirements.txt` | 9850 | `17aa573d4ee42fa1` |
-| `install/self_check.py` | 69984 | `3011bd5b78f3422b` |
-| `install/tier1_probe.py` | 46049 | `5a3aed96c9523149` |
-| `install/wire_persona.ps1` | 8385 | `6c760a0105833234` |
-| `install/wire_persona.sh` | 10855 | `0896d140f773a1bc` |
+| `install/self_check.py` | 70367 | `b581e343e5e54025` |
+| `install/tier1_probe.py` | 46426 | `2bb3012d78a2dca5` |
+| `install/wire_persona.ps1` | 8937 | `dbe5d53cd295b4fc` |
+| `install/wire_persona.sh` | 11581 | `74fd1142dfb545e3` |
 | `install/write_set.json` | 34514 | `a07fdb74b5b49bb0` |
 
 ### `seed` — Starter memories + schema-only blank DB  ·  4 files, 742004 bytes
@@ -498,30 +500,30 @@
 | `seed/seed_doctrine_queries.json` | 9963 | `fd82ba55ad934f7c` |
 | `seed/seed_pack.json` | 156515 | `49c30cd2cd813e3c` |
 
-### `hooks` — Host session bindings  ·  4 files, 53008 bytes
+### `hooks` — Host session bindings  ·  4 files, 54871 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `hooks/session_start_inject.py` | 25042 | `26a6e2b1771d682f` |
-| `hooks/voidloom_notify.py` | 19442 | `c7c2b2c1ec19b78b` |
-| `hooks/voidloom_precompact.py` | 7046 | `61811bd821f87ffc` |
-| `hooks/voidloom_signoff.py` | 1478 | `f5b48e7f42b92483` |
+| `hooks/session_start_inject.py` | 25507 | `a23b39648589a434` |
+| `hooks/voidloom_notify.py` | 19908 | `11c6eebe8dd77502` |
+| `hooks/voidloom_precompact.py` | 7512 | `fcda86a0378fdda9` |
+| `hooks/voidloom_signoff.py` | 1944 | `3a85fcaafb088c51` |
 
-### `cron` — systemd units + timers  ·  48 files, 81132 bytes
+### `cron` — systemd units + timers  ·  48 files, 87100 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `cron/_config_dir.sh` | 854 | `d33909719f942d80` |
-| `cron/platform-detection.sh` | 28048 | `7d987f5dc678eb87` |
-| `cron/setup-anti-recency-cron.sh` | 1708 | `bf84f24f3816c4ac` |
-| `cron/setup-arcane-manifest-cron.sh` | 1726 | `547966ab75de2601` |
-| `cron/setup-counterfactual-revisit-cron.sh` | 3661 | `36841245bbfdf6e1` |
-| `cron/setup-dreaming-cron.sh` | 4226 | `d0f3ba511cd8bf27` |
-| `cron/setup-gap-mapping-cron.sh` | 2904 | `1828baec302c0eb9` |
-| `cron/setup-self-eval-cron.sh` | 2918 | `02f3d36a36e00914` |
-| `cron/setup-skill-graduation-cron.sh` | 2826 | `1701e3505006ab07` |
-| `cron/setup-sleep-loop-cron.sh` | 3432 | `35212eb1eb94d0da` |
-| `cron/setup-whisper-digest-cron.sh` | 2084 | `db1de528d05a4dfd` |
+| `cron/platform-detection.sh` | 28637 | `dda125c5294f1c6b` |
+| `cron/setup-anti-recency-cron.sh` | 2294 | `76fc00d89b5aff11` |
+| `cron/setup-arcane-manifest-cron.sh` | 2312 | `3fc1042bbdd09c1f` |
+| `cron/setup-counterfactual-revisit-cron.sh` | 4247 | `b1626948da62247f` |
+| `cron/setup-dreaming-cron.sh` | 4812 | `9f4168e132699ecb` |
+| `cron/setup-gap-mapping-cron.sh` | 3490 | `ea99bd10e0e7e2df` |
+| `cron/setup-self-eval-cron.sh` | 3504 | `b7b2e0ee1433136e` |
+| `cron/setup-skill-graduation-cron.sh` | 3412 | `6d6014f50c2144fd` |
+| `cron/setup-sleep-loop-cron.sh` | 4018 | `18164bf48e342726` |
+| `cron/setup-whisper-digest-cron.sh` | 2670 | `9e40b5311ecaa189` |
 | `cron/sleep-loop-config.json` | 467 | `c4631abd4b7d6b0c` |
 | `cron/wizard-library-affect-probe.service` | 921 | `ca258075060ecb36` |
 | `cron/wizard-library-affect-probe.timer` | 819 | `a44a376533a36aa0` |
@@ -529,7 +531,7 @@
 | `cron/wizard-library-anti-recency.timer` | 529 | `2653d7de7f77d2aa` |
 | `cron/wizard-library-arcane-manifest.service` | 835 | `307514ee6c4a1a05` |
 | `cron/wizard-library-arcane-manifest.timer` | 637 | `a2567b8e292657de` |
-| `cron/wizard-library-belief-scan.service` | 674 | `552c758e010afc58` |
+| `cron/wizard-library-belief-scan.service` | 709 | `d038f00cb21b12a0` |
 | `cron/wizard-library-belief-scan.timer` | 941 | `ee0bae2dcbd95752` |
 | `cron/wizard-library-cognitive-map.service` | 531 | `00a6801d29a9ec67` |
 | `cron/wizard-library-cognitive-map.timer` | 462 | `1b99e6b198d807fc` |
@@ -545,9 +547,9 @@
 | `cron/wizard-library-gap-mapping.timer` | 364 | `eadd17feb687207b` |
 | `cron/wizard-library-gap-research.service` | 575 | `7e995bea81520db4` |
 | `cron/wizard-library-gap-research.timer` | 475 | `60c70efc5628d089` |
-| `cron/wizard-library-organ-run-log.service` | 396 | `01bd61258691baea` |
+| `cron/wizard-library-organ-run-log.service` | 431 | `2304cd1e6b37a764` |
 | `cron/wizard-library-organ-run-log.timer` | 706 | `f4d490dea452eef3` |
-| `cron/wizard-library-organ-yield.service` | 2259 | `d5ec980823aabef9` |
+| `cron/wizard-library-organ-yield.service` | 2294 | `ee3ac8ca687e8087` |
 | `cron/wizard-library-organ-yield.timer` | 549 | `40d1ee611ffca70c` |
 | `cron/wizard-library-pre-cognitive.service` | 1068 | `29139876c0595cc2` |
 | `cron/wizard-library-pre-cognitive.timer` | 895 | `f22361d895bd2f1c` |
@@ -560,12 +562,12 @@
 | `cron/wizard-library-whisper-digest.service` | 656 | `464dc44376c93acf` |
 | `cron/wizard-library-whisper-digest.timer` | 360 | `bd0697288bdaafd3` |
 
-### `capability` — Host capability detection  ·  2 files, 41398 bytes
+### `capability` — Host capability detection  ·  2 files, 42364 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `capability/detect.py` | 37867 | `3a24c572a73c868b` |
-| `capability/detect_embed_model.sh` | 3531 | `280d2751714b3675` |
+| `capability/detect.py` | 38244 | `e06bfe5a04d3dd05` |
+| `capability/detect_embed_model.sh` | 4120 | `c06e2dc9d34f9a5f` |
 
 ### `persona` — Persona skills, council voices, slash commands  ·  21 files, 90651 bytes
 
@@ -593,11 +595,11 @@
 | `persona/skills/persona-forge/TEMPLATES/voice.md.tmpl` | 533 | `d66076ed2dea66a0` |
 | `persona/skills/persona-forge/validate_persona.py` | 12511 | `c2621de5c61e2740` |
 
-### `tools` — Maintainer-only: package gates + recall harness  ·  23 files, 247825 bytes
+### `tools` — Maintainer-only: package gates + recall harness  ·  23 files, 247849 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `tools/build_compat.py` | 13035 | `2865e1f90180ce8a` |
+| `tools/build_compat.py` | 13047 | `50d60eb80a10ec52` |
 | `tools/build_embedder_catalogue.py` | 9845 | `ea7b807681211a86` |
 | `tools/build_manifest.py` | 23260 | `4cddcad2b7686d85` |
 | `tools/cross_platform_audit.py` | 3993 | `6366535b31ea5f89` |
@@ -606,22 +608,22 @@
 | `tools/git-hooks/pre-commit` | 444 | `a7f0a54ab05bbcc4` |
 | `tools/git-hooks/pre-push` | 1480 | `003a4705fe84f598` |
 | `tools/gpu_pin_gate.py` | 44910 | `d12f50a060c7800b` |
-| `tools/harness/assertions.sh` | 6580 | `de450faa0d9e070a` |
+| `tools/harness/assertions.sh` | 6583 | `e8ff4f2f4c85042c` |
 | `tools/harness/check_must_retrieve.py` | 3545 | `f226112171ca8ed3` |
 | `tools/harness/compare_recall.py` | 11022 | `67cc4326085289f2` |
 | `tools/harness/corpus_presence.py` | 14716 | `2482bf32a76cd5a1` |
 | `tools/harness/eval_queries.txt` | 1643 | `fbc6cf4fb99da2b8` |
-| `tools/harness/eval_recall.sh` | 13367 | `999e25c5c8f665b3` |
+| `tools/harness/eval_recall.sh` | 13373 | `db8b5714d965282d` |
 | `tools/harness/must_retrieve.json` | 495 | `a7bba254e1b6aebb` |
 | `tools/harness/no_regression_analysis.md` | 6942 | `d8dd4212c622cb79` |
-| `tools/harness/run_gate.sh` | 6971 | `e857bb0e5b919ead` |
+| `tools/harness/run_gate.sh` | 6974 | `3ba26dda1c0601da` |
 | `tools/harness/test_harness.py` | 17079 | `e794b0033a63dcfa` |
 | `tools/leak_gate.py` | 15144 | `6da6d60672be6d93` |
 | `tools/pii_gate.py` | 27149 | `2bc41b9e615cf2cc` |
 | `tools/release_check.py` | 8916 | `398fa2b30641904f` |
 | `tools/token_doctor.py` | 10771 | `daa32e1e692b4ea7` |
 
-### `docs` — Documentation  ·  12 files, 231302 bytes
+### `docs` — Documentation  ·  12 files, 231580 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -629,30 +631,30 @@
 | `docs/FIRST_NIGHT.md` | 17175 | `4b4c6dd69e761538` |
 | `docs/GETTING_STARTED.md` | 19765 | `f22116939a3af066` |
 | `docs/INSTRUCTIONS.md` | 4513 | `dc86c655f4b97c83` |
-| `docs/LAYOUT.md` | 8372 | `93d2a58716512607` |
-| `docs/ONBOARDING_GUIDE.md` | 57934 | `1eacb20018d731d9` |
+| `docs/LAYOUT.md` | 8372 | `95b7b5fa4f02f1d6` |
+| `docs/ONBOARDING_GUIDE.md` | 58084 | `602f4de3f1bdb899` |
 | `docs/OVERNIGHT_THINKER_SETUP.md` | 32195 | `a13b9c6016b7daf5` |
-| `docs/PACKAGE_MANIFEST.md` | 44982 | (self -- not pinnable) |
+| `docs/PACKAGE_MANIFEST.md` | 45110 | (self -- not pinnable) |
 | `docs/PERSONA_FORGE.md` | 12359 | `ddff9923016d7145` |
 | `docs/RESTORE_MANIFEST.md` | 9212 | `02f030f64af73d0a` |
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 514945 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 517831 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
 | `CHANGELOG.md` | 72345 | `fbeb5bc420639303` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
-| `COMPAT.json` | 3214 | `9d76980900d60c9e` |
+| `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
-| `README.md` | 31704 | `14c1ff0bef32e20d` |
+| `README.md` | 31707 | `908938e43eae1038` |
 | `SECURITY.md` | 3320 | `e5ee56ddf42bce19` |
-| `install.sh` | 363017 | `3e6816b94ee6869f` |
-| `uninstall.sh` | 10531 | `2b6b2ab4e02a4c49` |
+| `install.sh` | 365198 | `09a25fe3b53825ca` |
+| `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 
 ### `.github` —   ·  9 files, 20965 bytes
 

@@ -15,6 +15,7 @@ EnvironmentFile=-%h/.voidloom/wizard-library-env
 # no device; on a two-GPU host it may name the card driving the display. The
 # device is RESOLVED AT INSTALL TIME by install.sh:resolve_gpu_device() and
 # written into the EnvironmentFile above, so the pin has exactly one source.
+WorkingDirectory=%h/.claude/memory
 ExecStart=/usr/bin/env python3 -u %h/.claude/memory/organs/organ_yield_sentinel.py %h/.claude/memory/claude_memory.db
 # THE EXIT CODES ARE FOUR-VALUED, AND NONE IS SHARED WITH THE INTERPRETER.
 #

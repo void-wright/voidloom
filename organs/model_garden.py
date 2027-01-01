@@ -50,6 +50,10 @@ model loads (VRAM) triggered explicitly by get_model().
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import importlib
 import importlib.util
 import json
@@ -505,19 +509,23 @@ def _load_via_reranker(spec: ModelSpec) -> Any:
 def _load_cross_encoder(spec: ModelSpec) -> Any:
     """Encoder-pack CrossEncoder (e.g. the NLI model). Resident on cuda:0."""
     from sentence_transformers import CrossEncoder
+    import own_path
     device = _resolve_device(spec)
     logger.info("model_garden: loading CrossEncoder %s on %s", spec.repo_id, device)
     # From the local cache only: a load never reaches the network for bytes it does not already hold.
-    return CrossEncoder(spec.repo_id, device=device, local_files_only=True)
+    with own_path.a_model_name_is_no_folder(spec.repo_id):
+        return CrossEncoder(spec.repo_id, device=device, local_files_only=True)
 
 
 def _load_gliner(spec: ModelSpec) -> Any:
     """GLiNER span NER. Resident on cuda:0. optimum/ONNX NOT used (load_onnx_model
     defaults False — plain torch path)."""
     from gliner import GLiNER
+    import own_path
     device = _resolve_device(spec)
     logger.info("model_garden: loading GLiNER %s on %s", spec.repo_id, device)
-    model = GLiNER.from_pretrained(spec.repo_id, map_location=device, local_files_only=True)   # local cache only
+    with own_path.a_model_name_is_no_folder(spec.repo_id):
+        model = GLiNER.from_pretrained(spec.repo_id, map_location=device, local_files_only=True)   # local cache only
     # GLiNER.from_pretrained's map_location places weights; move the wrapper too
     # so .predict_entities runs on the resident device.
     try:
@@ -530,11 +538,13 @@ def _load_gliner(spec: ModelSpec) -> Any:
 def _load_zeroshot(spec: ModelSpec) -> Any:
     """transformers zero-shot pipeline. PLAIN transformers (no optimum/ONNX)."""
     from transformers import pipeline
+    import own_path
     device = _resolve_device(spec)
     device_arg = device if device != "cpu" else -1   # transformers takes a device string (mps, xpu:0)
     logger.info("model_garden: loading zero-shot pipeline %s on %s", spec.repo_id, device)
-    return pipeline(spec.pipeline_task or "zero-shot-classification",
-                    model=spec.repo_id, device=device_arg)
+    with own_path.a_model_name_is_no_folder(spec.repo_id):
+        return pipeline(spec.pipeline_task or "zero-shot-classification",
+                        model=spec.repo_id, device=device_arg)
 
 
 def _load_text_clf(spec: ModelSpec) -> Any:
@@ -542,12 +552,14 @@ def _load_text_clf(spec: ModelSpec) -> Any:
     28 labels. PLAIN transformers — optimum is ABSENT so we never take the ONNX
     path; that is a graceful upgrade for later, not a dependency."""
     from transformers import pipeline
+    import own_path
     device = _resolve_device(spec)
     device_arg = device if device != "cpu" else -1   # transformers takes a device string (mps, xpu:0)
     logger.info("model_garden: loading text-classification pipeline %s on %s (plain transformers)",
                 spec.repo_id, device)
-    return pipeline(spec.pipeline_task or "text-classification",
-                    model=spec.repo_id, device=device_arg, top_k=None)
+    with own_path.a_model_name_is_no_folder(spec.repo_id):
+        return pipeline(spec.pipeline_task or "text-classification",
+                        model=spec.repo_id, device=device_arg, top_k=None)
 
 
 # loader_type → materializer. (BURST is NOT here: it goes through get_burst_model.)
@@ -833,6 +845,7 @@ def doctor(manifest: Optional[dict] = None, *, smoke: bool = False) -> Dict[str,
 # device" and is recorded as such without initialising CUDA at all; any other value is probed by a child of the same
 # interpreter, whose death by a signal is recorded as "no CUDA" in words -- never a crash of this process, never a guess.
 _CUDA_PROBE = (
+    "import sys; sys.path[:] = [p for p in sys.path if p]\n"     # `-c` looks in the current folder first
     "import json, torch\n"
     "d = {'cuda_available': bool(torch.cuda.is_available())}\n"
     "if d['cuda_available']:\n"

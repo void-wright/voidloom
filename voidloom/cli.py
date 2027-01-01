@@ -2550,10 +2550,7 @@ ORGAN_VERBS: Dict[str, Dict[str, Any]] = {
 def _import_organ(module_name: str, db: Optional[str] = None):
     """Import organs/<module_name>.py from the brain dir (the same resolution
     _import_self_aware uses).  Returns (module, error)."""
-    from pathlib import Path as _P
-    _root = _P(_brain_dir(db))
-    _organs = _root / "organs"
-    brain_dir = str(_organs if _organs.is_dir() else _root)
+    brain_dir = str(_paths.organ_dir(db))         # this install's own code, never what lies beside the file `--db` names
     if brain_dir not in sys.path:
         sys.path.insert(0, brain_dir)
     try:
@@ -3313,10 +3310,7 @@ def _manifest_path(db: Optional[str]) -> str:
 def _import_self_aware(db: Optional[str] = None):
     """Lazily import the _self_aware projection module from the brain dir
     (L5-M3). Returns the module or None (never raises). Stdlib-only module."""
-    from pathlib import Path as _P
-    _root = _P(_brain_dir(db))
-    _organs = _root / "organs"
-    brain_dir = str(_organs if _organs.is_dir() else _root)
+    brain_dir = str(_paths.organ_dir(db))         # this install's own code, never what lies beside the file `--db` names
     if brain_dir not in sys.path:
         sys.path.insert(0, brain_dir)
     try:

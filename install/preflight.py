@@ -30,6 +30,10 @@ rc 0 GREEN, 1 RED, 2 the preflight itself could not run (said). Stdlib only.
 """
 from __future__ import print_function
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; _o = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")  # noqa: E401,E702
+    if os.path.isfile(os.path.join(_o, "own_path.py")): sys.path.insert(0, _o); import own_path; sys.path.remove(_o)  # noqa: E701,E702
+
 import argparse
 import datetime
 import json
@@ -85,7 +89,7 @@ def machine_facts(py):
     rb = ap.ram_bytes()
     f["ram_bytes"] = rb
     f["ram_gib"] = round(rb / ap.GIB, 1) if rb else None
-    rc, out, err, _ = _run([py, "-c", "import platform,sqlite3; c=sqlite3.connect(':memory:'); "
+    rc, out, err, _ = _run([py, "-I", "-c", "import platform,sqlite3; c=sqlite3.connect(':memory:'); "
                                       "ok=hasattr(c,'enable_load_extension'); print(platform.python_version(), ok)"])
     if rc == 0 and out.split():
         f["candidate_python_version"] = out.split()[0]
@@ -119,7 +123,7 @@ def probe(py, steps, db, tier, reranker, env, force_cpu=False):
 
 
 def timing(py, tier, env):
-    code = ("import os,sys,time,statistics; sys.path.insert(0, %r); import claude_memory as cm; "
+    code = ("import sys; sys.path[:] = [p for p in sys.path if p]; import os,time,statistics; sys.path.insert(0, %r); import claude_memory as cm; "
             "cm._encode('warm up', prefix='search_query'); ts=[]\n"
             "for q in ('memory','how the installer works','sleep consolidation','semantic recall','what the brain knows'):\n"
             "    t=time.perf_counter(); cm._encode(q, prefix='search_query'); ts.append(round(time.perf_counter()-t,4))\n"
@@ -180,24 +184,24 @@ def main(argv=None):
             env["PIP_CACHE_DIR"] = os.path.join(scratch, "pip-cache")       # nothing lands in the home's caches
             env["HF_HOME"] = os.path.join(scratch, "hf")
             venv = os.path.join(scratch, "venv")
-            rc, _o, err, secs = _run([a.python, "-m", "venv", venv])
+            rc, _o, err, secs = _run([a.python, "-I", "-m", "venv", venv])
             vpy = os.path.join(venv, "bin", "python3")
             step("venv", rc == 0, seconds=secs, error=None if rc == 0 else _tail(err))
             if rc == 0:
                 # an old bundled pip cannot resolve torch's index (pip 22.3.1: "No matching distribution found for
                 # flit_core"); install.sh upgrades pip first, so preflight must too or it reports RED on a machine
                 # the installer handles (round 2 reflection N3)
-                rc, _o, err, secs = _run([vpy, "-m", "pip", "install", "--quiet", "--upgrade", "pip"], env=env, timeout=600)
+                rc, _o, err, secs = _run([vpy, "-I", "-m", "pip", "install", "--quiet", "--upgrade", "pip"], env=env, timeout=600)
                 step("pip", rc == 0, seconds=secs, error=None if rc == 0 else _tail(err))
             if rc == 0:
                 ch = pl.get("channel") or {}
-                cmd = [vpy, "-m", "pip", "install", "--quiet"] + (["--index-url", ch["index"]] if ch.get("index") else []) \
+                cmd = [vpy, "-I", "-m", "pip", "install", "--quiet"] + (["--index-url", ch["index"]] if ch.get("index") else []) \
                     + list(ch.get("spec") or ["torch"])
                 rc, _o, err, secs = _run(cmd, env=env, timeout=2400)
                 step("torch", rc == 0, seconds=secs, channel=ch.get("index") or "PyPI", spec=ch.get("spec"),
                      error=None if rc == 0 else _tail(err))
                 if rc == 0:
-                    rc, _o, err, secs = _run([vpy, "-m", "pip", "install", "--quiet", "-r", REQS], env=env, timeout=2400)
+                    rc, _o, err, secs = _run([vpy, "-I", "-m", "pip", "install", "--quiet", "-r", REQS], env=env, timeout=2400)
                     step("stack", rc == 0, seconds=secs, error=None if rc == 0 else _tail(err))
                 if rc == 0:
                     py = vpy
@@ -220,7 +224,7 @@ def main(argv=None):
                               PYTORCH_NVML_BASED_CUDA_CHECK="1")
                     em.pop("HF_HUB_OFFLINE", None)
                     em.pop("TRANSFORMERS_OFFLINE", None)
-                    rc, _o, err, secs = _run([vpy, "-B", "-c", code], env=em, timeout=2400)
+                    rc, _o, err, secs = _run([vpy, "-I", "-B", "-c", code], env=em, timeout=2400)
                     step("models", rc == 0, seconds=secs, error=None if rc == 0 else _tail(err))
                     if rc != 0:
                         py = ""
@@ -266,7 +270,7 @@ def main(argv=None):
 def _p2_free(py, tier, env):
     """P2 without a brain: sqlite-vec loads and answers a distance query at the tier's own width."""
     width = {"nomic": 768, "qwen": 1024}[tier]
-    code = ("import sqlite3, sqlite_vec; c=sqlite3.connect(':memory:'); c.enable_load_extension(True); sqlite_vec.load(c);"
+    code = ("import sys; sys.path[:] = [p for p in sys.path if p]; import sqlite3, sqlite_vec; c=sqlite3.connect(':memory:'); c.enable_load_extension(True); sqlite_vec.load(c);"
             "v1=[0.0]*%d; v2=[0.0]*%d; v1[0]=1.0; v2[1]=1.0;"
             "print(c.execute('SELECT vec_distance_cosine(?,?)',(sqlite_vec.serialize_float32(v1),"
             "sqlite_vec.serialize_float32(v2))).fetchone()[0], c.execute('select vec_version()').fetchone()[0])") % (width, width)

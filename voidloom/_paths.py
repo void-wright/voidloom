@@ -138,19 +138,20 @@ def brain_dir(override: Optional[str] = None) -> Path:
 def organ_dir(override: Optional[str] = None) -> Path:
     """The directory the engine + organ MODULES live in.
 
-    Until 2026-09-07 the modules and the DB shared one directory, so
-    :func:`brain_dir` served both jobs. They are now separate concerns: the DB
-    is data at the tree root, the modules are code in ``organs/``. This PROBES
-    for the layout rather than assuming it, so a flat tree -- an older install,
-    or a second machine's brain -- still resolves. The two are distinguishable by inspection.
+    THE CODE IS THIS INSTALL'S OWN (1.3.3). The database is data, and it can be any file a person names: a copy they
+    were sent, a file in the folder they stand in. Up to 1.3.2 the modules were taken from beside that file when a
+    folder `organs/` or a `claude_memory.py` lay there, so naming a file ran the code next to it. The order now:
+      1. beside this package: ``organs/`` (or, in a flat tree, the engine itself);
+      2. ``WIZARD_LIBRARY_HOME``, for a package that was copied away from its organs;
+      3. the database's own folder, only when neither exists.
     """
-    root = brain_dir(override)
-    cand = root / "organs"
-    if cand.is_dir() or (root / "claude_memory.py").is_file():
-        return cand if cand.is_dir() else root
-    # An attached brain lives away from the install: the code is where the install says, or beside this package.
+    own = Path(__file__).resolve().parent.parent
+    if (own / "organs").is_dir():
+        return own / "organs"
+    if (own / "claude_memory.py").is_file():
+        return own
     home = os.environ.get("WIZARD_LIBRARY_HOME")
-    for there in ((Path(home) / "organs") if home else None, Path(__file__).resolve().parent.parent / "organs"):
-        if there is not None and there.is_dir():
-            return there
-    return root
+    if home and os.path.isabs(home) and (Path(home) / "organs").is_dir():
+        return Path(home) / "organs"
+    root = brain_dir(override)
+    return root / "organs" if (root / "organs").is_dir() else root

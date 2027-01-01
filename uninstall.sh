@@ -16,6 +16,11 @@
 # kimi, agy) and their own sign-ins, and any file it did not install. Run it from a clone of the
 # repository. Every path honours the same overrides install.sh does (WIZARD_CLAUDE_HOME, XDG_CONFIG_HOME).
 set -uo pipefail
+# Nothing that lies in the current folder may be run: PATH and PYTHONPATH lose their empty and relative parts, which mean
+# "here", before the first program is looked up by name (1.3.3; the same rule as voidloom/voidloom and organs/own_path.py).
+_full_parts() { local _p _i="$IFS"; _kept=""; IFS=":"; set -f; for _p in $1; do case "$_p" in /*) _kept="${_kept:+${_kept}:}${_p}" ;; esac; done; set +f; IFS="$_i"; }
+_full_parts "${PATH:-}"; export PATH="${_kept:-/usr/bin:/bin}"
+_full_parts "${PYTHONPATH:-}"; if [ -n "$_kept" ]; then export PYTHONPATH="$_kept"; else unset PYTHONPATH; fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 YES=0; REMOVE_BRAIN=0
@@ -49,7 +54,7 @@ for c in "${BRAIN_DIR}/venv/bin/python3" "$(sed -n 's/^interpreter=//p' "${BRAIN
 done
 [ -n "$PY" ] || { echo "uninstall: no python3 found" >&2; exit 2; }
 # `readlink -f` does not exist before macOS 12.3.
-real_path() { "$PY" -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
+real_path() { "$PY" -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
 
 say() { printf '%s\n' "$*"; }
 act() {  # act <description> <command...>: print in preview, run with --yes
@@ -65,7 +70,7 @@ say ""
 
 # 1. scheduled jobs ------------------------------------------------------------------------------
 say "1. Scheduled jobs"
-UNITS="$("$PY" -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["units"]))' "$ROSTER")"
+UNITS="$("$PY" -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["units"]))' "$ROSTER")"
 found=0
 for u in $UNITS; do
     for kind in timer service; do
@@ -93,6 +98,7 @@ say ""
 say "2. Session hooks (Claude Code, Codex) and instruction blocks (CLAUDE.md / AGENTS.md)"
 if [ -d "${BRAIN_DIR}/voidloom" ]; then
     if [ "$YES" = 1 ]; then
+        # `-m` without -I on purpose: it looks in the folder it stands in, and that is the install itself.
         for plat in claude codex; do
             (cd "$BRAIN_DIR" && "$PY" -m voidloom hooks --uninstall --yes --platform "$plat" >/dev/null 2>&1) \
                 && say "  removed  the ${plat} session hook (if it was installed)" \
@@ -129,7 +135,7 @@ if [ -L "${LOCAL_BIN}/voidloom" ]; then
     act "${LOCAL_BIN}/voidloom" rm -f "${LOCAL_BIN}/voidloom"
 fi
 laid_files() {  # every installed file the manifest names (a function: bash 3.2 cannot parse a heredoc inside $( ))
-    "$PY" - "$MANIFEST" "$BRAIN_DIR" "$SKILLS_DIR" "$CLAUDE_HOME" <<'PYEOF'
+    "$PY" -I - "$MANIFEST" "$BRAIN_DIR" "$SKILLS_DIR" "$CLAUDE_HOME" <<'PYEOF'
 import json, sys, os
 m, brain, skills, home = sys.argv[1:5]
 d = json.load(open(m))

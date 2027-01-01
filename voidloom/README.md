@@ -35,9 +35,12 @@ The package runs straight from the source tree alongside the brain. Two ways:
 ln -s /abs/path/to/voidloom/voidloom ~/.local/bin/voidloom
 voidloom bootstrap
 
-# B) via the module (put the package PARENT dir on PYTHONPATH)
-PYTHONPATH=/abs/path/to/<dir-containing-voidloom> python3 -m voidloom bootstrap
+# B) via the module, standing in the folder that holds the package
+(cd /abs/path/to/<dir-containing-voidloom> && python3 -m voidloom bootstrap)
 ```
+
+Type `voidloom`, not `python3 -m voidloom`, in a folder that holds files of other people: `-m` makes Python look for
+modules in the folder you stand in first, and the shim does not.
 
 There is **nothing to build**. `bootstrap` works on a bare host with no models
 and no DB.
@@ -255,7 +258,8 @@ everywhere.
 ## Tests
 
 ```bash
-PYTHONPATH=/abs/path/to/<dir-containing-voidloom> python3 -m unittest voidloom.tests.test_voidloom -v
+cd /abs/path/to/<dir-containing-voidloom>
+python3 -m unittest voidloom.tests.test_voidloom -v
 ```
 
 37 GPU-free tests. Write-path tests copy the live DB to `/tmp` first and assert
@@ -275,7 +279,7 @@ voidloom/
   _bootstrap.py        STDLIB-ONLY host detect (never lspci; nvidia-smi best-effort)
   _guard.py            the local-FS guard + read-only degrade (the auth model)
   _agent_context.py    the toolkit manifest data + renderer
-  voidloom             shell shim (runs `python3 -m voidloom` in place)
+  voidloom             shell shim (starts the package in place; nothing in the current folder is run)
   tests/test_voidloom.py
 ```
 

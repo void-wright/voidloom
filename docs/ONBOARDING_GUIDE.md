@@ -100,7 +100,7 @@ That one command (see `README.md` and `PACKAGE_MANIFEST.md` for the full account
 
   If any part fails (offline, no disk, fragile python), it prints exactly how to add
   it later and continues (exit 0) — Tier 0 keeps working. Manual model fetch:
-  `~/.claude/memory/venv/bin/python3 -c "from sentence_transformers import SentenceTransformer; from huggingface_hub import snapshot_download; SentenceTransformer('nomic-ai/nomic-embed-text-v1.5', trust_remote_code=True); snapshot_download('Qwen/Qwen3-Reranker-0.6B')"`
+  `~/.claude/memory/venv/bin/python3 -I -c "from sentence_transformers import SentenceTransformer; from huggingface_hub import snapshot_download; SentenceTransformer('nomic-ai/nomic-embed-text-v1.5', trust_remote_code=True); snapshot_download('Qwen/Qwen3-Reranker-0.6B')"`
 - **Wires the SessionStart hook only if you say yes.** Hook wiring is owned by one command,
   `voidloom hooks install --platform claude` (defensive — one entry in `~/.claude/settings.json`,
   never a clobber; `voidloom hooks status` shows what is wired). STEP P asks *"Wire the session-start
@@ -278,7 +278,7 @@ checksum step on its first real run), so resolve the release tag first and check
 `.sha256`:
 
 ```bash
-TAG="$(curl -fsSL https://api.github.com/repos/conda-forge/miniforge/releases/latest | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
+TAG="$(curl -fsSL https://api.github.com/repos/conda-forge/miniforge/releases/latest | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
 F="Miniforge3-${TAG}-MacOSX-$(uname -m).sh"
 curl -fsSLO "https://github.com/conda-forge/miniforge/releases/download/${TAG}/${F}"
 curl -fsSLO "https://github.com/conda-forge/miniforge/releases/download/${TAG}/${F}.sha256"
@@ -627,7 +627,9 @@ the installer uses* (`merge_config.py` — back-up-before, verify-after,
 abort-rather-than-clobber):
 
 1. **The SessionStart hook** in `~/.claude/settings.json` — ensures
-   `python3 ~/.claude/memory/hooks/session_start_inject.py` is present (idempotent; a no-op if
+   `python3 -E ~/.claude/memory/hooks/session_start_inject.py` is present (`-E`: an odd
+   PYTHONPATH cannot point Python at the project folder; an entry from before 1.3.3 has no `-E` and
+   is left as it is) (idempotent; a no-op if
    `install.sh` already added it). This is what primes the *brain* each session.
 2. **A marker-delimited "PERSONA AUTO-LOAD" block** in `~/.claude/CLAUDE.md` that
    tells every new session to load your `SKILL.md` as its operating identity.
@@ -644,7 +646,7 @@ persona (you operate as one identity at a time). To stop auto-loading, delete th
 
 1. **Hook** — ensure `~/.claude/settings.json` has, under
    `hooks.SessionStart`, an entry whose command is
-   `python3 ~/.claude/memory/hooks/session_start_inject.py`. Add it *alongside* any existing
+   `python3 -E ~/.claude/memory/hooks/session_start_inject.py`. Add it *alongside* any existing
    hooks; do not replace the array.
 2. **Auto-load line** — add a marker-delimited block to `~/.claude/CLAUDE.md`,
    *outside* the `BEGIN/END WIZARD-LIBRARY MEMORY` block, e.g.:
@@ -751,7 +753,7 @@ Then run through this checklist; when every box is checked you are fully self-su
 
       ```bash
       python3 ~/.claude/memory/hooks/session_start_inject.py \
-        | python3 -c 'import json,sys;print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"].splitlines()[0])'
+        | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"].splitlines()[0])'
       ```
 
       If a name you never declared appears on either line, that is a defect —

@@ -33,6 +33,11 @@
 # ~/.claude/CLAUDE.md (your own content outside the markers is untouched).
 # ============================================================================
 set -uo pipefail
+# Nothing that lies in the current folder may be run: PATH and PYTHONPATH lose their empty and relative parts, which mean
+# "here", before the first program is looked up by name (1.3.3; the same rule as voidloom/voidloom and organs/own_path.py).
+_full_parts() { local _p _i="$IFS"; _kept=""; IFS=":"; set -f; for _p in $1; do case "$_p" in /*) _kept="${_kept:+${_kept}:}${_p}" ;; esac; done; set +f; IFS="$_i"; }
+_full_parts "${PATH:-}"; export PATH="${_kept:-/usr/bin:/bin}"
+_full_parts "${PYTHONPATH:-}"; if [ -n "$_kept" ]; then export PYTHONPATH="$_kept"; else unset PYTHONPATH; fi
 
 # ----------------------------------------------------------------------------
 # Resolve paths (mirror install.sh: honor WIZARD_CLAUDE_HOME; self-locate package)
@@ -56,7 +61,7 @@ CLAUDE_MD="${CLAUDE_HOME}/CLAUDE.md"
 # second spelling to drift. The command below is only for the verify-after
 # read-back; the organ decides what is actually written.
 HOOK_INSTALLER="${BRAIN_DIR}/organs/voidloom_hooks_status.py"
-HOOK_CMD="python3 ${BRAIN_DIR}/hooks/session_start_inject.py"
+HOOK_CMD="python3 -E ${BRAIN_DIR}/hooks/session_start_inject.py"
 
 # Markers for the PERSONA AUTO-LOAD block — DISTINCT from the memory block's
 # markers (install.sh uses "WIZARD-LIBRARY MEMORY"), so the two managed blocks
@@ -184,7 +189,7 @@ fi
 # Verify-after: confirm both wirings actually landed.
 # ----------------------------------------------------------------------------
 OK=1
-if ! "$PY" - "$SETTINGS_JSON" "$HOOK_CMD" <<'PYEOF'
+if ! "$PY" -I - "$SETTINGS_JSON" "$HOOK_CMD" <<'PYEOF'
 import json, sys
 f, cmd = sys.argv[1], sys.argv[2]
 try:
@@ -192,7 +197,8 @@ try:
 except Exception as e:
     sys.stderr.write(f"verify: cannot read settings.json: {e}\n"); sys.exit(1)
 ss = d.get("hooks", {}).get("SessionStart", [])
-present = any(h.get("command") == cmd for g in ss if isinstance(g, dict) for h in g.get("hooks", []))
+script = cmd.split("python3 -E ", 1)[-1]      # known by its script: an entry an older release laid has no -E and stays
+present = any(script in str(h.get("command") or "") for g in ss if isinstance(g, dict) for h in g.get("hooks", []))
 sys.exit(0 if present else 1)
 PYEOF
 then

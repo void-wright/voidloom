@@ -65,6 +65,10 @@ USAGE
 """
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import argparse
 import hashlib
 import json
@@ -706,7 +710,8 @@ def _run_hook(hook_path: str, db: str, home: str,
     """
     env = child_env({"WIZARD_LIBRARY_DB": db, "WIZARD_LIBRARY_HOME": home})
     if extra_path:
-        env["PYTHONPATH"] = extra_path + os.pathsep + env.get("PYTHONPATH", "")
+        # no separator at the end when nothing was inherited: an empty part means the current folder
+        env["PYTHONPATH"] = os.pathsep.join(p for p in (extra_path, env.get("PYTHONPATH")) if p)
     try:
         proc = subprocess.run([sys.executable, hook_path], input="{}",
                               capture_output=True, text=True, env=env, timeout=120)
@@ -1672,7 +1677,7 @@ def self_check(hook: Optional[str] = None, db_copy: Optional[str] = None,
     #     leg needs a hook and a brain COPY on disk; without them it is
     #     UNMEASURABLE over zero observations, which is not a pass.
     if hook and db_copy and Path(hook).exists() and Path(db_copy).exists():
-        _home = home or (_vp.resolve_home(None) if _vp else os.getcwd())
+        _home = home or (_vp.resolve_home(None) if _vp else str(Path(__file__).resolve().parent.parent))
         _gb = gate_gb(platform_id, hook, db_copy, _home,
                       str(Path(__file__).resolve().parent))
         # THE DENOMINATOR IS THIS CHECK'S OWN EXERCISED CONJUNCTS, NOT GB's
@@ -2123,7 +2128,7 @@ def run(argv: Optional[Sequence[str]] = None) -> Dict[str, Any]:
         return _with(env, 3 if hits else 0)
 
     if args.gate == "GB":
-        home = args.home or (_vp.resolve_home(None) if _vp else os.getcwd())
+        home = args.home or (_vp.resolve_home(None) if _vp else str(Path(__file__).resolve().parent.parent))
         hook = args.hook or str(Path(home) / "hooks" / "session_start_inject.py")
         db_copy = args.db_copy
         if not db_copy:

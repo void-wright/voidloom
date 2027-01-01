@@ -114,7 +114,7 @@ while IFS= read -r Q || [ -n "$Q" ]; do
   RAW="$(cd "$SCRATCH" && VOIDLOOM_NO_LOG_USAGE=1 VOIDLOOM_NO_CROSS_TIER=1 \
         python3 "$SCRATCH/claude_memory.py" recall --query "$Q" --top_k "$TOPK" \
         ${PASSTHRU[@]+"${PASSTHRU[@]}"} 2>/dev/null)"
-  IDS="$(printf '%s' "$RAW" | python3 -c "$PY_PARSE")"
+  IDS="$(printf '%s' "$RAW" | python3 -I -c "$PY_PARSE")"
   if [ "$IDS" = "__NOJSON__" ] || [[ "$IDS" == __BADJSON__* ]]; then
     # Record an error; snapshot gets an empty list for this query.
     printf '%s\t%s\n' "$Q" "$IDS" >> "$ERR_PAIRS"
@@ -197,7 +197,7 @@ AC_AFTER="$(sqlite3 "$SCRATCH/claude_memory.db" 'SELECT COALESCE(SUM(access_coun
 DB_MD5_AFTER="$(md5sum "$DB" 2>/dev/null | awk '{print $1}')"
 
 # --- Assemble the snapshot JSON. ---------------------------------------------
-python3 - "$DB" "$TOPK" "$TMP_PAIRS" "$ERR_PAIRS" "$OUT" "$AC_BEFORE" "$AC_AFTER" "$DB_MD5_BEFORE" "$DB_MD5_AFTER" "$UNBLIND_VERDICT" "$UNBLIND_DETAIL" <<'PY'
+python3 -I - "$DB" "$TOPK" "$TMP_PAIRS" "$ERR_PAIRS" "$OUT" "$AC_BEFORE" "$AC_AFTER" "$DB_MD5_BEFORE" "$DB_MD5_AFTER" "$UNBLIND_VERDICT" "$UNBLIND_DETAIL" <<'PY'
 import sys, json
 db, topk, pairs_path, errs_path, out_path, ac_b, ac_a, md5_b, md5_a = sys.argv[1:10]
 unblind_verdict = sys.argv[10] if len(sys.argv) > 10 else "skipped"

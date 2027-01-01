@@ -52,6 +52,10 @@ alongside hybrid_retrieval.py after the loop closes.
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import logging
 import os
 import sys
@@ -297,20 +301,23 @@ def load_model(force_reload: bool = False) -> Optional[Dict[str, Any]]:
         # padding_side='left' is REQUIRED: with left padding the real final
         # position is logits[:, -1, :] for EVERY row in a batch (this is exactly
         # why the model card sets it). Right padding would read a PAD position.
-        tokenizer = AutoTokenizer.from_pretrained(
-            QWEN_RERANKER_MODEL_NAME, revision=QWEN_RERANKER_REVISION, padding_side="left"
-        )
+        import own_path
+        with own_path.a_model_name_is_no_folder(QWEN_RERANKER_MODEL_NAME):
+            tokenizer = AutoTokenizer.from_pretrained(
+                QWEN_RERANKER_MODEL_NAME, revision=QWEN_RERANKER_REVISION, padding_side="left"
+            )
         device = _torch_device(torch)
         # FP16 on every accelerator (CUDA/ROCm, MPS, XPU: halves memory vs fp32; Turing
         # needs no bf16 path). On CPU fall back to fp32 (fp16 on CPU is slow/buggy).
         dtype = torch.float16 if device != "cpu" else torch.float32
-        model = AutoModelForCausalLM.from_pretrained(
-            QWEN_RERANKER_MODEL_NAME,
-            revision=QWEN_RERANKER_REVISION,
-            torch_dtype=dtype,
-            # NO attn_implementation="flash_attention_2": FA2 needs Ampere+; this
-            # is Turing sm_75. The default ("eager"/"sdpa") path is correct here.
-        )
+        with own_path.a_model_name_is_no_folder(QWEN_RERANKER_MODEL_NAME):
+            model = AutoModelForCausalLM.from_pretrained(
+                QWEN_RERANKER_MODEL_NAME,
+                revision=QWEN_RERANKER_REVISION,
+                torch_dtype=dtype,
+                # NO attn_implementation="flash_attention_2": FA2 needs Ampere+; this
+                # is Turing sm_75. The default ("eager"/"sdpa") path is correct here.
+            )
         if pin is None:
             raise RuntimeError("no verified snapshot for the pin; refusing bytes nobody hashed")
         model = model.to(device).eval()

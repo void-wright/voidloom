@@ -62,6 +62,10 @@ SCHEMA NOTES (must match the full + lite CLI's DB)
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; _o = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")  # noqa: E401,E702
+    if os.path.isfile(os.path.join(_o, "own_path.py")): sys.path.insert(0, _o); import own_path; sys.path.remove(_o)  # noqa: E701,E702
+
 import argparse
 import json
 import re
@@ -279,7 +283,7 @@ def _way_out(el, mw, e, code: str, flt, db_path: Path) -> str:
     if code == "NO_ROWS_FOR_LOCK":
         return _repair_command(el, embed)
     if code == "STAMP_INCONSISTENT":
-        drop = el.shell_command(el.brain_python(), "-c", _DROP_STAMPS, db_path, flt.weights_hash, flt.vec_table, flt.dim)
+        drop = el.shell_command(el.brain_python(), "-I", "-c", _DROP_STAMPS, db_path, flt.weights_hash, flt.vec_table, flt.dim)
         return _repair_command(el, drop + then + embed)
     lock = Path(flt.lock_path)
     aside = lock.with_name(lock.name + ".unshipped")

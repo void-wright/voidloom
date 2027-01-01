@@ -159,7 +159,6 @@
    "service_omit": [
     "Environment=PYTHON_KEYRING_BACKEND",
     "EnvironmentFile=",
-    "WorkingDirectory=",
     "StandardOutput=",
     "StandardError="
    ]
@@ -241,7 +240,6 @@
    ],
    "service_omit": [
     "Environment=PYTHON_KEYRING_BACKEND",
-    "WorkingDirectory=",
     "StandardOutput=",
     "StandardError="
    ]
@@ -296,8 +294,7 @@
     "RandomizedDelaySec=300"
    ],
    "service_omit": [
-    "Environment=PYTHON_KEYRING_BACKEND",
-    "WorkingDirectory="
+    "Environment=PYTHON_KEYRING_BACKEND"
    ]
   },
   "embed-backfill": {

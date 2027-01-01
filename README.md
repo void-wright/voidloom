@@ -466,7 +466,7 @@ tools themselves.
 Copy it with SQLite's own backup, which is safe even while the brain is in use:
 
 ```bash
-python3 -c "import sqlite3, os; src = sqlite3.connect(os.path.expanduser('~/.claude/memory/claude_memory.db')); dst = sqlite3.connect('voidloom-backup.db'); src.backup(dst); dst.close(); os.chmod('voidloom-backup.db', 0o600)"
+python3 -I -c "import sqlite3, os; src = sqlite3.connect(os.path.expanduser('~/.claude/memory/claude_memory.db')); dst = sqlite3.connect('voidloom-backup.db'); src.backup(dst); dst.close(); os.chmod('voidloom-backup.db', 0o600)"
 ```
 
 Keep that file wherever you keep backups. To restore, stop any scheduled jobs, put the

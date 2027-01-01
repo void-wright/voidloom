@@ -116,7 +116,7 @@ def install_verb_contract(root: Path = ROOT) -> str:
 
 
 def cli_surface_version(root: Path = ROOT) -> str:
-    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
                         "from voidloom import cli; print(cli.cli_surface_version())", str(root)],
                        capture_output=True, text=True, timeout=120, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode != 0:

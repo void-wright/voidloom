@@ -37,6 +37,14 @@ then the env (voidloom_heartbeat.derive_platform).
 import os
 import sys
 
+# The assistant starts this file IN the project folder it was opened in. Before any other import: nothing lying there
+# may stand in for a module or a program (organs/own_path.py; `os` and `sys` are loaded before line one).
+_own = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "organs")
+if os.path.isfile(os.path.join(_own, "own_path.py")):
+    sys.path.insert(0, _own)
+    import own_path  # noqa: E402,F401
+    sys.path.remove(_own)
+
 
 def _reexec_under_recorded_interpreter() -> None:
     """B2 class (iteration 2): run under the interpreter the install RECORDED, not whichever python3 the platform found.

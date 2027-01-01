@@ -40,6 +40,11 @@ TWO DELIBERATE DIFFERENCES FROM `claude_memory._active_embed_model()`
        this brain cannot see; it must not be the default.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":  # a program: nothing in the current folder may stand in for a module (own_path.py)
+    import os, sys; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # noqa: E401,E702
+    if os.path.isfile(os.path.join(sys.path[0], "own_path.py")): import own_path  # noqa: E701
+
 import os as _os
 import sqlite3
 import sys as _sys
