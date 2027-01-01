@@ -125,7 +125,7 @@ class ThePipFailureHint(unittest.TestCase):
     def chain(self, d: Path, *, pip_rc: int) -> str:
         src = (ROOT / "install.sh").read_text(encoding="utf-8")
         i = src.index(': > "${VENV_DIR}/pip-install.err"')
-        j = src.index("; then\n", src.index('"$VENV_PY" -m pip install "${PIP_ARGS[@]}"', i))
+        j = src.index("; then\n", src.index('"$VENV_PY" -I -m pip install "${PIP_ARGS[@]}"', i))
         pip = d / "pip"
         pip.write_text(f'#!/bin/sh\necho "this run: pip said no" >&2\nexit {pip_rc}\n')
         pip.chmod(0o755)
