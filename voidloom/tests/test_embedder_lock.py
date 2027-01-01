@@ -751,7 +751,7 @@ class D2_TierFactsLockFirst(_Tmp):
         src = (ROOT / "organs" / "embedding_upgrade.py").read_text(encoding="utf-8")
         i = src.index("def get_locked_embedder("); j = src.index("\ndef ", i + 10)
         body = src[i:j]
-        self.assertIn("SentenceTransformer(\n            QWEN_MODEL_NAME,\n            revision=QWEN_REVISION,", body)
+        self.assertIn("SentenceTransformer( QWEN_MODEL_NAME, revision=QWEN_REVISION,", " ".join(body.split()))
         self.assertIn('lock["revision"] != QWEN_REVISION', body)
 
 

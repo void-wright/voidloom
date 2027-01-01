@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T05:19:33Z from the working tree whose HEAD was `f2366f1`
+> Generated 2027-01-01T05:45:26Z from the working tree whose HEAD was `efccdd2`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 586 |
 | files hashed | 586 |
-| total bytes | 12473699 |
+| total bytes | 12474659 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  299 files, 4111517 bytes
+### `voidloom` — The CLI facade  ·  299 files, 4112325 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -158,7 +158,7 @@
 | `voidloom/tests/test_approvals_verdict_is_derived.py` | 4536 | `629774aa889e2bb3` |
 | `voidloom/tests/test_arcane_manifest_r3.py` | 11990 | `cefb1c436dcd1ffb` |
 | `voidloom/tests/test_attach_db.py` | 21508 | `2ef4995572bb2d0c` |
-| `voidloom/tests/test_attached_and_offline_installs.py` | 6577 | `97437ff0db233eb3` |
+| `voidloom/tests/test_attached_and_offline_installs.py` | 7393 | `4988ec653ff708df` |
 | `voidloom/tests/test_backfill_counts_stamps.py` | 7042 | `bf0bc1dcffb4bd19` |
 | `voidloom/tests/test_batch.py` | 24541 | `787ab8d29980937f` |
 | `voidloom/tests/test_belief_authorship_d26.py` | 14168 | `f200244d800ce308` |
@@ -211,7 +211,7 @@
 | `voidloom/tests/test_edge_decay_repair_r2d.py` | 12088 | `f11bcc716ead2301` |
 | `voidloom/tests/test_edge_decay_retires_r2d.py` | 8536 | `e02347b289a12a4c` |
 | `voidloom/tests/test_edge_retire_readers_writers_r2d.py` | 12353 | `d6752d4b2e2d7720` |
-| `voidloom/tests/test_embedder_lock.py` | 41439 | `fa6a7bb43aadaf12` |
+| `voidloom/tests/test_embedder_lock.py` | 41431 | `91fccf69e143887c` |
 | `voidloom/tests/test_embedding_provenance.py` | 47949 | `bafb18b3076b0f44` |
 | `voidloom/tests/test_embedding_upgrade_verbs.py` | 10779 | `a8e73b1c50408940` |
 | `voidloom/tests/test_enacted_proposals_await_work.py` | 4978 | `38cf657cbda471ab` |
@@ -480,7 +480,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160647 | `19f7238004031bfd` |
+| `install/lay_manifest.json` | 160647 | `076c94526f0174a9` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -640,12 +640,12 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 521006 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 521158 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 75041 | `6def82c22ba4f048` |
+| `CHANGELOG.md` | 75193 | `253c6d3fa88d71e5` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |

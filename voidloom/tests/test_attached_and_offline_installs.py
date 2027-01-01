@@ -1,8 +1,10 @@
 """Two install paths the happy case never walks: a brain attached from elsewhere, and a hub that is down."""
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
+import shutil
 import sqlite3
 import stat
 import subprocess
@@ -70,11 +72,24 @@ class TheCodeIsFoundAwayFromTheBrain(unittest.TestCase):
                 self.assertEqual(_paths.organ_dir(str(db)), ROOT / "organs")
 
     def test_a_flat_tree_still_resolves_to_itself(self):
+        """A flat install holds the package and the engine in one folder."""
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td).resolve()
+            (d / "claude_memory.py").write_text("")
+            (d / "voidloom").mkdir()
+            shutil.copyfile(ROOT / "voidloom" / "_paths.py", d / "voidloom" / "_paths.py")
+            spec = importlib.util.spec_from_file_location("_flat_paths", d / "voidloom" / "_paths.py")
+            flat = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(flat)
+            self.assertEqual(flat.organ_dir(str(d / "claude_memory.db")), d)
+
+    def test_an_engine_beside_a_named_database_is_not_this_installs_code(self):
+        """Up to 1.3.2 it was (1.3.3: the database is data)."""
         from voidloom import _paths
         with tempfile.TemporaryDirectory() as td:
             d = Path(td).resolve()
             (d / "claude_memory.py").write_text("")
-            self.assertEqual(_paths.organ_dir(str(d / "claude_memory.db")), d)
+            self.assertEqual(_paths.organ_dir(str(d / "claude_memory.db")), ROOT / "organs")
 
 
 class AHubOutage(unittest.TestCase):

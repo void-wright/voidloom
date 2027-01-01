@@ -21,6 +21,8 @@ cloned.
   `PATH` loses its empty and relative parts, which mean "the current folder"; folders named in full are kept.
 - **The code comes from the install, not from beside the database.** `--db <file>` and `WIZARD_LIBRARY_DB` name data. Up to
   1.3.2 the folder that file lay in was also searched for Voidloom's own modules, and searched first.
+  If you run a clone of Voidloom against a brain installed elsewhere, the clone's own modules now answer, no longer the
+  ones lying beside that brain.
 - **A model loaded by name is the downloaded model.** The model libraries take a folder of the same name in the current
   folder instead, if there is one; Voidloom now loads from a place where there is none.
 
