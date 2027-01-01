@@ -141,9 +141,11 @@ class TestTheLauncher(_Room):
                         "the control ran nothing: these look-alikes prove nothing")
 
     def test_control_each_kind_of_look_alike_can_run(self):
-        self.run_there([sys.executable, "-c", "import json"])
+        # The program on standard input, not `-c`: a `-c` start on Python 3.13+ runs the folder's `linecache` first and
+        # dies there, before `import json` (1.3.4). `-` keeps the folder first on the path without that.
+        self.run_there([sys.executable, "-"], stdin="import json\n")
         self.run_there(["sh", "-c", "PATH=:$PATH; dirname x"])
-        self.run_there([sys.executable, "-c", "import voidloom.cli"])
+        self.run_there([sys.executable, "-"], stdin="import voidloom.cli\n")
         got = self.ran()
         for want in ("module json", "program dirname", "package voidloom.cli"):
             self.assertIn(want, got)
@@ -215,9 +217,22 @@ class TestTheLauncher(_Room):
         self.addCleanup((self.room / "aside").rename, self.foreign / "voidloom")
         code = ("import sys; sys.path[0]=%r; import runpy; sys.path.insert(0, %r); "
                 "runpy.run_module('voidloom', run_name='__main__', alter_sys=True)" % (str(self.brain), str(self.foreign)))
-        p = self.run_there([sys.executable, "-c", code, "--version", "--json"])
+        p = self.run_there([sys.executable, "-", "--version", "--json"], stdin=code)   # not `-c`: see the control above
         self.assertEqual(p.returncode, 0, p.stderr[-400:])
         self.assertNothingRan("python3 -m voidloom", p)
+
+
+class TestTheStartFile(unittest.TestCase):
+    def test_the_launcher_starts_a_file_not_dash_c(self):
+        text = (ROOT / "voidloom" / "voidloom").read_text(encoding="utf-8")
+        execs = [l for l in text.splitlines() if l.lstrip().startswith("exec ")]
+        self.assertEqual(execs, ['exec "$PY" "${PKG_DIR}/_start.py" "$@"'])
+
+    def test_the_start_file_imports_only_sys_and_os_before_it_cleans(self):
+        tree = ast.parse((ROOT / "voidloom" / "_start.py").read_text(encoding="utf-8"))
+        top = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+        self.assertEqual(sorted(a.name for n in top for a in n.names), ["os", "sys"])
+        self.assertFalse([n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == "__future__"])
 
 
 class TestTheHooks(_Room):
@@ -294,11 +309,25 @@ class TestTheOrgansAsScripts(_Room):
                      ["capability/detect.py", "--json"],
                      [str(ROOT / "persona/skills/persona-forge/validate_persona.py"), str(self.home / "no-persona")]):
             self.assertTrue((self.brain / argv[0]).is_file(), argv)
-            for more in ({}, {"PYTHONPATH": ":"}, {"PYTHONPATH": "sub:/nonexistent-vl"}, {"PATH": ":" + self.env()["PATH"]}):
+            for more in ({}, {"PATH": ":" + self.env()["PATH"]}):
                 with self.subTest(argv=argv, env=more):
-                    p = self.run_there([sys.executable, str(self.brain / argv[0])] + argv[1:], self.env(**more),
-                                       folder=self.slim if "PYTHONPATH" in more else None)
+                    p = self.run_there([sys.executable, str(self.brain / argv[0])] + argv[1:], self.env(**more))
                     self.assertNothingRan("%s %s" % (argv, more), p)
+
+    def test_an_odd_pythonpath_is_a_limit_of_python_itself(self):
+        """WHAT STAYS (1.3.4). With an empty or relative part in PYTHONPATH, Python loads `encodings` from the folder to
+        start itself, before the first line of ANY program, on every version measured (3.10 to 3.14). No file of
+        Voidloom's can act before that, so `python3 <organ>` typed with such a PYTHONPATH is not protected, like a PATH
+        that looks in the current folder. Voidloom's own starts never pass one: the launcher cleans it, the hook is laid
+        with -E, the installers' programs carry -I, a timer's job gets systemd's environment. This test is the control
+        that the limit is real: if a Python stops doing this, it goes red and the limit can be taken off the list."""
+        for odd in ({"PYTHONPATH": ":"}, {"PYTHONPATH": "sub:/nonexistent-vl"}):
+            with self.subTest(env=odd):
+                self.run_there([sys.executable, str(self.brain / "organs" / "whisper_network.py"), "--help"], self.env(**odd))
+                got = self.ran()
+                if self.marker.exists():
+                    self.marker.unlink()
+                self.assertIn("module encodings", got, odd)
 
     def test_the_stub_is_in_every_program_file(self):
         """Every laid Python file that can be run as a program cleans its path before its first ordinary import."""
@@ -441,7 +470,8 @@ class TestWhatStartsByItself(unittest.TestCase):
             self.assertIn('set "NoDefaultCurrentDirectoryInExePath=1"', code, name)
             self.assertNotIn("%PYTHONPATH%", code, name)
             self.assertNotRegex(code, r"(%VL_PY%\"|python|py -3) -m voidloom %\*", name)
-            self.assertIn("sys.path[:]=[p for p in sys.path if p]; import runpy", code, name)
+            self.assertIn("_start.py", code, name)                       # a file start, never `-c` (1.3.4)
+            self.assertNotIn("runpy.run_module", code, name)
 
 
 #: Starts of Python that look in the current folder first and carry neither `-I` nor the cleaning line, and why that is
@@ -474,8 +504,13 @@ def _open_starts(text: str):
     seen, bad = 0, []
     for m in sorted(list(GIVEN.finditer(flat)) + list(ON_STDIN.finditer(flat)), key=lambda m: m.start()):
         seen += 1
-        opts = m.group("o") + (m.groupdict().get("k") or "")
-        if re.search(r"-[A-Za-z]*I", opts) or _cleans_first(flat[m.end():m.end() + 700]):
+        kind = m.groupdict().get("k") or "-"
+        opts = m.group("o") + (kind if kind != "-" else "")
+        if re.search(r"-[A-Za-z]*[IP]", opts):
+            continue
+        # A program on standard input may clean its own first line. A `-c` program may NOT (1.3.4): from Python 3.13 on
+        # the start loads `linecache` from the current folder before that line runs. A `-m` start looks there first too.
+        if kind == "-" and _cleans_first(flat[m.end():m.end() + 700]):
             continue
         end = flat.find("\n", m.end())
         bad.append((flat.count("\n", 0, m.start()) + flat.count("\x01", 0, m.start()) + 1,
@@ -503,11 +538,14 @@ class TestTheCensus(unittest.TestCase):
                      '"${SIDECAR_PY:-$PY_SYS}" - a', '"${CMD[@]}" -c "import json"', '"$PY" \\\n   -B \\\n   -m pip list',
                      'echo "$("$PY" - </dev/null)"', '$PYBIN -m pip', 'if "$p" -c "import json"; then',
                      '"$PY" -c "import json, sys; sys.path[:] = [p for p in sys.path if p]"', "py -3 -c 'import json'",
+                     '"$PY" -c "import sys; sys.path[:] = [p for p in sys.path if p]; import json"',
+                     '"$PY" -B -c \'import sys\nsys.path[:] = [p for p in sys.path if p]\nimport json\'',
                      '"$(command -v python3)" -c "import json"', "env python3 - <<X"):
             with self.subTest(line=line):
                 self.assertTrue(_open_starts(line + "\n")[1], line)
         for line in ('"$1" -I - "$2" <<EOF', '"$PY" -IB -c "import json"', '"$PY" -B -I -m pip', '# python3 -c "import json"',
-                     '"$PY" -c "import sys; sys.path[:] = [p for p in sys.path if p]; import json"', '"$PY" "$script" --check',
+                     '"$PY" -P -c "import json"', '"$PY" - <<EOF\nimport sys; sys.path[:] = [p for p in sys.path if p]\nimport json',
+                     '"$PY" "$script" --check',
                      '"$PY" -B "$script" <<EOF', 'cat <<EOF', 'grep -c x "$f"'):
             with self.subTest(line=line):
                 self.assertEqual(_open_starts(line + "\n")[1], [], line)
@@ -543,17 +581,21 @@ class TestTheCensus(unittest.TestCase):
                 program = text[m.end():m.end() + 300]
                 if m.group(3):
                     program = re.search(r"\$%s = \"(.*)" % m.group(3), text).group(1)
-                if '"-I"' not in m.group(1) and not _cleans_first(program):
+                if '"-I"' not in m.group(1):          # a `-c` program cannot clean first (1.3.4)
                     unknown.append("%s:%d: %s" % (rel, text.count("\n", 0, m.start()) + 1, text[m.start():m.end() + 60]))
         self.assertGreater(seen, 12)
         self.assertEqual(unknown, [])
 
     def test_python(self):
+        """A `-c` or `-m` start needs `-I`, or runs from a folder of its own (`cwd=`): from Python 3.13 on a `-c` start
+        loads `linecache` from the current folder before its first line, so cleaning there is too late (1.3.4)."""
         open_, seen = [], 0
         for top in ("organs", "install", "capability", "hooks", "voidloom", "tools"):
             for f in sorted((ROOT / top).glob("*.py")):
                 text = f.read_text(encoding="utf-8")
-                for node in ast.walk(ast.parse(text)):
+                tree = ast.parse(text)
+                calls = {id(a): c for c in ast.walk(tree) if isinstance(c, ast.Call) for a in c.args}
+                for node in ast.walk(tree):
                     if not isinstance(node, ast.List) or len(node.elts) < 2:
                         continue
                     words = [e.value if isinstance(e, ast.Constant) else None for e in node.elts]
@@ -562,12 +604,13 @@ class TestTheCensus(unittest.TestCase):
                         continue
                     seen += 1
                     k = min(words.index(w) for w in ("-c", "-m") if w in words)
-                    if "-I" in words[:k]:
+                    if {"-I", "-P"} & set(words[:k]):
                         continue
-                    name = ast.unparse(node.elts[k + 1]) if k + 1 < len(node.elts) else ""
-                    body = re.search(r"^ *%s = \(.*?^ *\S.*\)" % re.escape(name), text, re.M | re.S) if name.isidentifier() else None
-                    if body is None or self.CLEAN not in body.group(0):
-                        open_.append("%s:%d %s" % (f.name, node.lineno, ast.unparse(node)[:90]))
+                    call = calls.get(id(node))
+                    if call is not None and any(kw.arg == "cwd" and not (isinstance(kw.value, ast.Constant) and kw.value.value is None)
+                                                for kw in call.keywords):
+                        continue
+                    open_.append("%s:%d %s" % (f.name, node.lineno, ast.unparse(node)[:90]))
         self.assertGreater(seen, 8)
         self.assertEqual(open_, [])
 

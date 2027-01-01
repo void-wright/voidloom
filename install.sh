@@ -875,7 +875,7 @@ if [ "$("$PY_SYS" -B "${PKG_ROOT}/organs/voidloom_env.py" --owner-state "$ENV_DI
 fi
 # where the gate is recorded (contract C3): the organs' own path for wizard-config.json -- WIZARD_CONFIG_PATH, else
 # organs/voidloom_env.py env_path (the file wizard_config.py reads), resolved once, here, so --print-write-set names it
-WIZARD_CONFIG_JSON="${WIZARD_CONFIG_PATH:-$("$PY_SYS" -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.env_path("wizard-config.json"))' "${PKG_ROOT}/organs" 2>/dev/null)}"
+WIZARD_CONFIG_JSON="${WIZARD_CONFIG_PATH:-$("$PY_SYS" -I -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.env_path("wizard-config.json"))' "${PKG_ROOT}/organs" 2>/dev/null)}"
 ACCEL_BACKEND="cpu"; ACCEL_LABEL=""; ACCEL_BASIS=""; ACCEL_RESOLVER=""; ACCEL_INDEX=""; ACCEL_SPEC="torch"
 ACCEL_BUILD=""; ACCEL_DESC=""; ACCEL_RERANK=0; ACCEL_RERANK_WHY=""; ACCEL_RAM_GIB=""; ACCEL_SENTENCE=""
 ACCEL_REFUSAL=""; ACCEL_NOTES=""; ACCEL_JSON=""
@@ -962,8 +962,8 @@ if [ "$PRINT_WRITE_SET" -eq 1 ]; then
     WS_SHAPE="$SHAPE" WS_DB_PATH="$DB_PATH" WS_INSTALL_RECORD="$INSTALL_RECORD" WS_INSTALL_LOG="$INSTALL_LOG" \
     WS_AMBIENT_PY="${AMBIENT_PY:-}" \
     WS_DB_DIR="$(dirname "$DB_PATH")" WS_THINKER_FLAG_GIVEN="$THINKER_FLAG" WS_INSTALL_THINKER_CLI="$INSTALL_THINKER_CLI" \
-    WS_THINKER_HOME="$("$PY_SYS" -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.preferred_dir() / "thinker")' "${PKG_ROOT}/organs" 2>/dev/null || printf '%s' "${HOME}/.voidloom/thinker")" \
-    WS_THINKER_ANSWER="$(if [ -n "$THINKER_FLAG" ]; then printf '%s' "$THINKER_FLAG"; elif [ "$ENV_ONLY" -ne 1 ]; then "$PY_SYS" -B -c '
+    WS_THINKER_HOME="$("$PY_SYS" -I -B -c 'import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import voidloom_env; print(voidloom_env.preferred_dir() / "thinker")' "${PKG_ROOT}/organs" 2>/dev/null || printf '%s' "${HOME}/.voidloom/thinker")" \
+    WS_THINKER_ANSWER="$(if [ -n "$THINKER_FLAG" ]; then printf '%s' "$THINKER_FLAG"; elif [ "$ENV_ONLY" -ne 1 ]; then "$PY_SYS" -I -B -c '
 import sys
 sys.path[:] = [p for p in sys.path if p]
 from pathlib import Path
@@ -4417,7 +4417,7 @@ else
                 # the interpreter on WSL2 -- an rc 139 read as "no CUDA" by accident. Now it is "no", said, never a crash.
                 CUDA_OK="$(hd_cuda_ok)"
                 if [ "$CUDA_OK" != "yes" ]; then
-                    TORCH_VER="$("$VENV_PY" -c 'import sys; sys.path[:] = [p for p in sys.path if p]; import torch; print(torch.__version__)' 2>/dev/null || echo 'unknown')"
+                    TORCH_VER="$("$VENV_PY" -I -c 'import sys; sys.path[:] = [p for p in sys.path if p]; import torch; print(torch.__version__)' 2>/dev/null || echo 'unknown')"
                     cat >&2 <<GATE
 [install] WARNING: a GPU was DETECTED but CUDA is NOT enabled for PyTorch (torch ${TORCH_VER}).
 [install] Semantic recall will run on CPU (slower). To use the GPU, install the matching

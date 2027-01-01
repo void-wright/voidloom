@@ -64,11 +64,11 @@ def _say(msg):
     print("[preflight] %s" % msg, flush=True)
 
 
-def _run(cmd, env=None, timeout=1800):
+def _run(cmd, env=None, timeout=1800, cwd=None):
     t = time.time()
     try:
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, env=env,
-                           timeout=timeout)
+                           timeout=timeout, cwd=cwd)
         return p.returncode, p.stdout, p.stderr, round(time.time() - t, 1)
     except subprocess.TimeoutExpired:
         return 124, "", "timed out after %ss" % timeout, round(time.time() - t, 1)
@@ -129,7 +129,10 @@ def timing(py, tier, env):
             "    t=time.perf_counter(); cm._encode(q, prefix='search_query'); ts.append(round(time.perf_counter()-t,4))\n"
             "print(statistics.median(ts), ts)") % ORGANS
     e = dict(env, WIZARD_EMBED_MODEL=tier)
-    rc, out, err, secs = _run([py, "-B", "-c", code], env=e, timeout=900)
+    # From an EMPTY folder of its own (1.3.4): from Python 3.13 on a `-c` start loads `linecache` from the current folder
+    # before its first line. Not `-I`: the model libraries may live in the person's `pip install --user` packages.
+    with tempfile.TemporaryDirectory(prefix="vl-preflight-") as empty:
+        rc, out, err, secs = _run([py, "-B", "-c", code], env=e, timeout=900, cwd=empty)
     if rc != 0 or not out.strip():
         return {"ok": False, "error": _tail(err)}
     p50, rest = out.strip().splitlines()[-1].split(" ", 1)
@@ -274,7 +277,8 @@ def _p2_free(py, tier, env):
             "v1=[0.0]*%d; v2=[0.0]*%d; v1[0]=1.0; v2[1]=1.0;"
             "print(c.execute('SELECT vec_distance_cosine(?,?)',(sqlite_vec.serialize_float32(v1),"
             "sqlite_vec.serialize_float32(v2))).fetchone()[0], c.execute('select vec_version()').fetchone()[0])") % (width, width)
-    rc, out, err, secs = _run([py, "-c", code], env=env)
+    with tempfile.TemporaryDirectory(prefix="vl-preflight-") as empty:     # an empty folder of its own, as timing()
+        rc, out, err, secs = _run([py, "-c", code], env=env, cwd=empty)
     if rc != 0:
         return {"ok": False, "error": _tail(err)}
     d, ver = out.split()

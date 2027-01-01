@@ -7,9 +7,10 @@ REM alongside the brain. Install: copy/point this onto PATH, or add the dir that
 REM contains voidloom\ to PATH.
 setlocal EnableExtensions
 rem NOTHING THAT LIES IN THE CURRENT FOLDER MAY BE RUN (1.3.3). cmd.exe looks there for a program before PATH, unless this
-rem is set; Python looks there for every module when it is started with -m or -c, so the calls below drop that entry
-rem before the first import that is not built in. An inherited PYTHONPATH is not passed on: one empty part of it means
-rem the current folder, and this batch file has no safe way to split it.
+rem is set. Python looks there for every module when it is started with -m or -c, and from Python 3.13 on a -c start
+rem loads linecache before its first line can drop that entry (1.3.4), so Python starts a FILE, _start.py beside this
+rem one: a file start looks in the file's own folder, never the current one. An inherited PYTHONPATH is not passed on:
+rem one empty part of it means the current folder, and this batch file has no safe way to split it.
 set "NoDefaultCurrentDirectoryInExePath=1"
 set "PKG_DIR=%~dp0"
 if "%PKG_DIR:~-1%"=="\" set "PKG_DIR=%PKG_DIR:~0,-1%"
@@ -32,12 +33,12 @@ if defined VL_PY if exist "%VL_PY%\*" set "VL_PY="
 if not defined VL_PY if exist "%PARENT_DIR%\venv\Scripts\python.exe" set "VL_PY=%PARENT_DIR%\venv\Scripts\python.exe"
 rem ERRORLEVEL is read on its OWN line: in one line with the call, %ERRORLEVEL% expands before the call runs.
 if not defined VL_PY goto :vl_path_python
-"%VL_PY%" -c "import sys; sys.path[:]=[p for p in sys.path if p]; import runpy; runpy.run_module('voidloom', run_name='__main__', alter_sys=True)" %*
+"%VL_PY%" "%PKG_DIR%\_start.py" %*
 exit /b %ERRORLEVEL%
 :vl_path_python
 "%SystemRoot%\System32\where.exe" $PATH:python >nul 2>nul || goto :vl_py_launcher
-python -c "import sys; sys.path[:]=[p for p in sys.path if p]; import runpy; runpy.run_module('voidloom', run_name='__main__', alter_sys=True)" %*
+python "%PKG_DIR%\_start.py" %*
 exit /b %ERRORLEVEL%
 :vl_py_launcher
-py -3 -c "import sys; sys.path[:]=[p for p in sys.path if p]; import runpy; runpy.run_module('voidloom', run_name='__main__', alter_sys=True)" %*
+py -3 "%PKG_DIR%\_start.py" %*
 exit /b %ERRORLEVEL%

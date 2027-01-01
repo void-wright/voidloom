@@ -48,13 +48,16 @@ PYTHONPATH="${PARENT_DIR}${_kept:+:${_kept}}"; export PYTHONPATH
 # same PATH, the same env, from two cwds, answering about two different brains,
 # one of them reporting `db_present: False` about a brain that is fine.
 #
-# `-c` also puts '' (cwd) at sys.path[0], but it does so BEFORE our code runs, so
-# we can drop it -- leaving the launcher's PYTHONPATH entry first. Only `sys` may be
-# imported before that: it is built in, every other module is LOOKED FOR, and the
-# current folder is still the first place to look (1.3.3: `runpy` was imported on the
-# same line). Dropped by value, not by position: under PYTHONSAFEPATH=1 there is no ''
-# and position 0 is this package. Not `-I`: that also hides the packages a person
-# installed with `pip install --user`, where an ambient Tier 1 may live.
+# Nor `-c` (1.3.4): from Python 3.13 on, a `-c` start loads `linecache` (and `collections`,
+# and on 3.14 `re`) to remember the program's text BEFORE the program's first line runs,
+# while the current folder is still the first place Python looks -- so a file of that name
+# in the folder ran, whatever that first line did (1.3.3 cleaned sys.path there). Measured
+# with every start-up module planted: 3.13.7 and 3.14.4 ran them, 3.12.11 and 3.10.9 not.
+# So Python starts a FILE, _start.py beside this launcher: a file start puts the file's own
+# folder on sys.path, never the current one, on every version; _start.py takes that folder
+# off too and starts the package from the launcher's PYTHONPATH entry. Not `-I`: that also
+# hides the packages a person installed with `pip install --user`, where an ambient Tier 1
+# may live. Not `-P`: Python 3.10 does not know it.
 # Do NOT `cd "$PARENT_DIR"`: doctor and `hooks status` read the project-level
 # settings chain from the INVOKER's cwd, and moving would silently change what
 # they resolve.
@@ -76,4 +79,4 @@ if [ -f "${PARENT_DIR}/INSTALL_RECORD" ]; then
     /*) if [ -f "$_rec_py" ] && [ -x "$_rec_py" ]; then PY="$_rec_py"; fi ;;
   esac
 fi
-exec "$PY" -c 'import sys; sys.path[:] = [p for p in sys.path if p]; import runpy; runpy.run_module("voidloom", run_name="__main__", alter_sys=True)' "$@"
+exec "$PY" "${PKG_DIR}/_start.py" "$@"

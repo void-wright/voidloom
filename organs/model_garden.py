@@ -875,9 +875,13 @@ def _probe_torch_cuda() -> Dict[str, Any]:
         return info
     import subprocess
     import sys
+    import tempfile
     try:
-        p = subprocess.run([sys.executable, "-c", _CUDA_PROBE], capture_output=True, text=True,
-                           timeout=_CUDA_PROBE_TIMEOUT_S, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        # From an EMPTY folder of its own (1.3.4): from Python 3.13 on a `-c` start loads `linecache` from the current
+        # folder before its first line. Not `-I`: torch may live in the person's `pip install --user` packages.
+        with tempfile.TemporaryDirectory(prefix="vl-cuda-probe-") as empty:
+            p = subprocess.run([sys.executable, "-c", _CUDA_PROBE], capture_output=True, text=True, cwd=empty,
+                               timeout=_CUDA_PROBE_TIMEOUT_S, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     except Exception as e:  # noqa: BLE001 - a probe that cannot run is recorded, never raised
         info["cuda_probe"] = "the CUDA probe could not run (%s): no CUDA recorded" % type(e).__name__
         return info

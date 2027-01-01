@@ -180,7 +180,7 @@ for _u in $("$PY" "$ROSTER_PY" --roster "$ROSTER" thinks | tr '\n' ' '); do
 done
 THINKER_STATE=""
 if [ -n "$_thinking" ]; then
-  THINKER_STATE="$(WIZARD_LIBRARY_DB="$DB" "$PY" -B -c '
+  THINKER_STATE="$(WIZARD_LIBRARY_DB="$DB" "$PY" -I -B -c '
 import sys
 sys.path[:] = [p for p in sys.path if p]
 from pathlib import Path

@@ -35,10 +35,13 @@ Only the latest release on `main` receives security fixes.
   home directory can read your memories. Voidloom refuses to open a brain on a
   network or cloud-synced path, but it does not encrypt the database at rest.
 - **The folder you stand in is data.** Typing `voidloom`, or opening an assistant with the session hook, in a folder runs
-  nothing that lies there (since 1.3.3). Two things are outside Voidloom's reach: `python3 -m voidloom`, where Python
-  itself looks in the current folder first, and your shell, when `PATH` has an empty or relative part (Windows `cmd` does it
-  always: use PowerShell there, or the full path). A database you name is data too: no program named beside it is run. A hook
-  entry laid before 1.3.3 should be removed and installed once; the changelog says why.
+  nothing that lies there (since 1.3.3; on Python 3.13 and newer since 1.3.4). Three things are outside Voidloom's reach:
+  `python3 -m voidloom`, where Python itself looks in the current folder first; your shell, when `PATH` has an empty or
+  relative part (Windows `cmd` does it always: use PowerShell there, or the full path); and Python itself, when
+  `PYTHONPATH` has an empty or relative part: it then loads part of its own library from the current folder before any
+  program starts, so an organ you start as `python3 <file>` is not protected. Keep such parts out of both. A database you
+  name is data too: no program named beside it is run. A hook entry laid before 1.3.3 should be removed and installed once;
+  the changelog says why.
 - **Scheduled jobs are off by default.** Nothing runs on a timer unless you install
   with `--with-crons`. [`docs/FIRST_NIGHT.md`](docs/FIRST_NIGHT.md) lists every job
   and exactly what each one sends to a model.
