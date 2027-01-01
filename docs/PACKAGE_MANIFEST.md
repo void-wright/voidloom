@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T08:01:14Z from the working tree whose HEAD was `1b87e30`
+> Generated 2027-01-01T13:41:59Z from the working tree whose HEAD was `7f6b295`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 587 |
 | files hashed | 587 |
-| total bytes | 12499833 |
+| total bytes | 12499773 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -481,7 +481,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160921 | `de8690e5c9641d56` |
+| `install/lay_manifest.json` | 160921 | `07273a73b83f1452` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -641,12 +641,12 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 523914 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 523854 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 76986 | `87fd39f75c14a1e2` |
+| `CHANGELOG.md` | 76926 | `4f6f24085ae39e60` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
