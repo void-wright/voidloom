@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "2bc9c17",
+  "derived_at_head": "8accd77",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 587,
   "not_laid": {
@@ -867,43 +867,43 @@
    "src": "docs/gates/GATE_v1.md"
   },
   {
-   "bytes": 25507,
+   "bytes": 25637,
    "component": "core",
    "dst": "hooks/session_start_inject.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a23b39648589a43460d062ae69812b16d48f48388406d35b49bea5b34d69d980",
+   "sha256": "ccdbed9fe56bfdc865a77f498ae60aa296f4eecfbf3021257bda59e9431c6a43",
    "src": "hooks/session_start_inject.py"
   },
   {
-   "bytes": 19908,
+   "bytes": 20038,
    "component": "core",
    "dst": "hooks/voidloom_notify.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "11c6eebe8dd77502b1e8e37055b05db24caee375134d0ea85812749d0fd6e082",
+   "sha256": "a4a21457d902a878b3fd3fc871238576ff538ab2356bac844f87f322dfca841d",
    "src": "hooks/voidloom_notify.py"
   },
   {
-   "bytes": 7512,
+   "bytes": 7642,
    "component": "core",
    "dst": "hooks/voidloom_precompact.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "fcda86a0378fdda983e1dcdc144871b4b711e2a2348d89506612ece367f18785",
+   "sha256": "70bdb58da7c89d73d225b89dea5f3fd156f76533e7f1b8cb317acf96bad7feeb",
    "src": "hooks/voidloom_precompact.py"
   },
   {
-   "bytes": 1944,
+   "bytes": 2074,
    "component": "core",
    "dst": "hooks/voidloom_signoff.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "3a85fcaafb088c514cd0b353e15a3f88bcea99b47034e19a2e6f8ce2acc03796",
+   "sha256": "d19454fd7f28d62b37880ca84f47fd23fdb1c60e2754af2181531973f8a43df9",
    "src": "hooks/voidloom_signoff.py"
   },
   {
@@ -2347,13 +2347,13 @@
    "src": "organs/voidloom_heartbeat.py"
   },
   {
-   "bytes": 421989,
+   "bytes": 421983,
    "component": "core",
    "dst": "organs/voidloom_hooks_status.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "383c9aa6a241408e77f76fd0f4fc8f9541e29e137f7fefd5fec94bdb1615ac39",
+   "sha256": "dea6aadf025d559166769e037b1e1ef1f03dc038246625d9141928c8c0c17496",
    "src": "organs/voidloom_hooks_status.py"
   },
   {
@@ -2647,13 +2647,13 @@
    "src": "persona/skills/persona-forge/TEMPLATES/voice.md.tmpl"
   },
   {
-   "bytes": 12511,
+   "bytes": 12827,
    "component": "forge",
    "dst": "persona-forge/validate_persona.py",
    "exec": false,
    "platform": "all",
    "root": "skills",
-   "sha256": "c2621de5c61e27402c5c9f29225e7e4f5b544adeb2b5dbbc5c1ad46ca5f94741",
+   "sha256": "7934df8f8d30fd1bc85ae637fa91b1c2edaca86c76150406bfb2511496b128f5",
    "src": "persona/skills/persona-forge/validate_persona.py"
   },
   {
@@ -3037,13 +3037,13 @@
    "src": "voidloom/_paths.py"
   },
   {
-   "bytes": 211259,
+   "bytes": 211265,
    "component": "core",
    "dst": "voidloom/cli.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c3327fcf9b7a4e1b19ad16b06d7ff012430e750de0ede12c967d543ce0b4f12d",
+   "sha256": "f8b42474fa646f5903483dc2068961e9fe436d541cbb8c98c7b9b4b76675c24a",
    "src": "voidloom/cli.py"
   },
   {
@@ -4077,13 +4077,13 @@
    "src": "voidloom/tests/test_first_night_is_derived.py"
   },
   {
-   "bytes": 34428,
+   "bytes": 35854,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "c9dd48f3271e69abefc74aaa7e8a139848cfc3b8db8c47b82ffe2dd53550fa67",
+   "sha256": "86eed3c94dfe987789ec925600bc9e412838533921443d1548ef6fd04b057359",
    "src": "voidloom/tests/test_foreign_folder.py"
   },
   {

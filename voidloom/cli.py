@@ -2334,7 +2334,7 @@ def verb_doctor(args) -> Dict[str, Any]:
             _organs_importable()
             import embedder_lock
             _reason = (f"this brain's jina model needs peft, which {sys.executable} does not have: recall is answering "
-                       f"by keyword. Fix: {embedder_lock.shell_command(sys.executable, '-m', 'pip', 'install', PEFT_PIN)}")
+                       f"by keyword. Fix: {embedder_lock.shell_command(sys.executable, '-I', '-m', 'pip', 'install', PEFT_PIN)}")
     if _reason:
         brain_healthy = False
     # The ladder, read rather than printed. A platform that is NOT_INSTALLED is

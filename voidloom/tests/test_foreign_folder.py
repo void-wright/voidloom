@@ -24,6 +24,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -237,6 +238,24 @@ class TestTheHooks(_Room):
                     self.assertNothingRan("%s PYTHONPATH=%r" % (hook, pp), p)
                     self.assertEqual(p.returncode, 0, p.stderr[-400:])
 
+    def test_a_relative_brain_home_is_not_the_project(self):
+        """WIZARD_LIBRARY_HOME=sub (or `.`) would load Voidloom's own modules from the project folder."""
+        for f in sorted((self.brain / "hooks").glob("*.py")):
+            for value in (".", "sub"):
+                with self.subTest(hook=f.name, home=value):
+                    p = self.run_there([sys.executable, str(f)], self.env(WIZARD_LIBRARY_HOME=value), stdin=self._payload())
+                    self.assertNothingRan("%s WIZARD_LIBRARY_HOME=%s" % (f.name, value), p)
+
+    def test_the_command_an_older_receipt_stands_for(self):
+        """Uninstall compares it with the entry it finds: without `-E`, in the Windows form too."""
+        sys.path.insert(0, str(ROOT / "organs"))
+        import voidloom_hooks_status as hs
+        for now, then in (("python3 -E /b/hooks/h.py", "python3 /b/hooks/h.py"),
+                          ('"C:\\Py\\python.exe" -E "C:\\b\\h.py"', '"C:\\Py\\python.exe" "C:\\b\\h.py"'),
+                          ('py -3 -E "C:\\b\\h.py"', 'py -3 "C:\\b\\h.py"')):
+            with mock.patch.object(hs, "hook_command", lambda home=None, now=now: now):
+                self.assertEqual(hs.v1_hook_command(), then)
+
     def test_a_hook_looks_up_no_program_in_the_folder(self):
         for hook in self.HOOKS:
             with self.subTest(hook=hook):
@@ -272,7 +291,9 @@ class TestTheOrgansAsScripts(_Room):
                      ["organs/voidloom_hooks_status.py", "--status", "--json"], ["organs/voidloom_persona.py", "status"],
                      ["organs/schema_migrator.py", "--help"], ["organs/whisper_network.py", "--help"],
                      ["install/self_check.py", "--help"], ["install/cron_roster.py", "--help"],
-                     ["capability/detect.py", "--json"]):
+                     ["capability/detect.py", "--json"],
+                     [str(ROOT / "persona/skills/persona-forge/validate_persona.py"), str(self.home / "no-persona")]):
+            self.assertTrue((self.brain / argv[0]).is_file(), argv)
             for more in ({}, {"PYTHONPATH": ":"}, {"PYTHONPATH": "sub:/nonexistent-vl"}, {"PATH": ":" + self.env()["PATH"]}):
                 with self.subTest(argv=argv, env=more):
                     p = self.run_there([sys.executable, str(self.brain / argv[0])] + argv[1:], self.env(**more),

@@ -38,7 +38,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-HOME = os.environ.get("WIZARD_LIBRARY_HOME") or str(Path(__file__).resolve().parent.parent)
+HOME = os.environ.get("WIZARD_LIBRARY_HOME") or ""
+if not os.path.isabs(HOME):          # a relative value would mean a folder of the project this hook was started in
+    HOME = str(Path(__file__).resolve().parent.parent)
 # The engine + organ modules moved into organs/ on 2026-09-07. HOME stays the
 # tree root (the DB, the manifest, the CLI shim all live there); ORGANS is the
 # import path. Probed, so a flat legacy tree still resolves.

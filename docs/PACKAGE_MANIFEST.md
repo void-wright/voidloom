@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T07:49:41Z from the working tree whose HEAD was `2bc9c17`
+> Generated 2027-01-01T07:50:27Z from the working tree whose HEAD was `8accd77`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,12 +14,12 @@
 |---|---|
 | files tracked | 587 |
 | files hashed | 587 |
-| total bytes | 12496924 |
+| total bytes | 12499186 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5099618 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5099612 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -99,7 +99,7 @@
 | `organs/voidloom_device.py` | 83276 | `b1863c0a0eb1669b` |
 | `organs/voidloom_env.py` | 24892 | `7f5cc79c327efa06` |
 | `organs/voidloom_heartbeat.py` | 37464 | `7142ec7ccf30467b` |
-| `organs/voidloom_hooks_status.py` | 421989 | `383c9aa6a241408e` |
+| `organs/voidloom_hooks_status.py` | 421983 | `dea6aadf025d5591` |
 | `organs/voidloom_instructions.py` | 71837 | `4693b31db00276be` |
 | `organs/voidloom_manifest.py` | 22490 | `31460c86fdc96cca` |
 | `organs/voidloom_persona.py` | 31352 | `979f5c728db8d122` |
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  300 files, 4128325 bytes
+### `voidloom` — The CLI facade  ·  300 files, 4129757 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -124,7 +124,7 @@
 | `voidloom/_facade.py` | 50526 | `07d28c9b70ac4227` |
 | `voidloom/_guard.py` | 11725 | `0d6a7d8bd2f64bfd` |
 | `voidloom/_paths.py` | 7033 | `5f57adf74a3c76f5` |
-| `voidloom/cli.py` | 211259 | `c3327fcf9b7a4e1b` |
+| `voidloom/cli.py` | 211265 | `f8b42474fa646f59` |
 | `voidloom/tests/__init__.py` | 29 | `c00b7e2467584fad` |
 | `voidloom/tests/_owned_brain.py` | 4509 | `e550d2b14985ecb6` |
 | `voidloom/tests/_thinker_fakes.py` | 15314 | `7fad99c00a3b061e` |
@@ -228,7 +228,7 @@
 | `voidloom/tests/test_every_armed_unit_has_a_dry_run.py` | 5001 | `e49840549c10e78e` |
 | `voidloom/tests/test_export_names_unverified_text.py` | 8421 | `b637547ecac6f18a` |
 | `voidloom/tests/test_first_night_is_derived.py` | 10458 | `2b9b097840fdfcaf` |
-| `voidloom/tests/test_foreign_folder.py` | 34428 | `c9dd48f3271e69ab` |
+| `voidloom/tests/test_foreign_folder.py` | 35854 | `86eed3c94dfe9877` |
 | `voidloom/tests/test_front_door_refusals.py` | 4916 | `1c2cf686f6e3efda` |
 | `voidloom/tests/test_fts_any_word.py` | 9287 | `7c6676405f55cef5` |
 | `voidloom/tests/test_fts_lone_punctuation_r2.py` | 962 | `f07d0702b995c511` |
@@ -481,7 +481,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160921 | `f53136e638f69053` |
+| `install/lay_manifest.json` | 160921 | `177245b35c0a2301` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -501,14 +501,14 @@
 | `seed/seed_doctrine_queries.json` | 9963 | `fd82ba55ad934f7c` |
 | `seed/seed_pack.json` | 156515 | `49c30cd2cd813e3c` |
 
-### `hooks` — Host session bindings  ·  4 files, 54871 bytes
+### `hooks` — Host session bindings  ·  4 files, 55391 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `hooks/session_start_inject.py` | 25507 | `a23b39648589a434` |
-| `hooks/voidloom_notify.py` | 19908 | `11c6eebe8dd77502` |
-| `hooks/voidloom_precompact.py` | 7512 | `fcda86a0378fdda9` |
-| `hooks/voidloom_signoff.py` | 1944 | `3a85fcaafb088c51` |
+| `hooks/session_start_inject.py` | 25637 | `ccdbed9fe56bfdc8` |
+| `hooks/voidloom_notify.py` | 20038 | `a4a21457d902a878` |
+| `hooks/voidloom_precompact.py` | 7642 | `70bdb58da7c89d73` |
+| `hooks/voidloom_signoff.py` | 2074 | `d19454fd7f28d62b` |
 
 ### `cron` — systemd units + timers  ·  48 files, 87103 bytes
 
@@ -570,7 +570,7 @@
 | `capability/detect.py` | 38244 | `e06bfe5a04d3dd05` |
 | `capability/detect_embed_model.sh` | 4120 | `c06e2dc9d34f9a5f` |
 
-### `persona` — Persona skills, council voices, slash commands  ·  21 files, 90651 bytes
+### `persona` — Persona skills, council voices, slash commands  ·  21 files, 90967 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -594,7 +594,7 @@
 | `persona/skills/persona-forge/TEMPLATES/persona-foundation.md.tmpl` | 1717 | `b97df3af46c71ccf` |
 | `persona/skills/persona-forge/TEMPLATES/personality.json.tmpl` | 3196 | `72d7cda425b32b43` |
 | `persona/skills/persona-forge/TEMPLATES/voice.md.tmpl` | 533 | `d66076ed2dea66a0` |
-| `persona/skills/persona-forge/validate_persona.py` | 12511 | `c2621de5c61e2740` |
+| `persona/skills/persona-forge/validate_persona.py` | 12827 | `7934df8f8d30fd1b` |
 
 ### `tools` — Maintainer-only: package gates + recall harness  ·  23 files, 247849 bytes
 

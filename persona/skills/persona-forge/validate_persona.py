@@ -23,9 +23,15 @@ What it checks, and why each one exists:
 """
 from __future__ import annotations
 
+import os
+import sys
+
+# an empty or relative part of PYTHONPATH means the current folder: nothing there may stand in for a module
+_odd = {os.path.abspath(p or ".") for p in os.environ.get("PYTHONPATH", "/").split(os.pathsep) if not os.path.isabs(p)}
+sys.path[:] = [p for p in sys.path if p and os.path.abspath(p) not in _odd]
+
 import json
 import re
-import sys
 from pathlib import Path
 
 REQUIRED_FILES = ("SKILL.md", "persona-foundation.md", "voice.md", "operations-guide.md",

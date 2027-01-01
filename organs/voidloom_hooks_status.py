@@ -3119,8 +3119,8 @@ def hook_command(home: Optional[str] = None) -> str:
 
 
 def v1_hook_command(home: Optional[str] = None) -> str:
-    """What a v1 receipt (no element recorded) stands for: the POSIX string every release before 1.3.3 laid."""
-    return hook_command(home).replace("python3 -E ", "python3 ", 1)
+    """What a v1 receipt (no element recorded) stands for: the string every release before 1.3.3 laid, without `-E`."""
+    return hook_command(home).replace(" -E ", " ", 1)
 
 
 PREIMAGE_STORE_ENV = "VOIDLOOM_PREIMAGE_STORE"
