@@ -23,6 +23,17 @@ cloned.
   1.3.2 the folder that file lay in was also searched for Voidloom's own modules, and searched first.
   If you run a clone of Voidloom against a brain installed elsewhere, the clone's own modules now answer, no longer the
   ones lying beside that brain.
+- **A database you name brings no program with it.** Which program thinks overnight is written in a file
+  `THINKER_RECORD` beside the brain. Up to 1.3.2 that file was also read beside a database named with `--db` or
+  `WIZARD_LIBRARY_DB`, and `thinker probe`, `thinker check` and the whisper digest ran the program it names; `thinker set`
+  ran its proof with the interpreter named in an `INSTALL_RECORD` lying there. Now both come from the installed brain's own
+  folder only, or from the folder of a database attached to it with `install.sh --attach-db`.
+  **If you keep a second brain that has its own thinker,** pointing your one install at it with `--db` or
+  `WIZARD_LIBRARY_DB` no longer uses that thinker, and `thinker set` refuses there. Recall and store are not affected. Use
+  the second brain's own `voidloom`, for its scheduled jobs too. For a single `thinker` command it is enough to set
+  `VOIDLOOM_INSTALL_ROOT` to that brain's folder; do not export it, because other verbs then look for that brain's settings.
+- **Attaching a database somebody gave you does not take over its thinker.** `install.sh --attach-db` asks the question, or
+  takes `--thinker`. A `THINKER_RECORD` that came with the database is renamed (`THINKER_RECORD.before-attach-...`) and kept.
 - **A model loaded by name is the downloaded model.** The model libraries take a folder of the same name in the current
   folder instead, if there is one; Voidloom now loads from a place where there is none.
 

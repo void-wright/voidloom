@@ -144,6 +144,11 @@
      "path": "${ATTACH_PREIMAGE}",
      "kind": "file",
      "why": "the pre-image written BESIDE the brain via sqlite3 backup() before the migrator touches it -- never cp"
+    },
+    {
+     "path": "${DB_DIR}/THINKER_RECORD.before-attach-*",
+     "kind": "file",
+     "why": "a THINKER_RECORD found beside a brain attached for the first time, when this run was given no answer: renamed, kept, never used"
     }
    ]
   },

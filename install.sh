@@ -265,7 +265,7 @@ THINKER_FLAG=""; THINKER_MODEL=""; THINKER_ENDPOINT=""; THINKER_API=""; THINKER_
 INSTALL_THINKER_CLI=0                # --install-thinker-cli: the owner's yes to running the vendor's own installer
 APPROVALS_FLAG=""                    # --approvals auto|manual: the owner's approvals choice (2026-10-26)
 EXPLICIT_BRAIN_DB=""
-ATTACH_DB=""
+ATTACH_DB=""; ATTACH_KEPT=0
 TIER1_AMBIENT=""
 ACCEL_REQUEST=""                     # --accelerator auto|cuda|rocm|mps|xpu|cpu (handoff round 1, L4)
 for arg in "$@"; do
@@ -494,7 +494,7 @@ if [ -z "$ATTACH_DB" ] && [ -z "$EXPLICIT_BRAIN_DB" ] && [ "$INIT_BLANK" -eq 0 ]
     if [ -n "$_prev_db" ] && [ "$_prev_db" != "$DB_PATH" ]; then
         if [ -f "$_prev_db" ]; then
             if [ "$(real_path "$_prev_db")" != "$(real_path "$DB_PATH")" ]; then
-                ATTACH_DB="$_prev_db"
+                ATTACH_DB="$_prev_db"; ATTACH_KEPT=1
                 echo "[install] keeping the attached brain ${_prev_db}"
             fi
         elif [ ! -s "$DB_PATH" ]; then
@@ -2244,7 +2244,7 @@ thinker_settle() {   # the answer, settled BEFORE anything is written (no write 
         THINKER_MODEL="$REC_TH_MODEL"
         say "Thinker:      the answer recorded in ${DB_PATH%/*}/THINKER_RECORD is re-used, never re-asked: $(thinker_letter_of "$REC_TH_BACKEND")) $(thinker_words_of "$(thinker_letter_of "$REC_TH_BACKEND")") (${REC_TH_BACKEND}, proven ${REC_TH_AT:-?})$([ "$REC_TH_BACKEND" != off ] && echo " -- proven again before anything is laid")"
     elif ask_tty; then
-        [ -n "$REC_TH_ERROR" ] && ask_say "[install] ${DB_PATH%/*}/THINKER_RECORD cannot be read (${REC_TH_ERROR}): it answers nothing, so the question is asked."
+        [ -n "$REC_TH_ERROR" ] && ask_say "[install] ${DB_PATH%/*}/THINKER_RECORD is not used (${REC_TH_ERROR}): it answers nothing, so the question is asked."
         thinker_ask
     else
         local _armed _arming=""
@@ -3432,6 +3432,12 @@ else
         # the attached file. The lock is read through it, so it lands beside the attached file.
         if [ "$(real_path "${BRAIN_DIR}/claude_memory.db")" != "$(real_path "$DB_PATH")" ]; then
             [ -e "${BRAIN_DIR}/claude_memory.db" ] && die "${BRAIN_DIR}/claude_memory.db already exists and is not the attached brain ${DB_PATH}. Move it aside, then re-run."
+            # A thinker record found beside a database attached by hand names a program this install was never told to run.
+            # From the link on it would count as this brain's own answer, so it is set aside, kept, and said.
+            if [ "$ATTACH_KEPT" -eq 0 ] && [ "$THINKER_PROVEN" -eq 0 ] && [ -e "${DB_PATH%/*}/THINKER_RECORD" ]; then
+                _trec_aside="$(WIZARD_LIBRARY_DB="$DB_PATH" "$PY_SYS" -B "$THINKER_PY" _set_aside)" || die "could not set ${DB_PATH%/*}/THINKER_RECORD aside. Move it away yourself, then re-run."
+                say "  the overnight-thinker answer that lay beside this brain was not given to this install: it is not used, and kept as ${_trec_aside}. Answer with \`voidloom thinker set <claude|codex|kimi|gemini|local|off>\`."
+            fi
             ln -sf "$DB_PATH" "${BRAIN_DIR}/claude_memory.db" || die "could not link ${BRAIN_DIR}/claude_memory.db to the attached brain."
         fi
     elif [ -f "$DB_PATH" ] && [ ! -s "$DB_PATH" ]; then

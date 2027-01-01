@@ -101,7 +101,7 @@ def _unit_exec(w, method):
     assert ex == "organs/gap_mapping.py --research --method claude_cli --max-gaps 5 {DB}", ex   # byte for byte
     argv = ex.replace("{DB}", str(w.db)).split()
     argv[argv.index("--method") + 1] = method
-    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR", "LANG") if k in os.environ}
+    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR", "LANG") if k in os.environ}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     p = subprocess.run([sys.executable, "-B", str(ROOT / argv[0])] + argv[1:], capture_output=True, text=True,
                        env=env, timeout=300, cwd=str(w.brain))

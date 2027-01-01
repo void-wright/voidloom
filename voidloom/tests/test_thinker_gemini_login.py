@@ -55,7 +55,7 @@ def w(monkeypatch):
 
 
 def login_in_pty(extra_env=None, args=()):
-    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR", "LANG") if k in os.environ}
+    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR", "LANG") if k in os.environ}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["TERM"] = "xterm"
     env.update(extra_env or {})
@@ -168,7 +168,7 @@ def test_without_a_terminal_it_refuses(w):
     G.make_fake_agy(w.bin, log=str(w.log))
     p = subprocess.run([sys.executable, "-B", str(THINKER_PY), "login", "gemini"], stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, start_new_session=True, timeout=60,
-                       env={k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR")})
+                       env={k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR")})
     assert p.returncode == 2 and "needs a terminal" in p.stdout, (p.stdout, p.stderr)
 
 

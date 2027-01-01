@@ -295,6 +295,52 @@ def record_path() -> Path:
     return brain_dir() / RECORD_NAME
 
 
+def _own_folders() -> List[str]:
+    """The folders whose THINKER_RECORD may name a program for this process (real paths): the install this code belongs
+    to, the install VOIDLOOM_INSTALL_ROOT names, and for each of them the folder of a database ATTACHED to it -- by the
+    link the installer lays at <root>/claude_memory.db, or by `db=` in <root>/INSTALL_RECORD."""
+    here = Path(__file__).resolve().parent
+    roots = [here.parent if here.name == "organs" else here]
+    try:
+        roots.append(voidloom_env.acting_root())
+    except (ValueError, OSError):
+        pass                                            # a value that is no absolute path names no install
+    out = []
+    for root in roots:
+        out.append(os.path.realpath(str(root)))
+        link = root / "claude_memory.db"
+        if link.is_symlink():
+            out.append(os.path.dirname(os.path.realpath(str(link))))
+        db = _install_record_value(root, "db")
+        if os.path.isabs(db):
+            out.append(os.path.dirname(os.path.realpath(db)))
+    return out
+
+
+def _install_record_value(root: Path, key: str) -> str:
+    """One `key=value` of <root>/INSTALL_RECORD; '' when there is none."""
+    v = ""
+    try:
+        for line in (root / "INSTALL_RECORD").read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith(key + "="):
+                v = line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return v
+
+
+def foreign_record_refusal() -> str:
+    """'' when the brain in use is this install's own, else why its THINKER_RECORD is not used. A database somebody names
+    is data: the record beside it names a program (or a server the memories would go to), and its checksum has no key, so
+    whoever made the folder chose them."""
+    d = os.path.realpath(str(brain_dir()))
+    if d in _own_folders():
+        return ""
+    return ("the THINKER_RECORD beside %s belongs to another install, and it names what to run: it is not used. Run that "
+            "install's own `voidloom thinker`, or, if that brain is yours, set VOIDLOOM_INSTALL_ROOT=%s for this one "
+            "command" % (os.environ.get("WIZARD_LIBRARY_DB", "").strip() or d, d))
+
+
 def log_path() -> Path:
     return brain_dir() / LOG_NAME
 
@@ -583,8 +629,13 @@ def parse_record(data: bytes) -> Dict[str, str]:
 
 
 def read_record(path: Optional[Path] = None) -> Optional[Dict[str, str]]:
-    """None when there is no record (nobody has answered); RecordError when it is torn or edited."""
+    """None when there is no record (nobody has answered); RecordError when it is torn or edited, or when it lies beside a
+    database of another install. With `path` the caller only reads what a record says and runs nothing it names."""
     p = Path(path) if path else record_path()
+    if path is None and p.exists():
+        refusal = foreign_record_refusal()
+        if refusal:
+            raise RecordError(refusal)
     try:
         data = p.read_bytes()
     except FileNotFoundError:
@@ -3368,17 +3419,11 @@ def default_env_file() -> str:
 
 
 def units_python() -> List[str]:
-    """The interpreter the units run: INSTALL_RECORD's interpreter= when present, else the packaged units' own
-    `/usr/bin/env python3` (resolved by the unit's PATH, i.e. the env file's PATH= line -- not this shell's)."""
-    try:
-        for line in (brain_dir() / "INSTALL_RECORD").read_text(encoding="utf-8").splitlines():
-            if line.startswith("interpreter="):
-                v = line.split("=", 1)[1].strip()
-                if v:
-                    return [v]
-    except OSError:
-        pass
-    return ["/usr/bin/env", "python3"]
+    """The interpreter the units run: interpreter= in the INSTALL_RECORD of the install in use when present, else the
+    packaged units' own `/usr/bin/env python3` (resolved by the unit's PATH, i.e. the env file's PATH= line -- not this
+    shell's). Never the INSTALL_RECORD beside a database somebody names: this is a program that gets run."""
+    v = _install_record_value(voidloom_env.acting_root(), "interpreter")
+    return [v] if v else ["/usr/bin/env", "python3"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -3391,6 +3436,10 @@ def _env(status: str, code: str, data: Any, rc: int, human: str) -> Dict[str, An
 def cmd_set(a) -> Dict[str, Any]:
     cat = load_catalog()
     rp = record_path()
+    # the installer records the answer for a brain it is attaching BEFORE it lays the link that makes it this install's
+    refusal = "" if a.source == "installer" else foreign_record_refusal()
+    if refusal:
+        return _env("refused", "thinker_foreign_brain", {"message": refusal}, 2, "Refused: %s. Nothing was recorded." % refusal)
     before = rp.read_bytes() if rp.exists() else None
     try:
         prev = read_record()
@@ -4462,7 +4511,8 @@ def health_line(rep: Optional[Dict[str, Any]] = None) -> str:
     rep = rep or status_report()
     b = rep.get("backend")
     if rep.get("record_error"):
-        return "thinker: RECORD REFUSED (%s) -- re-run `voidloom thinker set`" % rep["record_error"]
+        return "thinker: RECORD REFUSED (%s)%s" % (rep["record_error"], "" if foreign_record_refusal() else
+                                                   " -- re-run `voidloom thinker set`")
     if b == "unset":
         return "thinker: not chosen yet -- nothing thinks overnight until the owner answers (`voidloom thinker set`)"
     if b == "off":
@@ -4760,8 +4810,22 @@ def run(argv: Optional[List[str]] = None) -> Dict[str, Any]:
     return _env("error", "thinker_usage", {}, 2, "unknown thinker verb")
 
 
+def set_aside_foreign_record() -> str:
+    """install.sh, attaching a brain for the first time with no answer given: the record that came with that brain is
+    renamed beside itself before the brain becomes this install's own. Returns the new path ('' when there is none)."""
+    p = record_path()
+    if not p.exists() or not foreign_record_refusal():
+        return ""
+    to = p.with_name("%s.before-attach-%s" % (RECORD_NAME, _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")))
+    os.rename(str(p), str(to))
+    return str(to)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["_set_aside"]:
+        print(set_aside_foreign_record())
+        return 0
     if argv[:1] == ["_probe"]:
         a = build_parser().parse_args(argv)
         return cmd_probe_internal(a)

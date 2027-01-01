@@ -98,7 +98,8 @@ class TestDreamLlmFailureIsVisible(unittest.TestCase):
                     if k not in ("WIZARD_LIBRARY_DB", "WIZARD_LIBRARY_HOME", "VOIDLOOM_ENV_DIR", "WIZARD_ENV_FILE", "PYTHONPATH",
                                  "CLAUDE_CODE_OAUTH_TOKEN", "TMPDIR")}
         self.env.update({"HOME": str(self.home), "PATH": str(fakebin) + ":/usr/local/bin:/usr/bin:/bin",
-                         "PYTHONDONTWRITEBYTECODE": "1", "WIZARD_LIBRARY_DB": str(self.tmp / "claude_memory.db")})
+                         "PYTHONDONTWRITEBYTECODE": "1", "WIZARD_LIBRARY_DB": str(self.tmp / "claude_memory.db"),
+                         "VOIDLOOM_INSTALL_ROOT": str(self.tmp)})
         rec = subprocess.run([sys.executable, "-B", str(ORGANS / "thinker.py"), "set", "claude", "--probe-env",
                               "direct", "--answered-by", "test"], capture_output=True, text=True, env=self.env,
                              timeout=120)

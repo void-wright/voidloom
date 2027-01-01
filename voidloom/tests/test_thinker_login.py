@@ -66,7 +66,7 @@ def _read_until(fd, token, secs=30):
 def login_in_pty(backend, answers, extra=()):
     """Run `thinker.py login <backend>` on a pseudo-terminal, typing each answer at its prompt.
     Returns (rc, transcript)."""
-    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR", "LANG") if k in os.environ}
+    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR", "LANG") if k in os.environ}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     pid, fd = pty.fork()
     if pid == 0:
@@ -153,7 +153,7 @@ def test_without_a_terminal_it_refuses(w):
     _kimi(w)
     p = subprocess.run([sys.executable, "-B", str(THINKER_PY), "login", "kimi"], stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, start_new_session=True, timeout=60,
-                       env={k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR")})
+                       env={k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR")})
     assert p.returncode == 2 and "needs a terminal" in p.stdout, (p.stdout, p.stderr)
     assert "never run it for them" in p.stdout
 

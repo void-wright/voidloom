@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T07:37:45Z from the working tree whose HEAD was `d2758ac`
+> Generated 2027-01-01T07:49:41Z from the working tree whose HEAD was `2bc9c17`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -12,14 +12,14 @@
 
 | | |
 |---|---|
-| files tracked | 586 |
-| files hashed | 586 |
-| total bytes | 12481208 |
+| files tracked | 587 |
+| files hashed | 587 |
+| total bytes | 12496924 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5096153 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5099618 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -86,7 +86,7 @@
 | `organs/sleep_loop.py` | 116808 | `b9ec78f6fa76df36` |
 | `organs/temporal_edges.py` | 108233 | `ce894926dafd9dee` |
 | `organs/temporal_rerank.py` | 22794 | `5de01bfecc1c893e` |
-| `organs/thinker.py` | 297179 | `9f9654f2821036ff` |
+| `organs/thinker.py` | 300644 | `62a626b401f50ecb` |
 | `organs/thinker_get.py` | 13938 | `d0a12a6de2c25ac8` |
 | `organs/thinkers.json` | 29507 | `a61e134ef3e14c5d` |
 | `organs/tier_set.py` | 67623 | `7c53816a223f4fb9` |
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  299 files, 4118769 bytes
+### `voidloom` — The CLI facade  ·  300 files, 4128325 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -127,7 +127,7 @@
 | `voidloom/cli.py` | 211259 | `c3327fcf9b7a4e1b` |
 | `voidloom/tests/__init__.py` | 29 | `c00b7e2467584fad` |
 | `voidloom/tests/_owned_brain.py` | 4509 | `e550d2b14985ecb6` |
-| `voidloom/tests/_thinker_fakes.py` | 15135 | `d63b82c100143add` |
+| `voidloom/tests/_thinker_fakes.py` | 15314 | `7fad99c00a3b061e` |
 | `voidloom/tests/_thinker_gemini_fake.py` | 10414 | `f573c49ac6eaa4f5` |
 | `voidloom/tests/_wall_brain.py` | 12316 | `2e6ad565255fb0bf` |
 | `voidloom/tests/conftest.py` | 10411 | `37a08850c815bed6` |
@@ -150,6 +150,7 @@
 | `voidloom/tests/harness/run_all.py` | 5792 | `ecc5b27cfa5dc5e6` |
 | `voidloom/tests/test_a_centroid_is_not_embedding_work.py` | 3458 | `6b755695078e137d` |
 | `voidloom/tests/test_a_damaged_row_stops_nothing.py` | 2884 | `012ee5647ea4b895` |
+| `voidloom/tests/test_a_named_database_names_no_program.py` | 9162 | `70fba30c0456c2a5` |
 | `voidloom/tests/test_a_stamp_is_not_a_lock.py` | 18151 | `1731132406a31c22` |
 | `voidloom/tests/test_accelerator_table.py` | 49518 | `e0d1594d990b4ec3` |
 | `voidloom/tests/test_affect_lighthouse_ddl_names_r2.py` | 1029 | `24af95d79420d7eb` |
@@ -197,7 +198,7 @@
 | `voidloom/tests/test_doctor_prints_the_peft_pin.py` | 1177 | `db4cec867d98158d` |
 | `voidloom/tests/test_doctor_reads_what_recall_reads.py` | 6252 | `74356844036b7db2` |
 | `voidloom/tests/test_dream_lane_r3.py` | 10718 | `f8ca59901150588f` |
-| `voidloom/tests/test_dream_llm_failure_visible.py` | 15794 | `7440124ff17966ea` |
+| `voidloom/tests/test_dream_llm_failure_visible.py` | 15859 | `9aaff66cf05fd4fe` |
 | `voidloom/tests/test_dream_night_names_a_failed_phase.py` | 4635 | `2cb86bc5d89a620b` |
 | `voidloom/tests/test_dream_reply_echo_rN.py` | 4705 | `3cebd7d9a1a64b27` |
 | `voidloom/tests/test_dream_reply_shape_r3.py` | 12184 | `b8e755651a0f7ae8` |
@@ -361,7 +362,7 @@
 | `voidloom/tests/test_thinker_canary_findings.py` | 7713 | `57db3cddbb1a64b2` |
 | `voidloom/tests/test_thinker_command_template.py` | 17563 | `055ea278355330a4` |
 | `voidloom/tests/test_thinker_credential_resolver.py` | 8950 | `c81d050cd2245f4f` |
-| `voidloom/tests/test_thinker_gemini_login.py` | 9590 | `89f6cba85d8d42cb` |
+| `voidloom/tests/test_thinker_gemini_login.py` | 9640 | `0b3ccce5e47ace0e` |
 | `voidloom/tests/test_thinker_gemini_r1fix.py` | 12644 | `6c0bfab35c2c6f94` |
 | `voidloom/tests/test_thinker_gemini_seam.py` | 27117 | `5b3e15ed23d3cc45` |
 | `voidloom/tests/test_thinker_get_catalog.py` | 8728 | `43fec79c4b0992a9` |
@@ -369,7 +370,7 @@
 | `voidloom/tests/test_thinker_get_gemini.py` | 5376 | `448137b1571ae419` |
 | `voidloom/tests/test_thinker_instruction_free.py` | 7990 | `847e46da3e881577` |
 | `voidloom/tests/test_thinker_iteration2.py` | 9714 | `47a33449ad5b4d41` |
-| `voidloom/tests/test_thinker_login.py` | 8268 | `79f635a9485f9a27` |
+| `voidloom/tests/test_thinker_login.py` | 8318 | `b6ce6dc9f906796f` |
 | `voidloom/tests/test_thinker_m13_host_units.py` | 11078 | `5bf31391bbad5915` |
 | `voidloom/tests/test_thinker_off_unconfigured_r2.py` | 7308 | `04f59ff75839bd40` |
 | `voidloom/tests/test_thinker_organ_parsers.py` | 14223 | `9c4a6df4f5f9aa0d` |
@@ -379,9 +380,9 @@
 | `voidloom/tests/test_thinker_r3_http_deadline.py` | 6299 | `3b439148af3ba19a` |
 | `voidloom/tests/test_thinker_r3_screen_v7.py` | 11191 | `1b38c5e7a49e15e1` |
 | `voidloom/tests/test_thinker_r3_unit_readers.py` | 7587 | `2ddc04384e1e2c71` |
-| `voidloom/tests/test_thinker_record_and_set.py` | 14419 | `9aef7b2286d77a90` |
+| `voidloom/tests/test_thinker_record_and_set.py` | 14444 | `0306c9713d382856` |
 | `voidloom/tests/test_thinker_reply_screen_r2.py` | 18640 | `9759e38eb995f67b` |
-| `voidloom/tests/test_thinker_retirements.py` | 15082 | `b0e1129c3dec6856` |
+| `voidloom/tests/test_thinker_retirements.py` | 15107 | `15d1d0fe10340ffa` |
 | `voidloom/tests/test_thinker_round2_low_items.py` | 18263 | `d4339cf3c29eeb17` |
 | `voidloom/tests/test_thinker_seam_gate.py` | 10470 | `425d70e90f7d4f91` |
 | `voidloom/tests/test_thinker_text_posture_max_turns_rN.py` | 8768 | `db67f4527eee0cd6` |
@@ -462,7 +463,7 @@
 | `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
-### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1031939 bytes
+### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1032446 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -480,7 +481,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160647 | `e394c1529e98eaa4` |
+| `install/lay_manifest.json` | 160921 | `f53136e638f69053` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -489,7 +490,7 @@
 | `install/tier1_probe.py` | 46426 | `2bb3012d78a2dca5` |
 | `install/wire_persona.ps1` | 8937 | `dbe5d53cd295b4fc` |
 | `install/wire_persona.sh` | 11581 | `74fd1142dfb545e3` |
-| `install/write_set.json` | 34514 | `a07fdb74b5b49bb0` |
+| `install/write_set.json` | 34747 | `9ff7a1fa78f10561` |
 
 ### `seed` — Starter memories + schema-only blank DB  ·  4 files, 742004 bytes
 
@@ -623,7 +624,7 @@
 | `tools/release_check.py` | 8916 | `398fa2b30641904f` |
 | `tools/token_doctor.py` | 10771 | `daa32e1e692b4ea7` |
 
-### `docs` — Documentation  ·  12 files, 231580 bytes
+### `docs` — Documentation  ·  12 files, 231671 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -634,18 +635,18 @@
 | `docs/LAYOUT.md` | 8372 | `95b7b5fa4f02f1d6` |
 | `docs/ONBOARDING_GUIDE.md` | 58084 | `602f4de3f1bdb899` |
 | `docs/OVERNIGHT_THINKER_SETUP.md` | 32195 | `a13b9c6016b7daf5` |
-| `docs/PACKAGE_MANIFEST.md` | 45110 | (self -- not pinnable) |
+| `docs/PACKAGE_MANIFEST.md` | 45201 | (self -- not pinnable) |
 | `docs/PERSONA_FORGE.md` | 12359 | `ddff9923016d7145` |
 | `docs/RESTORE_MANIFEST.md` | 9212 | `02f030f64af73d0a` |
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 521170 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 523267 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 75193 | `253c6d3fa88d71e5` |
+| `CHANGELOG.md` | 76471 | `d531ad7a49042afd` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
@@ -653,7 +654,7 @@
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31707 | `908938e43eae1038` |
 | `SECURITY.md` | 3767 | `6b51f123ce44f8c0` |
-| `install.sh` | 365242 | `85126c251cd0c2d1` |
+| `install.sh` | 366061 | `475181a0c5dd1bb8` |
 | `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 
 ### `.github` —   ·  9 files, 20965 bytes

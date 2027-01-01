@@ -261,7 +261,7 @@ def test_doctor_and_digest_carry_the_thinker_line(w, monkeypatch):
     assert r2["thinker"]["checked"] is False, "a digest of another database probed the owner's thinker"
     # doctor, through the CLI, with the organs laid in the brain the way an install lays them
     (w.brain / "organs").symlink_to(ROOT / "organs")
-    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "TMPDIR") if k in os.environ}
+    env = {k: os.environ[k] for k in ("HOME", "PATH", "WIZARD_LIBRARY_DB", "VOIDLOOM_INSTALL_ROOT", "TMPDIR") if k in os.environ}
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(ROOT))
     p = subprocess.run([sys.executable, "-B", "-m", "voidloom", "doctor", "--json"], capture_output=True, text=True,
                        env=env, timeout=300, cwd=str(w.root))

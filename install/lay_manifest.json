@@ -7,29 +7,29 @@
   ],
   "counts": {
    "by_component": {
-    "core": 568,
+    "core": 569,
     "council": 6,
     "forge": 12
    },
    "by_platform": {
-    "all": 523,
+    "all": 524,
     "posix": 60,
     "windows": 3
    },
    "by_root": {
     "brain": 268,
     "home": 2,
-    "null": 297,
+    "null": 298,
     "skills": 19
    }
   },
-  "derived_at_head": "d2758ac",
+  "derived_at_head": "2bc9c17",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
-  "entries": 586,
+  "entries": 587,
   "not_laid": {
    "declared": {
     "voidloom/tests/": {
-     "count": 286,
+     "count": 287,
      "reason": "the package's test suite is a CHECKOUT surface: it derives its population from `git ls-files` and skips or refuses outside a checkout, so it is run from the package, never from a laid brain; and its gate files necessarily carry the needles and planted faults they gate. Runtime self-tests live in organs/."
     }
    },
@@ -46,7 +46,7 @@
     "install.sh",
     "uninstall.sh"
    ],
-   "total": 297
+   "total": 298
   },
   "platforms": [
    "all",
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 75193,
+   "bytes": 76471,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "253c6d3fa88d71e5502589b05758d0d39e4181f298db3e6ce86231fe3a02350e",
+   "sha256": "d531ad7a49042afdff83cc3c3431a85c633ca1a12d31660496df5b32a2c9cd5c",
    "src": "CHANGELOG.md"
   },
   {
@@ -907,13 +907,13 @@
    "src": "hooks/voidloom_signoff.py"
   },
   {
-   "bytes": 365242,
+   "bytes": 366061,
    "component": "core",
    "dst": null,
    "exec": true,
    "platform": "posix",
    "root": null,
-   "sha256": "85126c251cd0c2d1e3130480555f4487d811a13f5059774933e7bbdd8810bac9",
+   "sha256": "475181a0c5dd1bb85bd2ae35f9b30af14604fe036924706fde7dabd33b821665",
    "src": "install.sh"
   },
   {
@@ -1147,13 +1147,13 @@
    "src": "install/wire_persona.sh"
   },
   {
-   "bytes": 34514,
+   "bytes": 34747,
    "component": "core",
    "dst": "install/write_set.json",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "a07fdb74b5b49bb05a3477506f35927c6b7479e07111f7d2e041f8a9b463c0ee",
+   "sha256": "9ff7a1fa78f1056139bdce215f04b2a483948cd2fb8250b24e20c5cac89162dc",
    "src": "install/write_set.json"
   },
   {
@@ -2217,13 +2217,13 @@
    "src": "organs/temporal_rerank.py"
   },
   {
-   "bytes": 297179,
+   "bytes": 300644,
    "component": "core",
    "dst": "organs/thinker.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "9f9654f2821036ff06d3c56807fd8a8b810888ad6de361f808800066bfe44307",
+   "sha256": "62a626b401f50ecb97fb1079fb2652a5b618e1b87af1ba824018f571653ef7d6",
    "src": "organs/thinker.py"
   },
   {
@@ -3067,13 +3067,13 @@
    "src": "voidloom/tests/_owned_brain.py"
   },
   {
-   "bytes": 15135,
+   "bytes": 15314,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "d63b82c100143add33f7406e9de3c3c129970928849366363085fa41dafad25b",
+   "sha256": "7fad99c00a3b061ee36bf7aa716b9c5050b06f7df69eb23eb622fb9f49dd56f8",
    "src": "voidloom/tests/_thinker_fakes.py"
   },
   {
@@ -3295,6 +3295,16 @@
    "root": null,
    "sha256": "012ee5647ea4b895cc96f2971c590ec1ef060d3b37e2150fb8a44199dc2d78d7",
    "src": "voidloom/tests/test_a_damaged_row_stops_nothing.py"
+  },
+  {
+   "bytes": 9162,
+   "component": "core",
+   "dst": null,
+   "exec": false,
+   "platform": "all",
+   "root": null,
+   "sha256": "70fba30c0456c2a547853ef2f0b3b4ca5ae3480160163fd08dbd24c37c9048d9",
+   "src": "voidloom/tests/test_a_named_database_names_no_program.py"
   },
   {
    "bytes": 18151,
@@ -3767,13 +3777,13 @@
    "src": "voidloom/tests/test_dream_lane_r3.py"
   },
   {
-   "bytes": 15794,
+   "bytes": 15859,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "7440124ff17966eaaedebb11095abfdb23581d175f67f18a4cbbf8fe5d289df7",
+   "sha256": "9aaff66cf05fd4fe77d5653491df6f9b223b1a9bfc00362ab325c68d8c4f0ad5",
    "src": "voidloom/tests/test_dream_llm_failure_visible.py"
   },
   {
@@ -5407,13 +5417,13 @@
    "src": "voidloom/tests/test_thinker_credential_resolver.py"
   },
   {
-   "bytes": 9590,
+   "bytes": 9640,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "89f6cba85d8d42cb7eec4fa7238889087e94dd5d3b28d6c2aa460aba887842fc",
+   "sha256": "0b3ccce5e47ace0ec784d351e1131fecb76839fb07ebf4b46887a202d8988b05",
    "src": "voidloom/tests/test_thinker_gemini_login.py"
   },
   {
@@ -5487,13 +5497,13 @@
    "src": "voidloom/tests/test_thinker_iteration2.py"
   },
   {
-   "bytes": 8268,
+   "bytes": 8318,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "79f635a9485f9a273ca15fd49f09ef3711b4ffc0d928696b2bf26fdefb3dc8e5",
+   "sha256": "b6ce6dc9f906796f684a61af1074b7c5827ed3b30eb3c4cc98983ab1a782bb85",
    "src": "voidloom/tests/test_thinker_login.py"
   },
   {
@@ -5587,13 +5597,13 @@
    "src": "voidloom/tests/test_thinker_r3_unit_readers.py"
   },
   {
-   "bytes": 14419,
+   "bytes": 14444,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "9aef7b2286d77a906c83bced77d9f9d42852083c9904b83ddd6bd332fcfd3705",
+   "sha256": "0306c9713d3828560015af486c05745c133bb4ea408e1d6686ccc3c774157dda",
    "src": "voidloom/tests/test_thinker_record_and_set.py"
   },
   {
@@ -5607,13 +5617,13 @@
    "src": "voidloom/tests/test_thinker_reply_screen_r2.py"
   },
   {
-   "bytes": 15082,
+   "bytes": 15107,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "b0e1129c3dec6856465c65b66c7e563dad2a86697dc2d95710e09da90dbf7d4a",
+   "sha256": "15d1d0fe10340ffa8d43d350472d4e9d34b08f4cf3ba69e9f9d20f160d605ca4",
    "src": "voidloom/tests/test_thinker_retirements.py"
   },
   {

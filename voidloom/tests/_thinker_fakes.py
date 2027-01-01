@@ -295,6 +295,8 @@ def world(monkeypatch, root):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("WIZARD_LIBRARY_DB", str(brain / "claude_memory.db"))
+    # since 1.3.3 a record beside a NAMED database is not used: the tests speak for this invented brain as its install
+    monkeypatch.setenv("VOIDLOOM_INSTALL_ROOT", str(brain))
     monkeypatch.setenv("TMPDIR", str(home / "tmp"))
     monkeypatch.setenv("PATH", "%s:/usr/local/bin:/usr/bin:/bin" % bindir)
     monkeypatch.setattr(tempfile, "tempdir", None)
