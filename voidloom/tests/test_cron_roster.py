@@ -439,7 +439,7 @@ class TestTheOneTemplateRendersThePackagedBody(unittest.TestCase):
         for want in (("[Unit]", "After=default.target"), ("[Service]", "Nice=10"),
                      ("[Service]", "Environment=PATH=%s/.local/bin:/usr/local/bin:/usr/bin:/bin" % self.home)):
             self.assertIn(want, orl)
-        self.assertFalse(any(k.startswith(("EnvironmentFile=", "WorkingDirectory=", "TimeoutStartSec=")) for _s, k in orl),
+        self.assertFalse(any(k.startswith(("EnvironmentFile=", "TimeoutStartSec=")) for _s, k in orl),
                          "organ-run-log gained a line the packaged unit does not carry: %s" % sorted(orl))
         self.assertIn(("[Timer]", "RandomizedDelaySec=30"), unit_directives(bodies["organ-run-log.timer"]))
 

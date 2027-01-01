@@ -434,6 +434,7 @@ class TestForceCpuInstallsTheCpuTorch(_Scratch):
     FAKE = r'''#!/bin/sh
 # fake venv python: $STATE holds the torch build ("absent" | "cuda <v>" | "cpu <v>"); every call is logged to $LOG
 echo "$*" >> "$LOG"
+[ "$1" = "-I" ] && shift                # isolated start (1.3.3): the same program without the current folder on its path
 if [ "$1" = "-" ]; then
     script="$(cat)"
     case "$script" in
