@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T07:50:27Z from the working tree whose HEAD was `8accd77`
+> Generated 2027-01-01T07:51:22Z from the working tree whose HEAD was `ed1481b`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 587 |
 | files hashed | 587 |
-| total bytes | 12499186 |
+| total bytes | 12499833 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -481,7 +481,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160921 | `177245b35c0a2301` |
+| `install/lay_manifest.json` | 160921 | `af4a0f9805f22fad` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -641,19 +641,19 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 523267 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 523914 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 76471 | `d531ad7a49042afd` |
+| `CHANGELOG.md` | 76986 | `87fd39f75c14a1e2` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31707 | `908938e43eae1038` |
-| `SECURITY.md` | 3767 | `6b51f123ce44f8c0` |
+| `SECURITY.md` | 3899 | `71290c1323ecac24` |
 | `install.sh` | 366061 | `475181a0c5dd1bb8` |
 | `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 

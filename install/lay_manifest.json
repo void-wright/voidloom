@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "8accd77",
+  "derived_at_head": "ed1481b",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 587,
   "not_laid": {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 76471,
+   "bytes": 76986,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "d531ad7a49042afdff83cc3c3431a85c633ca1a12d31660496df5b32a2c9cd5c",
+   "sha256": "87fd39f75c14a1e29d2d6df8a504461bf03378d61688546ce6e79461e6db6a09",
    "src": "CHANGELOG.md"
   },
   {
@@ -237,13 +237,13 @@
    "src": "README.md"
   },
   {
-   "bytes": 3767,
+   "bytes": 3899,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "6b51f123ce44f8c00c94f3590320b057e3c2676546ba56c4aef5f3a14891bb9a",
+   "sha256": "71290c1323ecac246bd0c7d4448601f191ff8ed310806ffd155cfa5c564d7202",
    "src": "SECURITY.md"
   },
   {

@@ -6,7 +6,7 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
-## [1.3.3] — 2026-12-31
+## [1.3.3] — RELEASE DATE: the owner sets it
 
 A security fix. Upgrade if you use Voidloom in folders whose files you did not write yourself, for example a project you
 cloned.
@@ -22,7 +22,9 @@ cloned.
 - **The code comes from the install, not from beside the database.** `--db <file>` and `WIZARD_LIBRARY_DB` name data. Up to
   1.3.2 the folder that file lay in was also searched for Voidloom's own modules, and searched first.
   If you run a clone of Voidloom against a brain installed elsewhere, the clone's own modules now answer, no longer the
-  ones lying beside that brain.
+  ones lying beside that brain. Such a clone can read the brain, but `store` refuses and `doctor` reports it unhealthy,
+  because the settings folder belongs to the installed copy. Use the installed `voidloom`, or set `VOIDLOOM_INSTALL_ROOT`
+  to the brain's folder for that command.
 - **A database you name brings no program with it.** Which program thinks overnight is written in a file
   `THINKER_RECORD` beside the brain. Up to 1.3.2 that file was also read beside a database named with `--db` or
   `WIZARD_LIBRARY_DB`, and `thinker probe`, `thinker check` and the whisper digest ran the program it names; `thinker set`
@@ -39,11 +41,11 @@ cloned.
 
 ### Changed
 
-- **A newly laid session hook reads `python3 -E <script>`.** `-E` makes Python ignore `PYTHONPATH` from its first step. An
-  entry an earlier release laid is **left as it is**, because Codex asks for your trust again when the text changes. The
-  fixed script protects an old entry too, except where `PYTHONPATH` has an empty or relative part. To get the new form:
-  `voidloom hooks uninstall --yes`, then `voidloom hooks install --platform claude --yes` (or `codex`, and then `/hooks`
-  in Codex to trust it).
+- **A newly laid session hook reads `python3 -E <script>`.** `-E` makes Python ignore `PYTHONPATH` from its first step (and
+  with it `PYTHONUTF8` and `PYTHONIOENCODING`, should you have set them for the hook). An entry an earlier release laid is
+  **left as it is**, because Codex asks for your trust again when the text changes. The fixed script protects an old entry
+  too, except where `PYTHONPATH` has an empty or relative part. To get the new form: `voidloom hooks uninstall --yes`, then
+  `voidloom hooks install --platform claude --yes` (or `codex`, and then `/hooks` in Codex to trust it).
 - **The fallback hook writer and `wire_persona` know an existing hook by its script**, so a second entry is not added
   when only the text around it differs.
 - **Windows:** `voidloom.cmd` and the launcher `install.ps1` writes no longer pass an inherited `PYTHONPATH` on, and no
@@ -56,6 +58,8 @@ cloned.
 - `python3 -m voidloom` typed by hand: Python looks in the current folder before Voidloom starts. Type `voidloom`.
 - A `PATH` whose empty or relative part comes first lets your shell itself find `voidloom` or `python3` in the current
   folder. Nothing Voidloom does can prevent that; keep such parts out of `PATH`.
+- On Windows, `cmd` itself looks for `voidloom` in the current folder first. Use PowerShell, or call it by its full path, in
+  folders you do not trust.
 
 ## [1.3.2] — 2026-12-24
 
