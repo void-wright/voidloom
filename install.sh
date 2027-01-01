@@ -4261,7 +4261,7 @@ if vectors == 0 and legacy == 0:
 env = dict(os.environ)
 env["PYTHONPATH"] = brain + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
 p = subprocess.run([sys.executable, "-c",
-                    "import sys, runpy; sys.path.pop(0); "
+                    "import sys; sys.path[:] = [p for p in sys.path if p]; import runpy; "
                     "runpy.run_module('voidloom', run_name='__main__', alter_sys=True)",
                     "recall", "--query", "voidloom brain memory", "--top-k", "3", "--json"],
                    capture_output=True, text=True, env=env, cwd=brain)

@@ -310,5 +310,162 @@ class TestTheShellPrograms(_Room):
                     self.assertNothingRan("%s %s" % (argv, more), p)
 
 
+class TestADatabaseIsDataOnly(_Room):
+    def test_the_code_beside_a_named_database_is_not_run(self):
+        """`--db <file>` in a folder that also holds `organs/` and `claude_memory.py`."""
+        db = self.foreign / "claude_memory.db"
+        shutil.copy2(str(self.brain / "claude_memory.db"), str(db))
+        self.addCleanup(db.unlink)
+        for argv in (["doctor", "--json"], ["status", "--json"], ["recall", "--query", "x", "--json"],
+                     ["approvals", "--json"], ["capabilities", "--json"], ["dream", "status", "--json"]):
+            for how in (["--db", str(db)], ["--db", "claude_memory.db"], None):
+                with self.subTest(argv=argv, how=how):
+                    p = self.run_there([str(self.launcher)] + (how or []) + argv,
+                                       self.env(WIZARD_LIBRARY_DB=None if how else str(db)))
+                    self.assertNothingRan("%s %s" % (how, argv), p)
+
+    def test_the_order(self):
+        code = ("import sys; sys.path.insert(0, %r); from voidloom import _paths; print(_paths.organ_dir(%r))"
+                % (str(self.brain), str(self.foreign / "claude_memory.db")))
+        p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, env=self.env())
+        self.assertEqual(p.stdout.strip(), str(self.brain / "organs"), p.stderr[-300:])
+
+
+class TestAModelNameIsNoFolder(unittest.TestCase):
+    """The model libraries take a folder `org/name` in the current folder in place of the model of that name."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "organs"))
+        self.addCleanup(sys.path.remove, str(ROOT / "organs"))
+        import own_path
+        self.guard = own_path.a_model_name_is_no_folder
+        self.addCleanup(os.chdir, os.getcwd())
+        self.dir = os.path.realpath(tempfile.mkdtemp(prefix="vl-model-name-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        os.chdir(self.dir)
+
+    def test_the_load_does_not_see_the_folder_and_steps_back(self):
+        os.makedirs("some-org/some-model")
+        self.assertTrue(os.path.isdir("some-org/some-model"))          # the control: here it is a folder
+        with self.guard("some-org/some-model"):
+            self.assertFalse(os.path.exists("some-org/some-model"))
+        self.assertEqual(os.getcwd(), self.dir)
+        with self.assertRaises(ValueError):
+            with self.guard("some-org/other"):                         # a second repository of the same organisation
+                self.assertFalse(os.path.exists("some-org/some-model"))
+                raise ValueError
+        self.assertEqual(os.getcwd(), self.dir)
+
+    def test_it_does_nothing_when_there_is_nothing(self):
+        for names in (("some-org/some-model",), (None, ""), (self.dir,)):
+            with self.guard(*names):
+                self.assertEqual(os.getcwd(), self.dir)
+
+    def test_every_load_by_name_is_guarded(self):
+        """Each call that hands a model name to a model library stands inside the guard."""
+        loaders = {"SentenceTransformer", "CrossEncoder", "from_pretrained", "pipeline"}
+        found, bare = 0, []
+        for f in sorted((ROOT / "organs").glob("*.py")) + sorted((ROOT / "install").glob("*.py")):
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+            inside = {id(c) for w in ast.walk(tree) if isinstance(w, ast.With)
+                      and any("a_model_name_is_no_folder" in ast.unparse(i.context_expr) for i in w.items)
+                      for c in ast.walk(w)}
+            for c in ast.walk(tree):
+                if isinstance(c, ast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) in loaders:
+                    found += 1
+                    if id(c) not in inside:
+                        bare.append("%s:%s %s" % (f.name, c.lineno, ast.unparse(c)[:80]))
+        self.assertGreaterEqual(found, 8)
+        self.assertEqual(bare, [])
+
+
+class TestWhatStartsByItself(unittest.TestCase):
+    def test_every_unit_stands_in_the_brain(self):
+        """A timer's job stands in the brain's own folder, and its program is named by its full path."""
+        units = sorted((ROOT / "cron").glob("*.service"))
+        self.assertGreater(len(units), 10)
+        for u in units:
+            lines = u.read_text(encoding="utf-8").splitlines()
+            self.assertIn("WorkingDirectory=%h/.claude/memory", lines, u.name)
+            for x in (l for l in lines if l.startswith("Exec")):
+                self.assertRegex(x, r"^Exec\w+=-?(/usr/bin/env python3 -u )?%h/|^Exec\w+=-?/", u.name)
+
+    def test_windows_by_reading(self):
+        """STATIC: nothing here ran on Windows."""
+        cmd = (ROOT / "voidloom" / "voidloom.cmd").read_text(encoding="utf-8")
+        ps1 = (ROOT / "install" / "install.ps1").read_text(encoding="utf-8-sig")
+        for name, text in (("voidloom.cmd", cmd), ("install.ps1", ps1)):
+            code = "\n".join(l for l in text.splitlines() if not re.match(r"\s*(rem|#)", l, re.I))
+            self.assertIn('set "NoDefaultCurrentDirectoryInExePath=1"', code, name)
+            self.assertNotIn("%PYTHONPATH%", code, name)
+            self.assertNotRegex(code, r"(%VL_PY%\"|python|py -3) -m voidloom %\*", name)
+            self.assertIn("sys.path[:]=[p for p in sys.path if p]; import runpy", code, name)
+
+
+#: starts of Python with `-c`, `-` or `-m`, which look in the current folder first, that carry neither `-I` nor the line
+#: `sys.path[:] = [p for p in sys.path if p]` before the first other import -- and why that is right
+KNOWN_STARTS = {
+    "uninstall.sh": (2, "`-m voidloom`, standing in the install's own folder: that is where the package is found"),
+    "install.sh": (2, "two lines of text a person reads (the plan, and the reason a venv could not be built)"),
+}
+
+
+class TestTheCensus(unittest.TestCase):
+    START = re.compile(r"""(?:\bpython3?|PY[A-Z_0-9]*\}?"?|"\$\{SIDECAR_PY:-\$PY_SYS\}")((?: -[A-Za-z]+)*?) (-c|-m|-)(?= |$)""")
+    CLEAN = "sys.path[:] = [p for p in sys.path if p]"
+
+    def test_shell(self):
+        open_, seen = {}, 0
+        files = [ROOT / "install.sh", ROOT / "uninstall.sh", ROOT / "voidloom" / "voidloom"]
+        for top in ("install", "cron", "capability", "tools"):
+            files += sorted((ROOT / top).rglob("*.sh"))
+        for f in files:
+            lines = f.read_text(encoding="utf-8").splitlines()
+            for n, line in enumerate(lines):
+                if line.lstrip().startswith("#") or re.match(r"\s*(say|warn|echo|die|printf) ", line):
+                    continue
+                for m in self.START.finditer(line):
+                    seen += 1
+                    near = "\n".join([line[m.end():]] + lines[n + 1:n + 3])
+                    if "I" in m.group(1).replace(" -", "") or self.CLEAN in near:
+                        continue
+                    open_.setdefault(str(f.relative_to(ROOT)), []).append("%d: %s" % (n + 1, line.strip()[:90]))
+        self.assertGreater(seen, 60)
+        self.assertEqual({k: len(v) for k, v in open_.items()}, {k: v[0] for k, v in KNOWN_STARTS.items()}, open_)
+
+    def test_python(self):
+        open_, seen = [], 0
+        for top in ("organs", "install", "capability", "hooks", "voidloom", "tools"):
+            for f in sorted((ROOT / top).glob("*.py")):
+                text = f.read_text(encoding="utf-8")
+                for node in ast.walk(ast.parse(text)):
+                    if not isinstance(node, ast.List) or len(node.elts) < 2:
+                        continue
+                    words = [e.value if isinstance(e, ast.Constant) else None for e in node.elts]
+                    first = ast.unparse(node.elts[0])
+                    if not re.search(r"executable|\bpy\b|vpy|interp|python", first) or not {"-c", "-m"} & set(words):
+                        continue
+                    seen += 1
+                    k = min(words.index(w) for w in ("-c", "-m") if w in words)
+                    if "-I" in words[:k]:
+                        continue
+                    name = ast.unparse(node.elts[k + 1]) if k + 1 < len(node.elts) else ""
+                    body = re.search(r"^ *%s = \(.*?^ *\S.*\)" % re.escape(name), text, re.M | re.S) if name.isidentifier() else None
+                    if body is None or self.CLEAN not in body.group(0):
+                        open_.append("%s:%d %s" % (f.name, node.lineno, ast.unparse(node)[:90]))
+        self.assertGreater(seen, 8)
+        self.assertEqual(open_, [])
+
+    def test_no_empty_part_is_put_on_pythonpath(self):
+        """`X + ":" + os.environ.get("PYTHONPATH", "")` leaves an empty part when nothing was inherited."""
+        bad = []
+        for top in ("organs", "install", "capability", "hooks", "voidloom", "tools"):
+            for f in sorted((ROOT / top).glob("*.py")):
+                for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                    if re.search(r"(pathsep|[\"']:[\"']) *\+ *(os\.)?env\w*\.get\([\"']PYTHONPATH[\"'], *[\"']{2}\)", line):
+                        bad.append("%s:%d" % (f.name, n))
+        self.assertEqual(bad, [])
+
+
 if __name__ == "__main__":
     unittest.main()

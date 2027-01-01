@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T04:05:25Z from the working tree whose HEAD was `d9fce72`
+> Generated 2027-01-01T04:10:23Z from the working tree whose HEAD was `a26368f`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 586 |
 | files hashed | 586 |
-| total bytes | 12461067 |
+| total bytes | 12473152 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  299 files, 4102060 bytes
+### `voidloom` — The CLI facade  ·  299 files, 4111112 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -227,7 +227,7 @@
 | `voidloom/tests/test_every_armed_unit_has_a_dry_run.py` | 5001 | `e49840549c10e78e` |
 | `voidloom/tests/test_export_names_unverified_text.py` | 8421 | `b637547ecac6f18a` |
 | `voidloom/tests/test_first_night_is_derived.py` | 10458 | `2b9b097840fdfcaf` |
-| `voidloom/tests/test_foreign_folder.py` | 18646 | `7765ea664393427b` |
+| `voidloom/tests/test_foreign_folder.py` | 27698 | `077d74cb85365e1f` |
 | `voidloom/tests/test_front_door_refusals.py` | 4916 | `1c2cf686f6e3efda` |
 | `voidloom/tests/test_fts_any_word.py` | 9287 | `7c6676405f55cef5` |
 | `voidloom/tests/test_fts_lone_punctuation_r2.py` | 962 | `f07d0702b995c511` |
@@ -480,7 +480,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160647 | `564f1a00a445219d` |
+| `install/lay_manifest.json` | 160647 | `bc9a4f65d6dbdda5` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -640,20 +640,20 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 517831 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 520864 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 72345 | `fbeb5bc420639303` |
+| `CHANGELOG.md` | 74994 | `361e8072d6292fcf` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `890316fc32672bf8` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31707 | `908938e43eae1038` |
-| `SECURITY.md` | 3320 | `e5ee56ddf42bce19` |
-| `install.sh` | 365198 | `09a25fe3b53825ca` |
+| `SECURITY.md` | 3672 | `2d62b5e5547409c7` |
+| `install.sh` | 365230 | `12a187d0582cd83f` |
 | `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 
 ### `.github` —   ·  9 files, 20965 bytes

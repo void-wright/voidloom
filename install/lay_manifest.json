@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "d9fce72",
+  "derived_at_head": "a26368f",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 586,
   "not_laid": {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 72345,
+   "bytes": 74994,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "fbeb5bc420639303ccf9f7ff277a23e725ca211aea0072b29dd9593dc8c8135c",
+   "sha256": "361e8072d6292fcf67063d34a164461a645dc5773200847aa84dcec2463dd634",
    "src": "CHANGELOG.md"
   },
   {
@@ -237,13 +237,13 @@
    "src": "README.md"
   },
   {
-   "bytes": 3320,
+   "bytes": 3672,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "e5ee56ddf42bce19a3712614aac0545eae84bb22365811ae74ab3a3d3f89135b",
+   "sha256": "2d62b5e5547409c7feb8c6fb10ff6d2fad6da5bef19d5cc54b0fdafb6c3ede70",
    "src": "SECURITY.md"
   },
   {
@@ -907,13 +907,13 @@
    "src": "hooks/voidloom_signoff.py"
   },
   {
-   "bytes": 365198,
+   "bytes": 365230,
    "component": "core",
    "dst": null,
    "exec": true,
    "platform": "posix",
    "root": null,
-   "sha256": "09a25fe3b53825ca92a387769a32f152624d6f9cae8132ee4d3279d1698a30bb",
+   "sha256": "12a187d0582cd83f9ac25fc3785c7e4cd1b8c0e5def3487b2e97faf756246420",
    "src": "install.sh"
   },
   {
@@ -4067,13 +4067,13 @@
    "src": "voidloom/tests/test_first_night_is_derived.py"
   },
   {
-   "bytes": 18646,
+   "bytes": 27698,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "7765ea664393427b02d5f88ba4b9c81c60629453b5d815e915f6144305759cda",
+   "sha256": "077d74cb85365e1ff68be507e6569651e46d82eab824b6eba1695abff9433a76",
    "src": "voidloom/tests/test_foreign_folder.py"
   },
   {

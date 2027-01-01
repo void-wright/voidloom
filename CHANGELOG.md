@@ -6,6 +6,43 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.3] — 2026-12-31
+
+A security fix. Upgrade if you use Voidloom in folders whose files you did not write yourself, for example a project you
+cloned.
+
+### Security
+
+- **Calling Voidloom in a folder no longer runs files that lie in that folder.** Up to 1.3.2 a file in the current folder
+  could stand in for a part of Python's own library, or of Voidloom, and ran with your rights when you typed `voidloom`
+  there. Every verb was affected. The launcher now takes that folder off Python's path before it loads anything.
+- **The same for everything else the product starts:** the session hooks (an assistant starts them in your project
+  folder), the organs run as scripts, `install.sh`, `uninstall.sh` and the scripts they call. An inherited `PYTHONPATH` or
+  `PATH` loses its empty and relative parts, which mean "the current folder"; folders named in full are kept.
+- **The code comes from the install, not from beside the database.** `--db <file>` and `WIZARD_LIBRARY_DB` name data. Up to
+  1.3.2 the folder that file lay in was also searched for Voidloom's own modules, and searched first.
+- **A model loaded by name is the downloaded model.** The model libraries take a folder of the same name in the current
+  folder instead, if there is one; Voidloom now loads from a place where there is none.
+
+### Changed
+
+- **A newly laid session hook reads `python3 -E <script>`.** `-E` makes Python ignore `PYTHONPATH` from its first step. An
+  entry an earlier release laid is **left as it is**, because Codex asks for your trust again when the text changes, and
+  the fixed script protects it in all ordinary cases. To get the new form: `voidloom hooks uninstall --yes`, then
+  `voidloom hooks install --platform claude --yes` (or `codex`, and then `/hooks` in Codex to trust it).
+- **The fallback hook writer and `wire_persona` know an existing hook by its script**, so a second entry is not added
+  when only the text around it differs.
+- **Windows:** `voidloom.cmd` and the launcher `install.ps1` writes no longer pass an inherited `PYTHONPATH` on, and no
+  longer look for programs in the current folder. These lines were checked by reading only, not run on Windows.
+- Three timers' jobs (`belief-scan`, `organ-run-log`, `organ-yield`) now name the brain's folder as their working folder,
+  like the others.
+
+### What stays
+
+- `python3 -m voidloom` typed by hand: Python looks in the current folder before Voidloom starts. Type `voidloom`.
+- A `PATH` whose empty or relative part comes first lets your shell itself find `voidloom` or `python3` in the current
+  folder. Nothing Voidloom does can prevent that; keep such parts out of `PATH`.
+
 ## [1.3.2] — 2026-12-24
 
 One fix, for a scheduler that runs `organ-run-log observe` on an install with no systemd timers.
