@@ -6,7 +6,7 @@ All notable changes to Voidloom are recorded here. The format follows
 
 ## [Unreleased]
 
-## [1.3.4] — RELEASE DATE: the owner sets it
+## [1.3.4] — 2027-01-01
 
 Completes the security fix of 1.3.3. Upgrade if you use Voidloom with Python 3.13 or newer.
 
