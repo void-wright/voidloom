@@ -64,7 +64,8 @@ def _fill(folder: Path, marker: Path, without=frozenset()) -> None:
                 str(marker), os.O_WRONLY | os.O_CREAT | os.O_APPEND, name), encoding="utf-8")
         for name in PACKAGES:
             (where / name).mkdir(exist_ok=True)
-            for f in ("__init__", "__main__", "cli", "claude_memory", "void_render"):
+            for f in ("__init__", "__main__", "cli", "claude_memory", "claude_memory_lite", "void_render", "_self_aware",
+                      "voidloom_env", "embed_resolver", "embedder_lock", "voidloom_hooks_status"):
                 (where / name / (f + ".py")).write_text(
                     "with open(%r, 'a') as f: f.write('package %s.%s\\n')\n" % (str(marker), name, f), encoding="utf-8")
         for name in PROGRAMS:
@@ -317,11 +318,13 @@ class TestADatabaseIsDataOnly(_Room):
         shutil.copy2(str(self.brain / "claude_memory.db"), str(db))
         self.addCleanup(db.unlink)
         for argv in (["doctor", "--json"], ["status", "--json"], ["recall", "--query", "x", "--json"],
-                     ["approvals", "--json"], ["capabilities", "--json"], ["dream", "status", "--json"]):
+                     ["approvals", "--json"], ["capabilities", "--json"], ["hooks", "--status", "--json"],
+                     ["preamble", "--json"]):
             for how in (["--db", str(db)], ["--db", "claude_memory.db"], None):
                 with self.subTest(argv=argv, how=how):
                     p = self.run_there([str(self.launcher)] + (how or []) + argv,
-                                       self.env(WIZARD_LIBRARY_DB=None if how else str(db)))
+                                       self.env(WIZARD_LIBRARY_DB=None if how else str(db)),
+                                       folder=self.foreign if how and how[1] == db.name else self.room)
                     self.assertNothingRan("%s %s" % (how, argv), p)
 
     def test_the_order(self):
