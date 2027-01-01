@@ -854,8 +854,8 @@ run_argv() { if [ "$DRY_RUN" -eq 1 ]; then echo "  DRY: $*"; else "$@"; fi; }
 # gate's first read of the brain (reference-host round, iteration 2) -- see
 # dryrun_sidecar_snapshot, just ahead of "THE INSTALL SHAPE".
 
-py_version() { "$1" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || echo "?"; }
-py_ge_310()  { "$1" -c 'import sys; raise SystemExit(0 if sys.version_info[:2] >= (3,10) else 1)' 2>/dev/null; }
+py_version() { "$1" -I -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || echo "?"; }
+py_ge_310()  { "$1" -I -c 'import sys; raise SystemExit(0 if sys.version_info[:2] >= (3,10) else 1)' 2>/dev/null; }
 is_system_python() { case "$1" in /usr/bin/python3) return 0 ;; *) return 1 ;; esac; }
 
 # ----------------------------------------------------------------------------
@@ -1340,7 +1340,7 @@ resolve_embed_model() {
 # This run's tier facts come from it here, and Step C's C.declare reads the SAME output (ENGINE_REGISTRY), so install.sh
 # carries no second copy of what the engine declares. rc != 0: the registry could not be read.
 engine_registry() {
-    "$1" - "$2" <<'ENGINE_REGISTRY_PY'
+    "$1" -I - "$2" <<'ENGINE_REGISTRY_PY'
 import ast, sys
 tree = ast.parse(open(sys.argv[1], encoding="utf-8").read())
 consts, tiers = {}, None
@@ -3682,7 +3682,7 @@ if [ "$SHAPE" = "ambient" ] && [ "${SEED_LOAD:-0}" -eq 1 ] && [ "$DRY_RUN" != "1
     step "STEP B.1 — seed pack (the owner's choice: ${SEED_HOW})"
     _seed_out="$(WIZARD_LIBRARY_DB="${DB_PATH}" "${PY_SYS}" "$LITE_ENGINE" load-seed --file "$SEED_PACK" 2>&1)"; _seed_rc=$?
     if [ "$_seed_rc" -eq 0 ]; then
-        say "  seed pack ${SEED_PLAN_VER}: $(printf '%s' "$_seed_out" | "${PY_SYS}" -B -c 'import json,sys
+        say "  seed pack ${SEED_PLAN_VER}: $(printf '%s' "$_seed_out" | "${PY_SYS}" -I -B -c 'import json,sys
 try:
     d = json.loads(sys.stdin.read().strip().splitlines()[-1])
     print("added %d new and %d changed entries (older revisions archived, never deleted: %d); a second run adds zero" % (len(d.get("new") or []), len(d.get("changed") or []), len(d.get("superseded_ids") or [])))

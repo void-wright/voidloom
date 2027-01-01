@@ -32,6 +32,8 @@ MODULES = ("encodings", "sitecustomize", "usercustomize", "json", "os", "re", "s
            "subprocess", "shutil", "select", "datetime", "base64", "tempfile", "platform", "logging", "importlib",
            "pkgutil", "struct", "random", "numpy", "torch", "yaml", "sqlite_vec", "sentence_transformers",
            "claude_memory", "claude_memory_lite", "voidloom_env", "voidloom_preamble", "voidloom_banner", "own_path")
+#: and every module of Python's own library: `ast` was not in the list above, and the installer asked for it (review, 1.3.3)
+MODULES = tuple(sorted((set(MODULES) | set(getattr(sys, "stdlib_module_names", ()))) - {"__main__"}))
 PACKAGES = ("voidloom", "organs")
 PROGRAMS = ("python3", "python", "dirname", "readlink", "awk", "sed", "cat", "git", "nvidia-smi", "uname", "env", "bash",
             "notify-send", "free", "systemctl", "id")
@@ -40,7 +42,8 @@ PROGRAMS = ("python3", "python", "dirname", "readlink", "awk", "sed", "cat", "gi
 #: the laid hook command and the shell programs do that. A script started as `python3 <script>` cannot.
 BEFORE_LINE_ONE = frozenset(subprocess.run(
     [sys.executable, "-I", "-c", "import sys; print(*{m.split('.')[0] for m in sys.modules})"], capture_output=True,
-    text=True, cwd="/").stdout.split()) | {"encodings", "sitecustomize", "usercustomize"}
+    text=True, cwd="/").stdout.split()) | {"encodings", "sitecustomize", "usercustomize"} \
+    | {"nt", "_winapi", "winreg", "msvcrt"}             # asked for by ntpath on every system, and not there (measured: an empty program)
 #: an inherited PYTHONPATH that names the current folder without saying so
 ODD_PYTHONPATHS = (":", "/nonexistent-vl:", ":/nonexistent-vl", "/nonexistent-vl::/nonexistent-vl2", ".", "sub")
 #: how the launcher started Python up to 1.3.2 (the control)
@@ -310,6 +313,21 @@ class TestTheShellPrograms(_Room):
                     p = self.run_there(["/bin/bash"] + argv, self.env(**more), timeout=300)
                     self.assertNothingRan("%s %s" % (argv, more), p)
 
+    def test_a_real_install_a_second_run_and_an_uninstall(self):
+        """A dry run skips most of install.sh. (Loading the seed pack into an ambient Tier 1 brain is not reached here; the
+        census reads that line.)"""
+        for name, more in (("plain", {}), ("odd", {"PYTHONPATH": "sub::.", "PATH": ":%s:." % self.env()["PATH"]})):
+            home = self.room / ("home-" + name)
+            home.mkdir()
+            e = self.env(HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"), CODEX_HOME=str(home / ".codex"),
+                         KIMI_CODE_HOME=str(home / ".kimi-code"), CLAUDE_CONFIG_DIR=str(home / ".claude"), **more)
+            for what in (["install.sh", "--tier0-only", "--force-cpu"], ["install.sh", "--tier0-only", "--force-cpu"],
+                         ["uninstall.sh", "--yes"]):
+                with self.subTest(env=name, run=what):
+                    p = self.run_there(["/bin/bash", str(ROOT / what[0])] + what[1:], e, timeout=900)
+                    self.assertEqual(p.returncode, 0, p.stdout[-600:] + p.stderr[-600:])
+                    self.assertNothingRan("%s %s" % (name, what), p)
+
 
 class TestADatabaseIsDataOnly(_Room):
     def test_the_code_beside_a_named_database_is_not_run(self):
@@ -405,36 +423,109 @@ class TestWhatStartsByItself(unittest.TestCase):
             self.assertIn("sys.path[:]=[p for p in sys.path if p]; import runpy", code, name)
 
 
-#: starts of Python with `-c`, `-` or `-m`, which look in the current folder first, that carry neither `-I` nor the line
-#: `sys.path[:] = [p for p in sys.path if p]` before the first other import -- and why that is right
+#: Starts of Python that look in the current folder first and carry neither `-I` nor the cleaning line, and why that is
+#: right. By their exact text: a new one is not covered by a count.
 KNOWN_STARTS = {
-    "uninstall.sh": (2, "`-m voidloom`, standing in the install's own folder: that is where the package is found"),
-    "install.sh": (2, "two lines of text a person reads (the plan, and the reason a venv could not be built)"),
+    ("uninstall.sh", '"$PY" -m voidloom hooks --uninstall'): "stands in the install's own folder, where the package is found",
+    ("uninstall.sh", '"$PY" -m voidloom instructions uninstall'): "the same",
+    ("install.sh", "${PY_SYS} -m venv '${VENV_DIR}'"): "text: the plan, as a person reads it",
+    ("install.sh", "python3 -m venv)"): "text: why a venv could not be built",
+    ("install/install.ps1", "$PySys -m voidloom\")"): "text: a command to type in the install's own folder",
 }
+CLEAN = re.compile(r"sys\.path\[:\] ?= ?\[p for p in sys\.path if p\]")
+#: a word that may be an interpreter: anything with a variable or a `$( )` in it, or a name that ends in python or py
+WORD = r"""(?<![^\s;|&(\x01])(?:"[^"\s]*\$[^"\n]*?"|[^\s"'()|;&]*\$\{?[\w@*:!\[\]-]+\}?[^\s"'()|;&]*|"?\$\([^()\n]*\)"?|(?:[^\s"'()|;&=]*/)?(?:python|pypy|py)[\d.]*(?:\.exe)?"?)"""
+#: that word, options, then a program given as `-c`, `-m` or `-` ...
+GIVEN = re.compile(WORD + r"""(?P<o>(?:[ \t\x01]+-[A-Za-z0-9]+)*?)[ \t\x01]+(?P<k>-[A-Za-z]*[cm]|-)(?=[ \t\n"'$)|;&<]|$)(?! \d)""")
+#: ... or nothing but options, with the program on standard input: a here-document, a file, a pipe
+ON_STDIN = re.compile(r"""(?:^|[;&|({!]|\b(?:then|do|else|if|exec)[ \t])[ \t]*(?:[A-Za-z_]\w*=\S*[ \t]+)*""" + WORD
+                      + r"""(?P<o>(?:[ \t\x01]+-[A-Za-z0-9]+)*)[ \t\x01]*(?:<<?-?(?![<(&]|/\w+>)|(?<=\w")[ \t]*$)""", re.M)
+
+
+def _open_starts(text: str):
+    """(how many starts of Python `text` holds, [(line, text)] of those that look in the current folder first).
+
+    Nothing is skipped but comments. The first census knew interpreters by name (`python`, `PY...`) and skipped the lines
+    that begin with `say`: so it passed over `"$1" - "$2" <<EOF`, and over a start inside `say "$( ... )"`."""
+    # a comment becomes blanks, a continued line one line; both keep their length, so the line numbers hold
+    text = re.sub(r"(?m)^[ \t]*(?:#|rem\b).*$", lambda m: " " * len(m.group(0)), text)
+    flat = text.replace("\\\n", "\x01 ")
+    seen, bad = 0, []
+    for m in sorted(list(GIVEN.finditer(flat)) + list(ON_STDIN.finditer(flat)), key=lambda m: m.start()):
+        seen += 1
+        opts = m.group("o") + (m.groupdict().get("k") or "")
+        if re.search(r"-[A-Za-z]*I", opts) or _cleans_first(flat[m.end():m.end() + 700]):
+            continue
+        end = flat.find("\n", m.end())
+        bad.append((flat.count("\n", 0, m.start()) + flat.count("\x01", 0, m.start()) + 1,
+                    flat[m.start():end if end > 0 else None].strip()))
+    return seen, bad
+
+
+def _cleans_first(program: str) -> bool:
+    """The cleaning line stands before the first import of anything but sys."""
+    c = CLEAN.search(program)
+    return bool(c) and not re.search(r"\bimport\b(?! sys\b(?! *,))|\bfrom \w", program[:c.start()])
 
 
 class TestTheCensus(unittest.TestCase):
-    START = re.compile(r"""(?:\bpython3?|PY[A-Z_0-9]*\}?"?|"\$\{SIDECAR_PY:-\$PY_SYS\}")((?: -[A-Za-z]+)*?) (-c|-m|-)(?= |$)""")
     CLEAN = "sys.path[:] = [p for p in sys.path if p]"
 
+    def _unknown(self, rel, bad):
+        return ["%s:%d: %s" % (rel, n, line[:100]) for n, line in bad
+                if not any(f == rel and known in line for f, known in KNOWN_STARTS)]
+
+    def test_control_a_new_start_goes_red_however_it_is_spelled(self):
+        for line in ('"$1" - "$2" <<\'EOF\'\nimport ast', 'say "x $(printf a | "${PY_SYS}" -B -c \'import json,sys\')"',
+                     'python3 -c "import json"', '"$VENV_PY" -Bc "import json"', "/usr/bin/python3.12 -m venv x",
+                     '"$PY" <<EOF\nimport json', '"$PY" -B < prog.py', 'cat prog | "$PY"', 'X=1 "$PY" -u <<EOF',
+                     '"${SIDECAR_PY:-$PY_SYS}" - a', '"${CMD[@]}" -c "import json"', '"$PY" \\\n   -B \\\n   -m pip list',
+                     'echo "$("$PY" - </dev/null)"', '$PYBIN -m pip', 'if "$p" -c "import json"; then',
+                     '"$PY" -c "import json, sys; sys.path[:] = [p for p in sys.path if p]"', "py -3 -c 'import json'",
+                     '"$(command -v python3)" -c "import json"', "env python3 - <<X"):
+            with self.subTest(line=line):
+                self.assertTrue(_open_starts(line + "\n")[1], line)
+        for line in ('"$1" -I - "$2" <<EOF', '"$PY" -IB -c "import json"', '"$PY" -B -I -m pip', '# python3 -c "import json"',
+                     '"$PY" -c "import sys; sys.path[:] = [p for p in sys.path if p]; import json"', '"$PY" "$script" --check',
+                     '"$PY" -B "$script" <<EOF', 'cat <<EOF', 'grep -c x "$f"'):
+            with self.subTest(line=line):
+                self.assertEqual(_open_starts(line + "\n")[1], [], line)
+
     def test_shell(self):
-        open_, seen = {}, 0
-        files = [ROOT / "install.sh", ROOT / "uninstall.sh", ROOT / "voidloom" / "voidloom"]
-        for top in ("install", "cron", "capability", "tools"):
-            files += sorted((ROOT / top).rglob("*.sh"))
-        for f in files:
-            lines = f.read_text(encoding="utf-8").splitlines()
-            for n, line in enumerate(lines):
-                if line.lstrip().startswith("#") or re.match(r"\s*(say|warn|echo|die|printf) ", line):
-                    continue
-                for m in self.START.finditer(line):
-                    seen += 1
-                    near = "\n".join([line[m.end():]] + lines[n + 1:n + 3])
-                    if "I" in m.group(1).replace(" -", "") or self.CLEAN in near:
-                        continue
-                    open_.setdefault(str(f.relative_to(ROOT)), []).append("%d: %s" % (n + 1, line.strip()[:90]))
-        self.assertGreater(seen, 60)
-        self.assertEqual({k: len(v) for k, v in open_.items()}, {k: v[0] for k, v in KNOWN_STARTS.items()}, open_)
+        files = [f for f in ROOT.rglob("*.sh") if not {".git", "node_modules", ".pytest_boxes"} & set(f.relative_to(ROOT).parts)]
+        unknown, seen = [], 0
+        for f in sorted(files) + [ROOT / "voidloom" / "voidloom"]:
+            n, bad = _open_starts(f.read_text(encoding="utf-8"))
+            seen += n
+            unknown += self._unknown(f.relative_to(ROOT).as_posix(), bad)
+        self.assertGreater(seen, 70)
+        self.assertEqual(unknown, [])
+
+    def test_python_started_by_a_program_inside_a_shell_script(self):
+        seen = 0
+        for f in (ROOT / "install.sh", ROOT / "uninstall.sh", ROOT / "install" / "install_crons.sh"):
+            for m in re.finditer(r"sys\.executable,([^\]]*?)\"-[cm]\",", f.read_text(encoding="utf-8")):
+                seen += 1
+                self.assertTrue('"-I"' in m.group(1) or _cleans_first(m.string[m.end():m.end() + 300]), m.string[m.start():m.end() + 80])
+        self.assertGreater(seen, 0)
+
+    def test_windows(self):
+        """By reading. PowerShell hands the program over as a list (`@("-c", ...)`), or writes it out as the shell does."""
+        unknown, seen = [], 0
+        for rel in ("install/install.ps1", "install/wire_persona.ps1", "voidloom/voidloom.cmd"):
+            text = (ROOT / rel).read_text(encoding="utf-8-sig")
+            n, bad = _open_starts(text)
+            seen += n
+            unknown += self._unknown(rel, bad)
+            for m in re.finditer(r"""@\(((?:"-\w+", *)*)"-[cm]?", *(\$(\w+))?""", text):
+                seen += 1
+                program = text[m.end():m.end() + 300]
+                if m.group(3):
+                    program = re.search(r"\$%s = \"(.*)" % m.group(3), text).group(1)
+                if '"-I"' not in m.group(1) and not _cleans_first(program):
+                    unknown.append("%s:%d: %s" % (rel, text.count("\n", 0, m.start()) + 1, text[m.start():m.end() + 60]))
+        self.assertGreater(seen, 12)
+        self.assertEqual(unknown, [])
 
     def test_python(self):
         open_, seen = [], 0

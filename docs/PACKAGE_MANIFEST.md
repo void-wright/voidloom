@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T05:45:26Z from the working tree whose HEAD was `efccdd2`
+> Generated 2027-01-01T07:37:45Z from the working tree whose HEAD was `d2758ac`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 586 |
 | files hashed | 586 |
-| total bytes | 12474659 |
+| total bytes | 12481208 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  299 files, 4112325 bytes
+### `voidloom` — The CLI facade  ·  299 files, 4118769 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -227,7 +227,7 @@
 | `voidloom/tests/test_every_armed_unit_has_a_dry_run.py` | 5001 | `e49840549c10e78e` |
 | `voidloom/tests/test_export_names_unverified_text.py` | 8421 | `b637547ecac6f18a` |
 | `voidloom/tests/test_first_night_is_derived.py` | 10458 | `2b9b097840fdfcaf` |
-| `voidloom/tests/test_foreign_folder.py` | 27984 | `63f2d3917c189253` |
+| `voidloom/tests/test_foreign_folder.py` | 34428 | `c9dd48f3271e69ab` |
 | `voidloom/tests/test_front_door_refusals.py` | 4916 | `1c2cf686f6e3efda` |
 | `voidloom/tests/test_fts_any_word.py` | 9287 | `7c6676405f55cef5` |
 | `voidloom/tests/test_fts_lone_punctuation_r2.py` | 962 | `f07d0702b995c511` |
@@ -462,7 +462,7 @@
 | `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
-### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1031849 bytes
+### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1031939 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -475,12 +475,12 @@
 | `install/fixtures/golden_vectors_nomic.json` | 144295 | `7ca287b27b7b7b91` |
 | `install/fixtures/golden_vectors_qwen.json` | 191567 | `4e9f3a72527ad86f` |
 | `install/golden_vectors.py` | 11503 | `2506aa15a6b2406c` |
-| `install/install.ps1` | 76028 | `c815e82cfffa3177` |
+| `install/install.ps1` | 76118 | `70e24ef07d891119` |
 | `install/install_council.sh` | 9819 | `00321801f0b7207e` |
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160647 | `076c94526f0174a9` |
+| `install/lay_manifest.json` | 160647 | `e394c1529e98eaa4` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
@@ -509,12 +509,12 @@
 | `hooks/voidloom_precompact.py` | 7512 | `fcda86a0378fdda9` |
 | `hooks/voidloom_signoff.py` | 1944 | `3a85fcaafb088c51` |
 
-### `cron` — systemd units + timers  ·  48 files, 87100 bytes
+### `cron` — systemd units + timers  ·  48 files, 87103 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `cron/_config_dir.sh` | 854 | `d33909719f942d80` |
-| `cron/platform-detection.sh` | 28637 | `dda125c5294f1c6b` |
+| `cron/platform-detection.sh` | 28640 | `39d1c0777070da5e` |
 | `cron/setup-anti-recency-cron.sh` | 2294 | `76fc00d89b5aff11` |
 | `cron/setup-arcane-manifest-cron.sh` | 2312 | `3fc1042bbdd09c1f` |
 | `cron/setup-counterfactual-revisit-cron.sh` | 4247 | `b1626948da62247f` |
@@ -640,7 +640,7 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 521158 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 521170 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -653,7 +653,7 @@
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31707 | `908938e43eae1038` |
 | `SECURITY.md` | 3767 | `6b51f123ce44f8c0` |
-| `install.sh` | 365230 | `12a187d0582cd83f` |
+| `install.sh` | 365242 | `85126c251cd0c2d1` |
 | `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 
 ### `.github` —   ·  9 files, 20965 bytes

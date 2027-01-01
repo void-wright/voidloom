@@ -138,7 +138,7 @@ if [ -n "${WIZARD_PYTHON_BIN:-}" ]; then
         echo "WARNING: WIZARD_PYTHON_BIN=${WIZARD_PYTHON_BIN} REJECTED: no such file (nor a command on PATH); falling through to the recorded interpreter." >&2
     elif [ ! -x "$_wpb" ]; then
         echo "WARNING: WIZARD_PYTHON_BIN=${WIZARD_PYTHON_BIN} REJECTED: not executable; falling through to the recorded interpreter." >&2
-    elif ! "$_wpb" -c 'import sys' >/dev/null 2>&1; then
+    elif ! "$_wpb" -I -c 'import sys' >/dev/null 2>&1; then
         echo "WARNING: WIZARD_PYTHON_BIN=${WIZARD_PYTHON_BIN} REJECTED: does not run \`-c 'import sys'\`; falling through to the recorded interpreter." >&2
     else
         PYTHON3="$_wpb"

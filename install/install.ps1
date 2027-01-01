@@ -832,7 +832,7 @@ function Write-VoidloomEnvFile {
     if (-not $Reader -or -not (Test-Path -LiteralPath $Reader)) { return ("unverified: the package's reader is not at " + $Reader) }
     $u8 = New-Object System.Text.UTF8Encoding($false)
     $hex = { param($s) "h" + ((@($u8.GetBytes([string]$s)) | ForEach-Object { $_.ToString("x2") }) -join "") }
-    $code = "import sys; h=lambda a: bytes.fromhex(a[1:]).decode('utf-8'); sys.path.insert(0, h(sys.argv[1])); import env_file as e; " +
+    $code = "import sys; sys.path[:] = [p for p in sys.path if p]; h=lambda a: bytes.fromhex(a[1:]).decode('utf-8'); sys.path.insert(0, h(sys.argv[1])); import env_file as e; " +
             "r=e.parse(open(h(sys.argv[2]),'rb').read()); ev=r['effective']; " +
             "bad=[h(k) for k,v in zip(sys.argv[3::2],sys.argv[4::2]) if ev.get(h(k),(None,))[0]!=h(v)]; " +
             "bad+=['line %d' % u.line for u in r['units'] if u.cls!='safe']; " +
@@ -1082,7 +1082,7 @@ function Write-InstallRecord {
     if ($Tier1Ok -and (Test-Path $VenvPy)) { $interp = $VenvPy }
     else {
         $interp = ""
-        try { $interp = ((Invoke-Py $PySys @("-c", "import sys; print(sys.executable)")) | Out-String).Trim() } catch { $interp = "" }
+        try { $interp = ((Invoke-Py $PySys @("-I", "-c", "import sys; print(sys.executable)")) | Out-String).Trim() } catch { $interp = "" }
     }
     $ver = ""
     try {
@@ -1116,7 +1116,7 @@ Write-InstallRecord
 # ---------------------------------------------------------------------------
 Step "INSTALL COMPLETE"
 if ($Tier0Only -and -not $DryRun) {
-    $lostPy = "import sys; sys.path.insert(0, sys.argv[1]); import embedder_lock as el`ntry:`n    el.read_lock(el.lock_path_for(sys.argv[2]), brain=sys.argv[2])`nexcept el.EmbedderLockError as e:`n    if e.code == 'LOCK_MISSING' and e.detail.get('was_locked'): print((e.detail.get('retry') or ['claude_memory.py init --tier <cpu or gpu>'])[0])"
+    $lostPy = "import sys; sys.path[:] = [p for p in sys.path if p]; sys.path.insert(0, sys.argv[1]); import embedder_lock as el`ntry:`n    el.read_lock(el.lock_path_for(sys.argv[2]), brain=sys.argv[2])`nexcept el.EmbedderLockError as e:`n    if e.code == 'LOCK_MISSING' and e.detail.get('was_locked'): print((e.detail.get('retry') or ['claude_memory.py init --tier <cpu or gpu>'])[0])"
     $lostFix = ("" + (Invoke-PyOut $PySys @("-c", $lostPy, (Join-Path $BrainDir "organs"), $DbPath) 2>$null | Select-Object -Last 1)).Trim()
     if ($lostFix) { Warn "this brain was locked and its lock is not beside it, so ``voidloom doctor`` calls it unhealthy and a store refuses. A -Tier0Only run does not write it: re-run this installer without -Tier0Only, or run: $lostFix" }
 }
