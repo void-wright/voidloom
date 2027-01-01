@@ -36,7 +36,8 @@ Only the latest release on `main` receives security fixes.
   network or cloud-synced path, but it does not encrypt the database at rest.
 - **The folder you stand in is data.** Typing `voidloom`, or opening an assistant with the session hook, in a folder runs
   nothing that lies there (since 1.3.3). Two things are outside Voidloom's reach: `python3 -m voidloom`, where Python
-  itself looks in the current folder first, and a `PATH` with an empty or relative part, where your shell does.
+  itself looks in the current folder first, and a `PATH` with an empty or relative part, where your shell does. A hook entry laid before 1.3.3 should be
+  removed and installed once; the changelog says why.
 - **Scheduled jobs are off by default.** Nothing runs on a timer unless you install
   with `--with-crons`. [`docs/FIRST_NIGHT.md`](docs/FIRST_NIGHT.md) lists every job
   and exactly what each one sends to a model.

@@ -27,8 +27,8 @@ cloned.
 ### Changed
 
 - **A newly laid session hook reads `python3 -E <script>`.** `-E` makes Python ignore `PYTHONPATH` from its first step. An
-  entry an earlier release laid is **left as it is**, because Codex asks for your trust again when the text changes, and
-  the fixed script protects it in all ordinary cases. To get the new form: `voidloom hooks uninstall --yes`, then
+  entry an earlier release laid is **left as it is**, because Codex asks for your trust again when the text changes. The
+  fixed script protects an old entry too, except where `PYTHONPATH` has an empty or relative part. To get the new form: `voidloom hooks uninstall --yes`, then
   `voidloom hooks install --platform claude --yes` (or `codex`, and then `/hooks` in Codex to trust it).
 - **The fallback hook writer and `wire_persona` know an existing hook by its script**, so a second entry is not added
   when only the text around it differs.
