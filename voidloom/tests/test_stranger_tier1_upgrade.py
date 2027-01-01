@@ -365,12 +365,15 @@ class TestB2TheLauncherRunsTheRecordedInterpreter(_Scratch):
         self._record(self.venv_py)
         p = self._run()
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertTrue(p.stdout.startswith("RECORDED-INTERPRETER -c "), p.stdout)
+        # since 1.3.4 the launcher starts a file, _start.py beside it, not `-c`
+        start = os.path.realpath(str(self.brain / "voidloom" / "_start.py"))
+        self.assertTrue(p.stdout.startswith("RECORDED-INTERPRETER " + start + " "), p.stdout)
         self.assertTrue(p.stdout.rstrip().endswith("doctor --json"), p.stdout)
 
     def test_no_record_falls_back_to_python3_on_PATH(self):
         p = self._run()
-        self.assertTrue(p.stdout.startswith("PATH-PYTHON3 -c "), p.stdout + p.stderr)
+        start = os.path.realpath(str(self.brain / "voidloom" / "_start.py"))
+        self.assertTrue(p.stdout.startswith("PATH-PYTHON3 " + start + " "), p.stdout + p.stderr)
 
     def test_a_record_naming_no_executable_falls_back(self):
         self._record(self.tmp / "gone" / "python3")
@@ -746,13 +749,13 @@ class TestEveryLaunchSiteRunsTheRecordedInterpreter(_Scratch):
         code = [l for l in lines if l.strip() and not l.lower().lstrip().startswith("rem")]
         i_rec = next(i for i, l in enumerate(code) if "INSTALL_RECORD" in l and '"interpreter"' in l)
         i_venv = next(i for i, l in enumerate(code) if r"venv\Scripts\python.exe" in l)
-        i_call = next(i for i, l in enumerate(code) if l.startswith('"%VL_PY%" -c ') and "run_module('voidloom'" in l)
+        i_call = next(i for i, l in enumerate(code) if l == '"%VL_PY%" "%PKG_DIR%\\_start.py" %*')   # a file start since 1.3.4
         i_path = next(i for i, l in enumerate(code) if "where.exe" in l and "$PATH:python" in l)
         self.assertLess(i_rec, i_venv)
         self.assertLess(i_venv, i_call)
         self.assertLess(i_call, i_path)
         self.assertEqual(code[i_call + 1].strip(), "exit /b %ERRORLEVEL%")
-        self.assertFalse(any("%ERRORLEVEL%" in l and "run_module" in l for l in code),
+        self.assertFalse(any("%ERRORLEVEL%" in l and "_start.py" in l for l in code),
                          "ERRORLEVEL on the call's own line expands before the call runs")
 
 

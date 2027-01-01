@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T17:53:01Z from the working tree whose HEAD was `b295a76`
+> Generated 2027-01-01T19:17:41Z from the working tree whose HEAD was `8206afc`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 588 |
 | files hashed | 588 |
-| total bytes | 12515190 |
+| total bytes | 12515454 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  301 files, 4137494 bytes
+### `voidloom` — The CLI facade  ·  301 files, 4137758 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -356,7 +356,7 @@
 | `voidloom/tests/test_sleep_self_test_offline.py` | 6080 | `cac413a6355b3a7e` |
 | `voidloom/tests/test_stamp_weights_hash.py` | 13172 | `ed8e4af2dbfde798` |
 | `voidloom/tests/test_status_inspect_export.py` | 22468 | `275efc45aae1efb4` |
-| `voidloom/tests/test_stranger_tier1_upgrade.py` | 89476 | `d891dfb915cbf844` |
+| `voidloom/tests/test_stranger_tier1_upgrade.py` | 89740 | `992c2e1a1678ccd4` |
 | `voidloom/tests/test_suite_children_have_no_terminal.py` | 2046 | `5ca230c2de180a5d` |
 | `voidloom/tests/test_suite_is_portable.py` | 5091 | `5925f8ad9985a8f9` |
 | `voidloom/tests/test_thinker_bounded_capture.py` | 15199 | `66430b5e316262a7` |
@@ -482,7 +482,7 @@
 | `install/install_crons.sh` | 30519 | `6b03b2e2924908f6` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 161176 | `7a76563f636d4c07` |
+| `install/lay_manifest.json` | 161176 | `40569e51bb1c91c4` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 17258 | `ac6e9f4dc3909fbb` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |

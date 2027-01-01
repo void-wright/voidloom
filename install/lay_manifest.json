@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "b295a76",
+  "derived_at_head": "8206afc",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 588,
   "not_laid": {
@@ -5357,13 +5357,13 @@
    "src": "voidloom/tests/test_status_inspect_export.py"
   },
   {
-   "bytes": 89476,
+   "bytes": 89740,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "d891dfb915cbf84441f93234dd23cc8644b3e7b34a7a53d3a07817f49d654154",
+   "sha256": "992c2e1a1678ccd4a9190bd4b51abff0e4183067465dae870237a9497c380c69",
    "src": "voidloom/tests/test_stranger_tier1_upgrade.py"
   },
   {
