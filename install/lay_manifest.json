@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "cafc713",
+  "derived_at_head": "a1abf1a",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 586,
   "not_laid": {
@@ -5047,13 +5047,13 @@
    "src": "voidloom/tests/test_reranker_gate.py"
   },
   {
-   "bytes": 13502,
+   "bytes": 13517,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "1c88778b7c175dc46b1def1e441582df77c515c8b5b819dff96c1a22588c404a",
+   "sha256": "76619b56a513715e075835c5237326bf90bf2e43d0d9222fdc308f03850e6fe3",
    "src": "voidloom/tests/test_reranker_pin_at_load.py"
   },
   {

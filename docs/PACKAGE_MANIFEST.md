@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T04:51:33Z from the working tree whose HEAD was `cafc713`
+> Generated 2027-01-01T04:53:56Z from the working tree whose HEAD was `a1abf1a`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,7 +14,7 @@
 |---|---|
 | files tracked | 586 |
 | files hashed | 586 |
-| total bytes | 12473393 |
+| total bytes | 12473408 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  299 files, 4111213 bytes
+### `voidloom` — The CLI facade  ·  299 files, 4111228 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -325,7 +325,7 @@
 | `voidloom/tests/test_release_check_reads_its_own_row.py` | 2414 | `8586fe740f8700fa` |
 | `voidloom/tests/test_release_gates_execute.py` | 3803 | `e8ae84f6b38ab25e` |
 | `voidloom/tests/test_reranker_gate.py` | 27921 | `77c41f4d1b428239` |
-| `voidloom/tests/test_reranker_pin_at_load.py` | 13502 | `1c88778b7c175dc4` |
+| `voidloom/tests/test_reranker_pin_at_load.py` | 13517 | `76619b56a513715e` |
 | `voidloom/tests/test_run_ledger_settles_in_flight_runs.py` | 10364 | `0e4486be39b0300a` |
 | `voidloom/tests/test_run_log_follows_the_writer.py` | 4515 | `68ae69676126998d` |
 | `voidloom/tests/test_run_log_observe_refuses_cleanly.py` | 3620 | `0665f7d90b7a3480` |
@@ -480,7 +480,7 @@
 | `install/install_crons.sh` | 30516 | `27e5c90965ea1962` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 160647 | `cf33ac2784344b34` |
+| `install/lay_manifest.json` | 160647 | `4ac10c8b369da328` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
 | `install/preflight.py` | 16410 | `ab043879b2fd95c8` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |

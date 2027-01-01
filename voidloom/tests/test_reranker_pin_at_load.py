@@ -88,7 +88,7 @@ class _FakeHub(unittest.TestCase):
             shutil.rmtree(snap)
         organs = self.tmp / "organs"
         organs.mkdir()
-        for m in ("embedder_lock.py", "qwen_reranker.py"):
+        for m in ("embedder_lock.py", "qwen_reranker.py", "own_path.py"):
             shutil.copyfile(ROOT / "organs" / m, organs / m)
         (organs / "voidloom_device.py").write_text(FAKE_DEVICE)
         cat = json.loads((ROOT / "organs" / "embedders.lock.json").read_text())
