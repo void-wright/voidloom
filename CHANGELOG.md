@@ -13,8 +13,8 @@ Completes the security fix of 1.3.3. Upgrade if you use Voidloom with Python 3.1
 ### Security
 
 - **On Python 3.13 and newer, 1.3.3 did not close the fault it fixed.** From Python 3.13 on, a program given with `-c`
-  makes Python load part of its own library (`linecache`, `collections`, on 3.14 also `re`) before the program's first
-  line runs, and it looks for them in the current folder first. The launcher started Voidloom that way, and its first line
+  makes Python load part of its own library (`linecache`, and more of it if that fails) before the program's first line
+  runs, and it looks for it in the current folder first. The launcher started Voidloom that way, and its first line
   was what took the current folder away. So with 1.3.3 on Python 3.13 or 3.14, a file of such a name in the folder where
   you typed `voidloom` was still run as you. On Python 3.10 to 3.12, 1.3.3 was not affected.
 - **The launchers now start a file instead** (`voidloom/_start.py`, beside the launcher). A file started by Python makes
@@ -23,8 +23,14 @@ Completes the security fix of 1.3.3. Upgrade if you use Voidloom with Python 3.1
 - **The same for the other short programs the product starts with `-c`:** the installers' ones now carry `-I`, and the
   CUDA and preflight probes, which may need packages you installed with `pip install --user`, run from an empty folder of
   their own.
-- Measured with every module Python loads at start-up planted in a folder, on Python 3.10, 3.12, 3.13 and 3.14: 1.3.3's
-  launcher ran the planted files on 3.13 and 3.14; 1.3.4's ran none on any of them.
+- **The Linux and macOS launcher also drops a relative `PYTHONUSERBASE`, and with a relative `HOME` leaves the per-user package folder
+  out of the run.** Python's start-up finds that folder through either and runs the `.pth` files in it; a relative value
+  put it in the current folder. This was open before 1.3.3 too; an independent review found it.
+- Measured with every module Python loads at start-up planted in a folder, on Python 3.10 to 3.14: 1.3.3's launcher ran
+  the planted files on 3.13 and 3.14; 1.3.4's ran none on any of them.
+- **On Windows, run `install.ps1` once more.** The `voidloom.cmd` it placed in `%USERPROFILE%\.local\bin` is a copy, not
+  a link, and keeps starting Python the old way until it is written again. On Linux and macOS the link follows the
+  update by itself.
 
 ### Corrected
 
@@ -32,15 +38,17 @@ Completes the security fix of 1.3.3. Upgrade if you use Voidloom with Python 3.1
   They cannot be.** With such a `PYTHONPATH`, Python loads part of its own library (`encodings`) from the current folder to
   start itself, before the first line of any program, on every version measured (3.10 to 3.14). That is outside what a
   program can do. Voidloom's own starts never pass such a value on: the launcher removes those parts, the session hook is
-  laid with `-E`, the installers' programs carry `-I`, and scheduled jobs get their environment from the system, not from
-  your shell. If you type `python3 <organ>` yourself, keep empty and relative parts out of `PYTHONPATH`. It is now listed
+  laid with `-E`, the installers' programs carry `-I`, and scheduled jobs start in the brain's own folder, so even a
+  value that reaches them names no stranger's folder. If you type `python3 <organ>` yourself, keep empty and relative parts out of `PYTHONPATH`. It is now listed
   under What stays, beside `PATH`.
 
 ### Tests
 
-- The stranger's-folder tests run on Python 3.10, 3.13 and 3.14 on every push, beside the suite on 3.12. A short program
-  given with `-c` or `-m` now counts as safe only with `-I` or `-P`, or when it runs from a folder of its own; cleaning the
-  path in its first line no longer counts.
+- The stranger's-folder tests run on Python 3.10, 3.13 and 3.14 for every push to `main` and every pull request, beside
+  the suite on 3.12. A short program given with `-c` or `-m` now counts as safe only with `-I` or `-P`, or when it runs
+  from a folder of its own (not the current one); cleaning the path in its first line no longer counts. The census of
+  such starts now also reads argument tuples, joined options such as `-Bc`, options with a value such as `-X utf8`, and
+  the shipped programs in sub-folders.
 
 ### What stays
 
@@ -49,6 +57,10 @@ Completes the security fix of 1.3.3. Upgrade if you use Voidloom with Python 3.1
   folder. Nothing Voidloom does can prevent that; keep such parts out of `PATH`.
 - A `PYTHONPATH` with an empty or relative part makes Python itself load part of its library from the current folder
   before any program starts. Keep such parts out of `PYTHONPATH` too.
+- A relative `PYTHONUSERBASE` or `HOME` makes Python run the `.pth` files of a per-user package folder inside the current
+  folder. The Linux and macOS launcher drops them; `voidloom.cmd` on Windows and the session hook, which an assistant
+  starts, do not (for the hook Python has run those files before its first line). Keep both values absolute, as a login
+  sets them.
 - On Windows, `cmd` itself looks for `voidloom` in the current folder first. Use PowerShell, or call it by its full path, in
   folders you do not trust.
 

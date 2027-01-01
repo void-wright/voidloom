@@ -2,8 +2,8 @@
 """The launcher's first Python. It is started as a FILE (`python3 <brain>/voidloom/_start.py`), never with `-c`.
 
 WHY A FILE (1.3.4). Up to 1.3.3 the launchers started Python with `-c '<program>'` and let the program's first line take
-the current folder off `sys.path`. From Python 3.13 on, a `-c` start loads `linecache` (and with it `collections`, and on
-3.14 `re`) to remember the program's text, BEFORE that first line runs and while the current folder is still the first
+the current folder off `sys.path`. From Python 3.13 on, a `-c` start loads `linecache` to remember the program's text
+(and more of the library if that fails), BEFORE that first line runs and while the current folder is still the first
 place Python looks. A file of that name in the folder was run as the person. Measured with every start-up module planted
 in a folder: 3.13.7 and 3.14.4 ran them, 3.12.11 and 3.10.9 did not, and a start as a file ran none on any of them.
 

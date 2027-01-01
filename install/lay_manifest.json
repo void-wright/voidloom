@@ -23,7 +23,7 @@
     "skills": 19
    }
   },
-  "derived_at_head": "c48f09b",
+  "derived_at_head": "b295a76",
   "doc": "DERIVED by tools/build_manifest.py --lay from `git ls-files --stage`; never hand-edited. Executed by install/lay.py. Bound to the tree by voidloom/tests/test_lay_manifest.py. derived_at_head is the HEAD at derivation time -- the PARENT of the commit that carries this file, never that commit (a file cannot name the commit it is part of); --check ignores it.",
   "entries": 588,
   "not_laid": {
@@ -167,13 +167,13 @@
    "src": ".gitignore"
   },
   {
-   "bytes": 80192,
+   "bytes": 81418,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "eeffbd47ec0d47bc49d85195a61a6d06eabaec041df5fa2b9d7cd7694392d8b3",
+   "sha256": "61e748d81c3d95af2970c7a31b636025a7679b49b39393df0a4979ae56b9ea0d",
    "src": "CHANGELOG.md"
   },
   {
@@ -237,13 +237,13 @@
    "src": "README.md"
   },
   {
-   "bytes": 4187,
+   "bytes": 4404,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "11fc5f070cc95d2cea05cad570db3f630592a56592c2a1d7377408e536fb54be",
+   "sha256": "1ff3bee478d80c74d530cf6f23081adb507deaa17a59a25fea01a14b6faaa93e",
    "src": "SECURITY.md"
   },
   {
@@ -1077,13 +1077,13 @@
    "src": "install/merge_config.py"
   },
   {
-   "bytes": 16884,
+   "bytes": 17258,
    "component": "core",
    "dst": "install/preflight.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "37ccbcf57eb3ffc475b39cdd8e4ebae57f37341c1becbc1ef04cfa6179382e7c",
+   "sha256": "ac6e9f4dc3909fbba485a490b2f2841adaeda6ecc014324816f930a090b29767",
    "src": "install/preflight.py"
   },
   {
@@ -2027,13 +2027,13 @@
    "src": "organs/organ_yield_sentinel.py"
   },
   {
-   "bytes": 4599,
+   "bytes": 4904,
    "component": "core",
    "dst": "organs/own_path.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "cd32b03599adb56319a57d7b00ebe994db3503d483e1f186bb31b2599e2f48d0",
+   "sha256": "b17db806cb03cc90cf44a8d9c916fea4837dbaf460010782002335652d90d2f2",
    "src": "organs/own_path.py"
   },
   {
@@ -3037,13 +3037,13 @@
    "src": "voidloom/_paths.py"
   },
   {
-   "bytes": 1696,
+   "bytes": 1690,
    "component": "core",
    "dst": "voidloom/_start.py",
    "exec": false,
    "platform": "all",
    "root": "brain",
-   "sha256": "c774765f7c4dd4a6a77b7646d79b943fc86f41496add76dc08c328ea1ed06cec",
+   "sha256": "65fca4a1cc885c056bbfb39cff1751ce914bcd163e1e7d517bef7081b8928b74",
    "src": "voidloom/_start.py"
   },
   {
@@ -4087,13 +4087,13 @@
    "src": "voidloom/tests/test_first_night_is_derived.py"
   },
   {
-   "bytes": 39030,
+   "bytes": 41419,
    "component": "core",
    "dst": null,
    "exec": false,
    "platform": "all",
    "root": null,
-   "sha256": "14c1e1e50edb756727308fc31f50b74ab75d48795a9264e15e3b09cbc15df5a4",
+   "sha256": "561205025a88130969eccf1b0689559f623ad6a9e20fa47112d9384fa0ae5cd9",
    "src": "voidloom/tests/test_foreign_folder.py"
   },
   {
@@ -5927,13 +5927,13 @@
    "src": "voidloom/tests/test_writers_stamp_utc.py"
   },
   {
-   "bytes": 4920,
+   "bytes": 5424,
    "component": "core",
    "dst": "voidloom/voidloom",
    "exec": true,
    "platform": "posix",
    "root": "brain",
-   "sha256": "1535d3d71b2fb09907ff6de78d5a43a2eb9717d980b3a34302370c1f7411868c",
+   "sha256": "7ace463892abf2cdd998224c300cf67f24f9b62f47eeb9e76aeb0e2e73963390",
    "src": "voidloom/voidloom"
   },
   {

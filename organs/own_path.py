@@ -21,6 +21,9 @@ module, those files change nothing: the program that imports them has done this 
 
 WHAT IT CANNOT DO. It runs inside Python, so it comes after what Python loads to start itself. The launcher cleans
 the environment before Python starts, and the session hook's entry is laid with `-E` (ignore the PYTHON* variables).
+`-E` does not cover PYTHONUSERBASE or HOME, which Python's start-up reads to find the per-user package folder and run
+its .pth files: with a relative one, that folder is in the current one. The launcher drops such values (1.3.4); for the
+hook nothing runs early enough, and it is listed under What stays.
 """
 import os
 import sys

@@ -39,7 +39,9 @@ Only the latest release on `main` receives security fixes.
   `python3 -m voidloom`, where Python itself looks in the current folder first; your shell, when `PATH` has an empty or
   relative part (Windows `cmd` does it always: use PowerShell there, or the full path); and Python itself, when
   `PYTHONPATH` has an empty or relative part: it then loads part of its own library from the current folder before any
-  program starts, so an organ you start as `python3 <file>` is not protected. Keep such parts out of both. A database you
+  program starts, so an organ you start as `python3 <file>` is not protected. Keep such parts out of both. The same for a
+  relative `PYTHONUSERBASE` or `HOME`: Python then runs `.pth` files from the current folder. The Linux and macOS
+  launcher drops those, `voidloom.cmd` and the session hook do not; keep them absolute. A database you
   name is data too: no program named beside it is run. A hook entry laid before 1.3.3 should be removed and installed once;
   the changelog says why.
 - **Scheduled jobs are off by default.** Nothing runs on a timer unless you install

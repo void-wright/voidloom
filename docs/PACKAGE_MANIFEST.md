@@ -1,6 +1,6 @@
 # PACKAGE_MANIFEST — the inventory of what ships
 
-> Generated 2027-01-01T17:24:36Z from the working tree whose HEAD was `c48f09b`
+> Generated 2027-01-01T17:53:01Z from the working tree whose HEAD was `b295a76`
 > (the shipped sha is the commit that CARRIES this file -- HEAD's successor, by construction;
 > `install/lay_manifest.json`, emitted from the same index, is the file `lay.py` verifies against).
 > **The git index is the declaration.** There is no second exclusion list to
@@ -14,12 +14,12 @@
 |---|---|
 | files tracked | 588 |
 | files hashed | 588 |
-| total bytes | 12510181 |
+| total bytes | 12515190 |
 | tracked but ABSENT on disk | 0 |
 
 ## What is in the package, by subsystem
 
-### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5099958 bytes
+### `organs` — The organism — engine + L2-L5 organ suite  ·  86 files, 5100263 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -67,7 +67,7 @@
 | `organs/monthly_self_eval.py` | 205920 | `533912547f574219` |
 | `organs/organ_run_log.py` | 33277 | `10bcb86d98430639` |
 | `organs/organ_yield_sentinel.py` | 53621 | `00f99e20c57fecd5` |
-| `organs/own_path.py` | 4599 | `cd32b03599adb563` |
+| `organs/own_path.py` | 4904 | `b17db806cb03cc90` |
 | `organs/persona_lenses.py` | 41066 | `fefe8455b4998061` |
 | `organs/ppr_recall.py` | 19947 | `eba48b3896adf6af` |
 | `organs/pre_cognitive_recall.py` | 56184 | `9f2a1d2b00414341` |
@@ -110,7 +110,7 @@
 | `organs/wizard_config.py` | 43436 | `43011ee4d42a4523` |
 | `organs/wizard_paths.py` | 4929 | `0914c6bdd64b9937` |
 
-### `voidloom` — The CLI facade  ·  301 files, 4134607 bytes
+### `voidloom` — The CLI facade  ·  301 files, 4137494 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -124,7 +124,7 @@
 | `voidloom/_facade.py` | 50526 | `07d28c9b70ac4227` |
 | `voidloom/_guard.py` | 11725 | `0d6a7d8bd2f64bfd` |
 | `voidloom/_paths.py` | 7033 | `5f57adf74a3c76f5` |
-| `voidloom/_start.py` | 1696 | `c774765f7c4dd4a6` |
+| `voidloom/_start.py` | 1690 | `65fca4a1cc885c05` |
 | `voidloom/cli.py` | 211265 | `f8b42474fa646f59` |
 | `voidloom/tests/__init__.py` | 29 | `c00b7e2467584fad` |
 | `voidloom/tests/_owned_brain.py` | 4509 | `e550d2b14985ecb6` |
@@ -229,7 +229,7 @@
 | `voidloom/tests/test_every_armed_unit_has_a_dry_run.py` | 5001 | `e49840549c10e78e` |
 | `voidloom/tests/test_export_names_unverified_text.py` | 8421 | `b637547ecac6f18a` |
 | `voidloom/tests/test_first_night_is_derived.py` | 10458 | `2b9b097840fdfcaf` |
-| `voidloom/tests/test_foreign_folder.py` | 39030 | `14c1e1e50edb7567` |
+| `voidloom/tests/test_foreign_folder.py` | 41419 | `561205025a881309` |
 | `voidloom/tests/test_front_door_refusals.py` | 4916 | `1c2cf686f6e3efda` |
 | `voidloom/tests/test_fts_any_word.py` | 9287 | `7c6676405f55cef5` |
 | `voidloom/tests/test_fts_lone_punctuation_r2.py` | 962 | `f07d0702b995c511` |
@@ -413,7 +413,7 @@
 | `voidloom/tests/test_website_store_stamps.py` | 8758 | `177dee58bdbab780` |
 | `voidloom/tests/test_windows_scripts_encoding.py` | 3585 | `7407c0787dd07272` |
 | `voidloom/tests/test_writers_stamp_utc.py` | 6404 | `7c096f5dd2e0ed3a` |
-| `voidloom/voidloom` | 4920 | `1535d3d71b2fb099` |
+| `voidloom/voidloom` | 5424 | `7ace463892abf2cd` |
 | `voidloom/voidloom.cmd` | 2901 | `b7a1e55d024ea118` |
 
 ### `migrations` — Schema + additive migrations  ·  43 files, 195790 bytes
@@ -464,7 +464,7 @@
 | `migrations/migration_049_owner_identifiers.sql` | 2555 | `7349b97be700420d` |
 | `migrations/schema.sql` | 2640 | `1413cd5027588589` |
 
-### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1033061 bytes
+### `install` — Installers, wiring, acceptance gate, pinned requirements  ·  24 files, 1033435 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
@@ -482,9 +482,9 @@
 | `install/install_crons.sh` | 30519 | `6b03b2e2924908f6` |
 | `install/install_persona_forge.sh` | 6973 | `2d5227f0c81ba56d` |
 | `install/lay.py` | 17835 | `8f999142adbff635` |
-| `install/lay_manifest.json` | 161176 | `5d881cc0e5e96f05` |
+| `install/lay_manifest.json` | 161176 | `7a76563f636d4c07` |
 | `install/merge_config.py` | 5440 | `c7347214852d554d` |
-| `install/preflight.py` | 16884 | `37ccbcf57eb3ffc4` |
+| `install/preflight.py` | 17258 | `ac6e9f4dc3909fbb` |
 | `install/requirements.hashes.txt` | 1742 | `ca1b6241e2a83b32` |
 | `install/requirements.txt` | 9850 | `17aa573d4ee42fa1` |
 | `install/self_check.py` | 70367 | `b581e343e5e54025` |
@@ -642,19 +642,19 @@
 | `docs/gates/CORPUS_INDEX.md` | 7253 | `593555d97bc3cf5a` |
 | `docs/gates/GATE_v1.md` | 12150 | `729190c119096cd6` |
 
-### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 527420 bytes
+### `(root)` — Front door: README, licence, installer, manifest  ·  11 files, 528863 bytes
 
 | file | bytes | sha256 |
 |---|---:|---|
 | `.gitignore` | 6351 | `921af78d4a45fc62` |
-| `CHANGELOG.md` | 80192 | `eeffbd47ec0d47bc` |
+| `CHANGELOG.md` | 81418 | `61e748d81c3d95af` |
 | `CODE_OF_CONDUCT.md` | 837 | `d8a208bd8c0f35ff` |
 | `COMPAT.json` | 3214 | `50da86faf390ed2c` |
 | `CONTRIBUTING.md` | 7188 | `1afdadec1fd60f91` |
 | `LICENSE` | 11362 | `73c162a8c72b5ed4` |
 | `NOTICE` | 5076 | `62e8c13ba6352c7e` |
 | `README.md` | 31707 | `908938e43eae1038` |
-| `SECURITY.md` | 4187 | `11fc5f070cc95d2c` |
+| `SECURITY.md` | 4404 | `1ff3bee478d80c74` |
 | `install.sh` | 366073 | `ae36edb5e4b67542` |
 | `uninstall.sh` | 11233 | `fb60ea56a943635c` |
 

@@ -26,6 +26,13 @@ _full_parts() {   # _full_parts A:B:C -> $_kept, the parts that start with a sla
 _full_parts "${PATH:-}"; PATH="${_kept:-/usr/bin:/bin}"; export PATH
 _full_parts "${PYTHONPATH:-}"
 unset CDPATH
+# Python's start-up also finds the per-user package folder through PYTHONUSERBASE, or through HOME when that is not set,
+# and runs the .pth files in it; `-E` does not stop that (1.3.4). A relative value means "here": PYTHONUSERBASE is
+# dropped, and with a relative HOME the per-user folder is left out of this run.
+case "${PYTHONUSERBASE:-}" in ""|/*) ;; *) unset PYTHONUSERBASE ;; esac
+if [ -z "${PYTHONUSERBASE:-}" ]; then
+  case "${HOME:-}" in ""|/*) ;; *) PYTHONNOUSERSITE=1; export PYTHONNOUSERSITE ;; esac
+fi
 
 # Resolve this script's real directory (following symlinks).
 _dir_of() { case "$1" in */*) _d="${1%/*}"; printf '%s\n' "${_d:-/}" ;; *) printf '.\n' ;; esac; }
@@ -48,8 +55,8 @@ PYTHONPATH="${PARENT_DIR}${_kept:+:${_kept}}"; export PYTHONPATH
 # same PATH, the same env, from two cwds, answering about two different brains,
 # one of them reporting `db_present: False` about a brain that is fine.
 #
-# Nor `-c` (1.3.4): from Python 3.13 on, a `-c` start loads `linecache` (and `collections`,
-# and on 3.14 `re`) to remember the program's text BEFORE the program's first line runs,
+# Nor `-c` (1.3.4): from Python 3.13 on, a `-c` start loads `linecache` (and more if that
+# fails) to remember the program's text BEFORE the program's first line runs,
 # while the current folder is still the first place Python looks -- so a file of that name
 # in the folder ran, whatever that first line did (1.3.3 cleaned sys.path there). Measured
 # with every start-up module planted: 3.13.7 and 3.14.4 ran them, 3.12.11 and 3.10.9 not.

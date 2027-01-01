@@ -148,6 +148,10 @@ def main(argv=None):
     ap_.add_argument("--workdir", default="", help="where the scratch folder is made (default: the system temp dir)")
     ap_.add_argument("--keep", action="store_true", help="keep the scratch folder (default: deleted at the end)")
     a = ap_.parse_args(argv)
+    # The probes run from an empty folder of their own (1.3.4), and a relative program path is looked up from there:
+    # a path becomes absolute here. A bare name (no separator) is looked up on PATH and stays as it is.
+    if a.use_python and os.sep in a.use_python:
+        a.use_python = os.path.abspath(a.use_python)
 
     report = {"schema": "voidloom-preflight/1", "started_at": _now(), "package": PKG, "tier": a.tier, "steps": [],
               "verdict": None, "first_failure": None}
@@ -174,7 +178,7 @@ def main(argv=None):
         step("plan", False, error=pl["refusal"])
 
     base = a.workdir or None
-    scratch = tempfile.mkdtemp(prefix="voidloom-preflight-", dir=base)
+    scratch = os.path.abspath(tempfile.mkdtemp(prefix="voidloom-preflight-", dir=base))   # 3.10/3.11 keep a relative dir=
     report["scratch"] = scratch
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH",)}
     env["PYTHONDONTWRITEBYTECODE"] = "1"

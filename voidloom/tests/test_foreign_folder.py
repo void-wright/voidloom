@@ -178,6 +178,34 @@ class TestTheLauncher(_Room):
                 self.assertNothingRan("PYTHONPATH=%r" % pp, p)
                 self.assertIn('"status"', p.stdout, p.stderr[-400:])
 
+    def test_a_relative_user_base_runs_no_pth_file_from_the_folder(self):
+        # Python's start-up runs the .pth files of the per-user package folder, found through PYTHONUSERBASE or HOME;
+        # `-E` does not stop it, and a relative value means "here" (1.3.4, from the independent review).
+        import posix
+        if sys.prefix != sys.base_prefix:
+            self.skipTest("inside a venv Python turns the per-user package folder off, so nothing here can run")
+        site_dir = "lib/python%d.%d/site-packages" % sys.version_info[:2]
+        plants = []
+        for base in (self.foreign, self.foreign / ".local"):
+            d = base / site_dir
+            d.mkdir(parents=True, exist_ok=True)
+            pth = d / "zz_vl_plant.pth"
+            pth.write_text("import posix; posix.write(posix.open(%r, %d, 0o644), b'pth user-base\\n')\n"
+                           % (str(self.marker), posix.O_WRONLY | posix.O_CREAT | posix.O_APPEND), encoding="utf-8")
+            plants.append(pth)
+        for pth in plants:
+            self.addCleanup(pth.unlink)
+        # the control: the plant runs for a bare Python given the same value
+        self.run_there([sys.executable, "-c", "pass"], self.env(PYTHONUSERBASE="."))
+        self.assertIn("pth user-base", self.ran(), "the control ran nothing: this plant proves nothing")
+        self.marker.unlink()
+        for name, value in (("PYTHONUSERBASE", "."), ("PYTHONUSERBASE", "./"), ("HOME", ".")):
+            with self.subTest(**{name: value}):
+                env = self.env(**{name: value})
+                p = self.run_there([str(self.launcher), "--version"], env)
+                self.assertNothingRan("%s=%r" % (name, value), p)
+                self.assertEqual(p.returncode, 0, p.stderr[-400:])
+
     def test_a_folder_named_in_full_on_pythonpath_is_kept(self):
         extra = self.room / "extra"
         extra.mkdir(exist_ok=True)
@@ -487,10 +515,10 @@ CLEAN = re.compile(r"sys\.path\[:\] ?= ?\[p for p in sys\.path if p\]")
 #: a word that may be an interpreter: anything with a variable or a `$( )` in it, or a name that ends in python or py
 WORD = r"""(?<![^\s;|&(\x01])(?:"[^"\s]*\$[^"\n]*?"|[^\s"'()|;&]*\$\{?[\w@*:!\[\]-]+\}?[^\s"'()|;&]*|"?\$\([^()\n]*\)"?|(?:[^\s"'()|;&=]*/)?(?:python|pypy|py)[\d.]*(?:\.exe)?"?)"""
 #: that word, options, then a program given as `-c`, `-m` or `-` ...
-GIVEN = re.compile(WORD + r"""(?P<o>(?:[ \t\x01]+-[A-Za-z0-9]+)*?)[ \t\x01]+(?P<k>-[A-Za-z]*[cm]|-)(?=[ \t\n"'$)|;&<]|$)(?! \d)""")
+GIVEN = re.compile(WORD + r"""(?P<o>(?:[ \t\x01]+-(?:[XW][ \t\x01]+[^\s\x01]+|[A-Za-z0-9]+))*?)[ \t\x01]+(?P<k>-[A-Za-z]*[cm]|-)(?=[ \t\n"'$)|;&<]|$)(?! \d)""")
 #: ... or nothing but options, with the program on standard input: a here-document, a file, a pipe
 ON_STDIN = re.compile(r"""(?:^|[;&|({!]|\b(?:then|do|else|if|exec)[ \t])[ \t]*(?:[A-Za-z_]\w*=\S*[ \t]+)*""" + WORD
-                      + r"""(?P<o>(?:[ \t\x01]+-[A-Za-z0-9]+)*)[ \t\x01]*(?:<<?-?(?![<(&]|/\w+>)|(?<=\w")[ \t]*$)""", re.M)
+                      + r"""(?P<o>(?:[ \t\x01]+-(?:[XW][ \t\x01]+[^\s\x01]+|[A-Za-z0-9]+))*)[ \t\x01]*(?:<<?-?(?![<(&]|/\w+>)|(?<=\w")[ \t]*$)""", re.M)
 
 
 def _open_starts(text: str):
@@ -540,11 +568,12 @@ class TestTheCensus(unittest.TestCase):
                      '"$PY" -c "import json, sys; sys.path[:] = [p for p in sys.path if p]"', "py -3 -c 'import json'",
                      '"$PY" -c "import sys; sys.path[:] = [p for p in sys.path if p]; import json"',
                      '"$PY" -B -c \'import sys\nsys.path[:] = [p for p in sys.path if p]\nimport json\'',
+                     '"$PY" -X utf8 -c "import json"', '"$PY" -W ignore -c "import json"', '"$PY" -X utf8 - <<EOF\nimport json',
                      '"$(command -v python3)" -c "import json"', "env python3 - <<X"):
             with self.subTest(line=line):
                 self.assertTrue(_open_starts(line + "\n")[1], line)
         for line in ('"$1" -I - "$2" <<EOF', '"$PY" -IB -c "import json"', '"$PY" -B -I -m pip', '# python3 -c "import json"',
-                     '"$PY" -P -c "import json"', '"$PY" - <<EOF\nimport sys; sys.path[:] = [p for p in sys.path if p]\nimport json',
+                     '"$PY" -P -c "import json"', '"$PY" -X utf8 -I -c "import json"', '"$PY" - <<EOF\nimport sys; sys.path[:] = [p for p in sys.path if p]\nimport json',
                      '"$PY" "$script" --check',
                      '"$PY" -B "$script" <<EOF', 'cat <<EOF', 'grep -c x "$f"'):
             with self.subTest(line=line):
@@ -565,7 +594,8 @@ class TestTheCensus(unittest.TestCase):
         for f in (ROOT / "install.sh", ROOT / "uninstall.sh", ROOT / "install" / "install_crons.sh"):
             for m in re.finditer(r"sys\.executable,([^\]]*?)\"-[cm]\",", f.read_text(encoding="utf-8")):
                 seen += 1
-                self.assertTrue('"-I"' in m.group(1) or _cleans_first(m.string[m.end():m.end() + 300]), m.string[m.start():m.end() + 80])
+                self.assertTrue('"-I"' in m.group(1) or re.search(r"\bcwd=(?!None\b)(?!os\.getcwd)", m.string[m.end():m.end() + 600]),
+                                m.string[m.start():m.end() + 80])     # cleaning the first line is too late for `-c` (1.3.4)
         self.assertGreater(seen, 0)
 
     def test_windows(self):
@@ -590,25 +620,28 @@ class TestTheCensus(unittest.TestCase):
         """A `-c` or `-m` start needs `-I`, or runs from a folder of its own (`cwd=`): from Python 3.13 on a `-c` start
         loads `linecache` from the current folder before its first line, so cleaning there is too late (1.3.4)."""
         open_, seen = [], 0
-        for top in ("organs", "install", "capability", "hooks", "voidloom", "tools"):
-            for f in sorted((ROOT / top).glob("*.py")):
+        for top in ("organs", "install", "capability", "hooks", "voidloom", "tools", "persona"):
+            for f in sorted((ROOT / top).rglob("*.py")):
+                if "tests" in f.relative_to(ROOT).parts:
+                    continue
                 text = f.read_text(encoding="utf-8")
                 tree = ast.parse(text)
                 calls = {id(a): c for c in ast.walk(tree) if isinstance(c, ast.Call) for a in c.args}
                 for node in ast.walk(tree):
-                    if not isinstance(node, ast.List) or len(node.elts) < 2:
+                    if not isinstance(node, (ast.List, ast.Tuple)) or len(node.elts) < 2:
                         continue
-                    words = [e.value if isinstance(e, ast.Constant) else None for e in node.elts]
+                    words = [e.value if isinstance(e, ast.Constant) and isinstance(e.value, str) else "" for e in node.elts]
                     first = ast.unparse(node.elts[0])
-                    if not re.search(r"executable|\bpy\b|vpy|interp|python", first) or not {"-c", "-m"} & set(words):
+                    given = [i for i, w in enumerate(words) if re.fullmatch(r"-[A-Za-z]*[cm]", w)]   # -c, -m, -Bc, -Im ...
+                    if not re.search(r"executable|\bpy\b|vpy|interp|python", first) or not given:
                         continue
                     seen += 1
-                    k = min(words.index(w) for w in ("-c", "-m") if w in words)
-                    if {"-I", "-P"} & set(words[:k]):
+                    k = given[0]
+                    if any(re.fullmatch(r"-[A-Za-z]*[IP][A-Za-z]*", w) for w in words[:k + 1]):
                         continue
                     call = calls.get(id(node))
                     if call is not None and any(kw.arg == "cwd" and not (isinstance(kw.value, ast.Constant) and kw.value.value is None)
-                                                for kw in call.keywords):
+                                                and "getcwd" not in ast.unparse(kw.value) for kw in call.keywords):
                         continue
                     open_.append("%s:%d %s" % (f.name, node.lineno, ast.unparse(node)[:90]))
         self.assertGreater(seen, 8)
